@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "name": "Library",
+  "readers": ["catalog-reader"],
+  "status": "recovery-status.json",
+  "max_age_hours": {"backup_coverage": 12, "recovery_test": 336}
+}

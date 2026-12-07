@@ -38,6 +38,8 @@ Migrate one user action at a time, not one directory at a time. Map the interfac
 **First building block: [find failed attempts in an audit log](docs/audit-log.md).**
 Run either sample solution locally with Python 3; no external service is required.
 
+Use the [backup and recovery status block](docs/recovery-status.md) to inspect coverage and recorded recovery tests without running a restore.
+
 For the early first-value measurement, use the [trial protocol and local evidence](docs/first-value.md). Independent observation on an installed platform remains open.
 
 ## Planned onboarding
