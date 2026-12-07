@@ -38,8 +38,6 @@ Migrate one user action at a time, not one directory at a time. Map the interfac
 **First building block: [find failed attempts in an audit log](docs/audit-log.md).**
 Run either sample solution locally with Python 3; no external service is required.
 
-The [operation inventory snapshot](docs/operation-inventory.md) records aggregate coverage and outstanding gaps.
-
 ## Planned onboarding
 
 The administrator chooses a provider, region and server size. Before incurring charges, onboarding must show the resources and permissions required and ask for approval. After deployment, the platform verifies that the administrator can sign in securely. If interrupted, it must show what already exists and how to resume or clean up.
