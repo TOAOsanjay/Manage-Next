@@ -8,6 +8,12 @@
   "review_events": "finance-review-events.json",
   "anchor": "2026-07-06",
   "period_days": 7,
+  "costs": {
+    "source": "library-costs.json",
+    "budget_events": "cost-budget-events.json",
+    "budget_editors": ["library-reader"],
+    "max_age_days": 7
+  },
   "categories": {"membership": "income", "supplies": "expense"},
   "policy": {
     "mode": "synthetic-test-only",

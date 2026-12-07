@@ -1,0 +1,21 @@
+{
+  "mode": "synthetic-test-only",
+  "solution": "Library",
+  "policy_id": "test-library-v1",
+  "jurisdiction": "TEST-LIBRARY",
+  "currency": "USD",
+  "periods": [
+    {
+      "period_start": "2026-07-06T00:00:00Z",
+      "period_end": "2026-07-13T00:00:00Z",
+      "measured": {"observed_at": "2026-07-13T00:00:00Z", "amount_minor": 0},
+      "forecast": {"observed_at": "2026-07-05T13:00:00Z", "amount_minor": 900}
+    },
+    {
+      "period_start": "2026-07-13T00:00:00Z",
+      "period_end": "2026-07-20T00:00:00Z",
+      "measured": null,
+      "forecast": {"observed_at": "2026-07-13T09:00:00Z", "amount_minor": 500}
+    }
+  ]
+}

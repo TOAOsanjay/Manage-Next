@@ -1,0 +1,21 @@
+{
+  "mode": "synthetic-test-only",
+  "solution": "Workshop",
+  "policy_id": "test-workshop-v1",
+  "jurisdiction": "TEST-WORKSHOP",
+  "currency": "EUR",
+  "periods": [
+    {
+      "period_start": "2026-07-06T00:00:00Z",
+      "period_end": "2026-07-07T00:00:00Z",
+      "measured": {"observed_at": "2026-07-07T00:00:00Z", "amount_minor": 3500},
+      "forecast": {"observed_at": "2026-07-06T08:00:00Z", "amount_minor": 4000}
+    },
+    {
+      "period_start": "2026-07-07T00:00:00Z",
+      "period_end": "2026-07-08T00:00:00Z",
+      "measured": {"observed_at": "2026-07-08T00:00:00Z", "amount_minor": 0},
+      "forecast": null
+    }
+  ]
+}

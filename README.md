@@ -44,6 +44,8 @@ Use [operational reports and trends](docs/operational-reports.md) to review clos
 
 Use the [financial reports and tax-preparation records](docs/financial-reports.md) to review synthetic figures for a closed period, record internal review and export scoped totals.
 
+Use [cost observations and budgets](docs/cost-observations.md) to compare synthetic measured costs and forecasts with a period budget, record budget changes and export scoped results.
+
 Use the [supplier register](docs/supplier-register.md) to check contract expiry, trace linked risk and cost evidence, and record operational review decisions.
 
 Use the [risk register](docs/risk-register.md) to review synthetic risks and evidence, reassess risks, and record time-limited acceptance.
