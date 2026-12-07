@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "mode": "synthetic-test-only",
+  "name": "Workshop",
+  "scope": "workshop",
+  "readers": ["workshop-reader", "workshop-credit-observer"],
+  "managers": ["workshop-reader"],
+  "redeemers": ["workshop-reader"],
+  "finance": "finance.json",
+  "eligible_categories": ["sales"],
+  "limits": {"amount_minor": 900, "max_uses": 2, "valid_days": 14},
+  "journal": "promotional-credit-events.json"
+}

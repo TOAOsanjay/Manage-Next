@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "mode": "synthetic-test-only",
+  "name": "Library",
+  "scope": "library",
+  "readers": ["library-reader", "library-credit-observer"],
+  "managers": ["library-reader"],
+  "redeemers": ["library-reader"],
+  "finance": "finance.json",
+  "eligible_categories": ["membership"],
+  "limits": {"amount_minor": 500, "max_uses": 3, "valid_days": 30},
+  "journal": "promotional-credit-events.json"
+}
