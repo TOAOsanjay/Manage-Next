@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="$lang">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>$title · $name</title>
+  <style>
+    :root { color-scheme: light dark; font: 100%/1.5 system-ui, sans-serif; }
+    body { max-width: 62rem; margin: auto; padding: clamp(1rem, 5vw, 4rem); overflow-wrap: anywhere; }
+    h1 { margin: 0; font-size: 1.75rem; line-height: 1.25; }
+    h2, caption { margin: 0 0 .5rem; font-size: 1.25rem; font-weight: 700; }
+    p { max-width: 70ch; margin: .25rem 0; }
+    header p { margin-top: .75rem; }
+    section, footer { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid GrayText; }
+    time { font-variant-numeric: tabular-nums; }
+    table { width: 100%; margin-top: 1.5rem; border-collapse: collapse; }
+    caption, th, td { text-align: start; }
+    th, td { padding: .5rem .5rem .5rem 0; border-bottom: 1px solid GrayText; vertical-align: top; }
+    :is(th, td):nth-child(2) { white-space: nowrap; }
+    a { text-underline-offset: .2em; }
+    :focus-visible { outline: 2px solid Highlight; outline-offset: 3px; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>$title · $name</h1>
+      <p>$disclaimer</p>
+    </header>
+    <section>
+      <h2>$source</h2>
+      <p><strong>$state</strong></p>
+      $evidence
+    </section>
+    $alerts
+  </main>
+  <footer><a href="$other_href" lang="$other" hreflang="$other">$other_label</a></footer>
+</body>
+</html>

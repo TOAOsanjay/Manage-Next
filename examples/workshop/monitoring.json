@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "name": "Workshop",
+  "readers": ["workshop-reader"],
+  "adapter": "json-snapshot",
+  "alerts": "alerts.json",
+  "max_age_hours": 2,
+  "incidents": {"WS-14": "https://incidents.example.invalid/workshop/WS-14"}
+}

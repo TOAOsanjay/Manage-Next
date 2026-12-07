@@ -1,0 +1,7 @@
+{
+  "observed_at": "2026-03-05T11:00:00Z",
+  "alerts": [
+    {"name": "Workshop queue delay", "state": "firing", "incident_id": "WS-14"},
+    {"name": "Workshop backup window", "state": "silenced"}
+  ]
+}
