@@ -1,0 +1,12 @@
+{
+  "mode": "synthetic-test-only",
+  "solution": "Library",
+  "jurisdiction": "TEST-LIBRARY",
+  "currency": "USD",
+  "coverage_start": "2026-07-06T00:00:00Z",
+  "coverage_end": "2026-07-20T00:00:00Z",
+  "entries": [
+    {"id": "sample-membership", "time": "2026-07-13T00:00:00Z", "category": "membership", "amount_minor": 1200},
+    {"id": "sample-supplies", "time": "2026-07-19T23:59:59Z", "category": "supplies", "amount_minor": 1500}
+  ]
+}

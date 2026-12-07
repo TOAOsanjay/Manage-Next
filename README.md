@@ -42,6 +42,8 @@ Use the [backup and recovery status block](docs/recovery-status.md) to inspect c
 
 Use [operational reports and trends](docs/operational-reports.md) to review closed reporting periods, deliver reports to a local receiver, or explore daily counts with small groups withheld.
 
+Use the [financial reports and tax-preparation records](docs/financial-reports.md) to review synthetic figures for a closed period, record internal review and export scoped totals.
+
 Use the [alert register](docs/alert-register.md) to inspect a monitoring snapshot and follow related incident links without changing either system.
 
 Use the [platform resource inspection block](docs/platform-resources.md) to browse a solution's sample inventory, details, health and diagnostics without connecting to a live platform.

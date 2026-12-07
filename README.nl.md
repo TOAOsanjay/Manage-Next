@@ -44,6 +44,8 @@ Gebruik de [bouwsteen voor back-up- en herstelstatus](docs/recovery-status.nl.md
 
 Gebruik [operationele rapporten en trends](docs/operational-reports.nl.md) om afgesloten rapportageperiodes te bekijken, rapporten aan een lokale ontvanger te bezorgen of dagtellingen te verkennen waarbij kleine groepen afgeschermd blijven.
 
+Gebruik de [financiële rapporten en gegevens voor belastingvoorbereiding](docs/financial-reports.nl.md) om fictieve cijfers over een afgesloten periode te bekijken, interne beoordeling vast te leggen en afgebakende totalen te exporteren.
+
 Gebruik het [alarmregister](docs/alert-register.nl.md) om een momentopname van de monitoring te bekijken en links naar incidenten te volgen zonder een van beide systemen te wijzigen.
 
 Gebruik de [bouwsteen voor platformmiddelen](docs/platform-resources.nl.md) om fictieve middelen, details, gezondheid en diagnostiek van een oplossing te bekijken zonder verbinding met een actief platform.

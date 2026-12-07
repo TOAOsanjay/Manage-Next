@@ -1,0 +1,23 @@
+{
+  "usage": "Usage: python3 finance.py SOLUTION [--as-of YYYY-MM-DD] [--export | --mark-reviewed]",
+  "help": "Usage: python3 finance.py SOLUTION [--as-of YYYY-MM-DD] [--export | --mark-reviewed]\n\nShow a financial report and tax-preparation record for the latest closed period. Synthetic test data only.\n\n  SOLUTION         Path to the solution's finance configuration.\n  --as-of          Use this UTC date instead of today.\n  --export         Print scoped JSON to standard output (export grant required).\n  --mark-reviewed  Record internal review of this version (review grant required).\n  -h, --help       Show this help.",
+  "invalid_arguments": "Invalid arguments. See --help for options.",
+  "invalid_date": "Invalid UTC date. Use YYYY-MM-DD.",
+  "invalid_solution": "Cannot load the finance solution. Check its configuration and synthetic test policy.",
+  "denied": "Access denied. This local account does not have the requested grant for this solution.",
+  "no_period": "No completed financial reporting period on this date.",
+  "title": "Financial report: {name}",
+  "boundary": "Synthetic test only — policy {id}, jurisdiction {jurisdiction}, currency {currency}. Not a filing or legal advice. Production use requires domain-policy approval and is not supported by this command.",
+  "period": "Period (UTC): {start} 00:00 included to {end} 00:00 excluded",
+  "source": "Calculation source: {path}",
+  "available": "Source status: complete coverage.",
+  "incomplete": "Source status: missing data. The export does not cover the whole period; no amounts are available.",
+  "missing": "Source status: missing data. The export does not exist; no amounts are available.",
+  "failed": "Source status: failed. The export could not be read or validated for this solution; no amounts are available.",
+  "journal_failed": "Cannot read or update the review journal. No review status is available.",
+  "financial": "Financial totals (minor units): income {income_minor}; expenses {expense_minor}; net {net_minor}.",
+  "preparation": "Tax-preparation record (minor units, configured test categories only): income {income_minor}; expenses {expense_minor}; basis {basis_minor}.",
+  "draft": "Internal review: draft.",
+  "reviewed": "Internal review: reviewed (not policy approval).",
+  "already_reviewed": "Internal review: already reviewed (not policy approval); no new audit event."
+}
