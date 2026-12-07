@@ -42,6 +42,8 @@ Start een van de twee voorbeeldoplossingen lokaal met Python 3; een externe dien
 
 Gebruik de [bouwsteen voor back-up- en herstelstatus](docs/recovery-status.nl.md) om dekking en vastgelegde herstelproeven te bekijken zonder een herstel uit te voeren.
 
+Gebruik de [bouwsteen voor platformmiddelen](docs/platform-resources.nl.md) om fictieve middelen, details, gezondheid en diagnostiek van een oplossing te bekijken zonder verbinding met een actief platform.
+
 Gebruik voor de vroege meting van de eerste waarde het [proefprotocol en lokale bewijs](docs/first-value.nl.md). Onafhankelijke observatie op een geïnstalleerd platform staat nog open.
 
 ## Beoogde onboarding
