@@ -37,3 +37,26 @@ In a fresh exercise copy, use `offline-board` (Workshop) or `closed-board` (Libr
 Run `python3 media_review.py "$solution" audit` with `audit` permission to export the [audit snapshot format](audit-log.md#audit-block-contract-version-1). The JSON array records opening a preview, decisions and provider outcomes without pixels, credentials or receipts. Rejected requests and failed authentication are not journaled; failed or refused delivery is. The scoped private journal retains the decision details, digest, selected destination and historical receipt.
 
 Exit `0` means success, `1` means denied, conflicted, unavailable or unsuccessful delivery, and `2` means invalid arguments or configuration. Run the synthetic operator checks with `python3 -m unittest discover -s tests -p test_media_review.py -v`.
+
+## Run a shared-content library
+
+Use the copied `shared-content.json` instead of `media-review.json` in either exercise. The manifest opts in with `library: true` and uses its own scope and journal. Each solution controls its readers, exact local account names, item owners, destinations and operator grants. The examples ship with no operator grants. Use only these example bitmaps and test accounts; the table is exercise policy, not production authorization.
+
+| Test role | Grants and limits |
+|---|---|
+| Reader | Membership in `readers` permits `list`; it shows metadata, not content. |
+| Owner | `preview`, `download`, `consent`, `share`, `revoke`. Only an owner can grant publication consent or share their item. |
+| Independent reviewer | `preview`, `review`; can approve or reject someone else's item, not publish or download it. |
+| Dispatcher | `publish`; can dispatch only approved content with current owner consent. |
+| Curator | `archive`, `restore`; can be assigned separately. Does not confer content access. |
+| Planner | `plan`, `unplan`, `rehearse`, `reset`; personal local work only. |
+| Recipient | One or both of `receive-preview` and `receive-download`; needs an active share from the current owner for those bytes. |
+| Auditor | `audit`; export the acting account and its action, without bytes, digests, share targets, credentials or receipts. |
+
+Use the same terminal confirmation and fresh passphrase for each protected action. Inspect with `list`; it shows the owner, curation status, publication decision, historical delivery and your own work plan and rehearsal. The owner can also see share recipients.
+
+* **Share or download:** After previewing the item, the owner runs `share ID RECIPIENT` to grant access to that bitmap, separately from publication consent. `download ID` writes only bitmap bytes to standard output; redirect it to a new file in a private directory. The shell opens the output file before confirmation; use a new filename to avoid overwriting anything. `revoke ID RECIPIENT` blocks future access via the share, not independent preview rights or copies already downloaded.
+* **Curate:** `archive ID [ID ...]` confirms eligible IDs, blocks their access and publication, and revokes their shares. `restore ID [ID ...]` makes items active again without restoring shares. A bulk request lists successes and failures per ID and exits `1` when any ID failed; valid, unchanged selections still apply. Neither command deletes bytes or prior audit evidence.
+* **Plan and rehearse:** `plan ID` adds private work to your list. `rehearse ID` requires your plan and a current approved publication; it records what the local destination would do, without a receipt, dispatch or change to the publication decision. `reset ID` clears only your displayed rehearsal, preserving audit history and any recorded delivery. `unplan ID` removes the work item from your plan.
+
+Use the current revision from `list` for consent, review, dispatch or withdrawal; changes to curation, sharing, planning or rehearsal also advance it. The journal must exist and match the solution scope. Unavailable storage blocks actions, including download; it never creates a replacement journal.

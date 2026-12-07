@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "name": "Workshop shared content",
+  "mode": "synthetic-test-only",
+  "library": true,
+  "scope": "workshop-content",
+  "journal": "shared-content-journal.json",
+  "readers": ["workshop-reader"],
+  "operators": {},
+  "destinations": {
+    "notice-board": {"provider": "local-test", "behavior": "accept"},
+    "offline-board": {"provider": "local-test", "behavior": "fail"}
+  },
+  "items": {
+    "workshop-mark": {
+      "owner": "workshop-media-owner",
+      "bitmap": "workshop-mark.bitmap",
+      "destinations": ["notice-board", "offline-board"]
+    }
+  }
+}
