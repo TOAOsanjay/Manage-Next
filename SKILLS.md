@@ -1,27 +1,29 @@
-# Projectskills
+# Project skills
 
-`.agents/skills/` bevat 25 van de 27 oorspronkelijk geïnstalleerde pakketten en zes aanvullende BMAD-corevaardigheden. De twee overige pakketten zijn uitsluitend lokale opties. De skills zijn ontwikkelgereedschap: een checkout vereist geen Vercel-account of productiecredentials.
+English | [Nederlands](SKILLS.nl.md)
 
-| Pakketten | Bron en voorwaarden |
+`.agents/skills/` contains 25 of the 27 originally installed packages and six additional BMAD core skills. The other two packages are optional local installs. These skills are development tools: checking out the repository does not require a Vercel account or production credentials.
+
+| Packages | Source and terms |
 | --- | --- |
-| `bmad`, `bmod-core-tools`, brainstorming, advanced-elicitation, customize, facilitate, forge-idea en party-mode | [BMAD Method 7.2.1](https://github.com/bmad-code-org/BMAD-METHOD/tree/5b9138e610fb5f9d16e302b4be3f5f031f440864/skills/core-tools), [MIT en attributie](licenses/bmad-core/) |
-| `bmod-cis` en alle tien CIS-agenten en workflows | [Creative Intelligence Suite](https://github.com/bmad-code-org/bmad-module-creative-intelligence-suite/tree/3e89a5df66b4d155aa520072fa3288d3067f8dd7/skills), [MIT](licenses/bmad-cis/LICENSE) |
-| `impeccable` | [Impeccable](https://github.com/pbakaus/impeccable/tree/d94baf8aebc4a470f0e81cddcb0795d7bf4b76a8), [Apache-2.0 en derden](licenses/impeccable/). De launcher gebruikt de vastgepinde engine en checksums; de eerste uitvoering kan de platformbinary downloaden. |
-| `chrome-extensions`, `modern-web-guidance` | [GoogleChrome](https://github.com/GoogleChrome/modern-web-guidance/tree/583b65a74d801452949eee62242c1e432b804b1e), [Apache-2.0 voor code, CC BY 4.0 voor documentatie en gidsen](licenses/google-modern-web/NOTICE.md). Ongewijzigd overgenomen. De zoekopdracht in de skill gebruikt Node.js en `npx`. |
-| `deploy-to-vercel`, `vercel-cli-with-tokens`, `vercel-composition-patterns`, `vercel-optimize`, `vercel-react-best-practices`, `vercel-react-native-skills`, `vercel-react-view-transitions`, `web-design-guidelines`, `writing-guidelines` | [Vercel Agent Skills, inclusief de MIT-verklaring](https://github.com/vercel-labs/agent-skills/tree/5a37a6329fbad3666c3207392a6a7c0110e92efb#license), [licentie](licenses/vercel/). Gebruik Node.js voor de analysescripts; live metingen en deployments vereisen afzonderlijk een geautoriseerde Vercel CLI. |
+| `bmad`, `bmod-core-tools`, brainstorming, advanced-elicitation, customize, facilitate, forge-idea and party-mode | [BMAD Method 7.2.1](https://github.com/bmad-code-org/BMAD-METHOD/tree/5b9138e610fb5f9d16e302b4be3f5f031f440864/skills/core-tools), [MIT and attribution](licenses/bmad-core/) |
+| `bmod-cis` and all ten CIS agents and workflows | [Creative Intelligence Suite](https://github.com/bmad-code-org/bmad-module-creative-intelligence-suite/tree/3e89a5df66b4d155aa520072fa3288d3067f8dd7/skills), [MIT](licenses/bmad-cis/LICENSE) |
+| `impeccable` | [Impeccable](https://github.com/pbakaus/impeccable/tree/d94baf8aebc4a470f0e81cddcb0795d7bf4b76a8), [Apache-2.0 and third-party notices](licenses/impeccable/). The launcher uses a pinned engine and checksums; the first run may download the platform binary. |
+| `chrome-extensions`, `modern-web-guidance` | [GoogleChrome](https://github.com/GoogleChrome/modern-web-guidance/tree/583b65a74d801452949eee62242c1e432b804b1e), [Apache-2.0 for code, CC BY 4.0 for documentation and guides](licenses/google-modern-web/NOTICE.md). Included unmodified. Skill searches use Node.js and `npx`. |
+| `deploy-to-vercel`, `vercel-cli-with-tokens`, `vercel-composition-patterns`, `vercel-optimize`, `vercel-react-best-practices`, `vercel-react-native-skills`, `vercel-react-view-transitions`, `web-design-guidelines`, `writing-guidelines` | [Vercel Agent Skills, including the MIT statement](https://github.com/vercel-labs/agent-skills/tree/5a37a6329fbad3666c3207392a6a7c0110e92efb#license), [license](licenses/vercel/). Analysis scripts use Node.js; live measurements and deployments require a separately authorized Vercel CLI. |
 
-## BMAD gebruiken
+## Use BMAD
 
-De officiële setup heeft de gedeelde configuratie en helpers in `_bmad/` aangemaakt. Installeer [`uv`](https://docs.astral.sh/uv/getting-started/installation/) voor de scripts. Start een projectsessie vanuit de checkout en vraag de CIS-brainstorming-coach om een brainstorm, of kies de probleemoplossingsworkflow voor een beslissing. Voor een offline installatiecontrole, vanaf de projectroot:
+The official setup created the shared configuration and helpers in `_bmad/`. Install [`uv`](https://docs.astral.sh/uv/getting-started/installation/) to run the scripts. Start a project session from the checkout and ask the CIS brainstorming coach for a brainstorming session, or use the problem-solving workflow for a decision. To check the installation offline, run this from the project root:
 
 ```sh
 skill=.agents/skills/bmad
 uv run "$skill/scripts/startup_check.py" --project-root "$PWD" --skill "$PWD/$skill" --root "$PWD/.agents/skills" --no-network
 ```
 
-## Alleen lokaal: Chef’s Kiss en Secret Sauce
+## Local only: Chef’s Kiss and Secret Sauce
 
-De auteur biedt [Chef’s Kiss](https://rajiv.nl/chefskiss/) en [Secret Sauce](https://rajiv.nl/secretsauce/) als download aan. Een herdistributielicentie is niet geverifieerd; hun inhoud staat niet in deze repository. Installeer beide naast elkaar (Secret Sauce bouwt voort op Chef’s Kiss). Voer vanuit de projectroot uit:
+The author offers [Chef’s Kiss](https://rajiv.nl/chefskiss/) and [Secret Sauce](https://rajiv.nl/secretsauce/) as downloads. No redistribution license has been verified, so neither package is included here. Install them side by side: Secret Sauce builds on Chef’s Kiss. From the project root, run:
 
 ```sh
 (
@@ -36,4 +38,4 @@ De auteur biedt [Chef’s Kiss](https://rajiv.nl/chefskiss/) en [Secret Sauce](h
 )
 ```
 
-`-n` laat bestaande bestanden intact. Start daarna een nieuwe projectsessie. De lokale downloadmappen, BMAD-uitvoer en persoonlijke antwoorden horen niet in Git.
+`-n` leaves existing files intact. Start a new project session after installation. Keep local downloads, BMAD output and personal responses out of Git.
