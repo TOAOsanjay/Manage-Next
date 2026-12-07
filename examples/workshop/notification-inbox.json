@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "name": "Workshop",
+  "readers": ["workshop-member", "workshop-guest"],
+  "notifications": "notifications.json",
+  "max_age_hours": 24
+}

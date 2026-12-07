@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "name": "Library",
+  "readers": ["catalog-member", "catalog-guest"],
+  "notifications": "notifications.json",
+  "max_age_hours": 24
+}
