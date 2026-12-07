@@ -9,6 +9,7 @@ from pathlib import Path
 from string import Template
 from urllib.parse import parse_qs
 
+from audience_analytics import LocalAggregateAdapter
 from auditlog import MESSAGES as COMMON_MESSAGES, load_solution, page_link, reply, serve_local
 from reporting import operation_counts, report_date
 
@@ -44,11 +45,13 @@ def _results(counts, start, minimum, m):
 
 def create_app(config_path, *, clock=partial(datetime.now, timezone.utc)):
     config = Path(config_path).resolve(strict=True)
-    name, source, readers, anchor, days, minimum = load_solution(
-        config, "operations", "anchor", "period_days", "minimum_group_size")
+    name, source, readers, anchor, days, minimum, aggregate_policy = load_solution(
+        config, "operations", "anchor", "period_days", "minimum_group_size",
+        optional=("synthetic_aggregates",))
     anchor = report_date(anchor)
     if type(days) is not int or days < 1 or type(minimum) is not int or minimum < 1:
         raise ValueError("Expected a positive period length and an explicit positive group threshold")
+    aggregates = LocalAggregateAdapter(config, name, aggregate_policy) if aggregate_policy is not None else None
     template = Template(Path(__file__).with_suffix(".html").read_text(encoding="utf-8"))
     source_label = escape(source.relative_to(config.parent).as_posix())
 
@@ -77,6 +80,7 @@ def create_app(config_path, *, clock=partial(datetime.now, timezone.utc)):
         elapsed = (as_of - anchor).days
         status = "200 OK"
         heading = m["period"]
+        aggregate_results = f'<p>{m["aggregate_unconfigured" if aggregates is None else "no_period"]}</p>'
         if elapsed < days:
             results = f'<p>{m["no_period"]}</p>'
         else:
@@ -90,9 +94,20 @@ def create_app(config_path, *, clock=partial(datetime.now, timezone.utc)):
                     status = "503 Service Unavailable"
             else:
                 results = _results(counts, start, minimum, m)
+            if aggregates is not None:
+                metrics = aggregates.read(start, end, today)
+                aggregate_results = "<dl>" + "".join(
+                    f'<dt>{m[metric]}</dt><dd>{count if state == "available" else m["aggregate_" + state]}</dd>'
+                    for metric, (state, count) in metrics.items()
+                ) + "</dl>"
+        policy_note = ""
+        if aggregates is not None:
+            policy_note = "<p>" + m["aggregate_rule"].format(
+                minimum=aggregates.minimum, days=aggregates.retention) + "</p>"
         other = "en" if lang == "nl" else "nl"
         page = template.substitute(m, lang=lang, name=escape(name), as_of=as_of, today=today,
                                    heading=heading, results=results, source_label=source_label,
+                                   aggregate_results=aggregate_results, aggregate_policy_note=policy_note,
                                    rule=m["rule"].format(minimum=minimum), other=other,
                                    other_href=page_link(other, as_of=as_of), other_label=MESSAGES[other]["language_name"])
         return reply(start_response, status, page, "text/html")

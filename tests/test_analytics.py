@@ -23,8 +23,10 @@ class AnalyticsTests(unittest.TestCase):
             folder.mkdir()
             config = folder / "analytics.test.json"
             shutil.copyfile(EXAMPLES / solution / config.name, config)
-            source = json.loads(config.read_text())["operations"]
-            shutil.copyfile(EXAMPLES / solution / source, folder / source)
+            manifest = json.loads(config.read_text())
+            for source in (manifest["operations"], *(manifest["synthetic_aggregates"][key]
+                                                     for key in ("audience", "visits"))):
+                shutil.copyfile(EXAMPLES / solution / source, folder / source)
             self.apps[solution] = create_app(config, clock=lambda: datetime(2026, 7, 13, tzinfo=timezone.utc))
 
     def request(self, solution="workshop", query="as_of=2026-07-08", *, reader="workshop-analyst",
@@ -82,7 +84,8 @@ class AnalyticsTests(unittest.TestCase):
         self.assertIn("Periodetotalen: 4 handelingen, waarvan 4 mislukt", library())
 
     def test_access_and_request_validation_precede_aggregation(self):
-        with patch("analytics.operation_counts", side_effect=AssertionError("unauthorized source access")):
+        with (patch("analytics.operation_counts", side_effect=AssertionError("unauthorized source access")),
+              patch("analytics.LocalAggregateAdapter.read", side_effect=AssertionError("unauthorized aggregate access"))):
             for solution, reader in [("library", "workshop-analyst"), ("workshop", "catalog-analyst"), ("library", None)]:
                 body = self.request(solution, "lang=nl&solution=workshop", reader=reader, status="403 Forbidden",
                                     HTTP_X_REMOTE_USER="catalog-analyst")
@@ -119,3 +122,90 @@ class AnalyticsTests(unittest.TestCase):
             with self.subTest(extra=extra), self.assertRaises(ValueError):
                 config.write_text(json.dumps({**manifest, **extra}))
                 create_app(config)
+
+    def test_synthetic_metrics_are_separate_and_enforce_solution_thresholds(self):
+        for lang, labels, withheld in (
+            ("en", ("Distinct audience members", "External visits"), "Withheld: small group"),
+            ("nl", ("Unieke personen in de doelgroep", "Externe bezoeken"), "Afgeschermd: kleine groep"),
+        ):
+            def value(label, count):
+                return f"<dt>{label}</dt><dd>{count}</dd>"
+
+            with self.subTest(lang=lang):
+                body = self.request(query=f"lang={lang}&as_of=2026-07-08")
+                self.assertIn(value(labels[0], 4), body)
+                self.assertIn(value(labels[1], 9), body)
+                body = self.request(query=f"lang={lang}&as_of=2026-07-10")
+                for label in labels:
+                    self.assertIn(value(label, withheld), body)
+                self.assertNotIn("<dd>12</dd>", body)  # Twelve visits from two people.
+                body = self.request("library", f"lang={lang}", reader="catalog-analyst")
+                for label in labels:
+                    self.assertIn(value(label, 0), body)
+
+        source = self.base / "library/library-audience.test.json"
+        export = json.loads(source.read_text())
+        period = export["periods"]["2026-07-06"]
+        for count, display in ((4, "Withheld: small group"), (5, "5")):
+            period["count"] = count
+            source.write_text(json.dumps(export))
+            body = self.request("library", "", reader="catalog-analyst")
+            self.assertIn(f"<dt>Distinct audience members</dt><dd>{display}</dd>", body)
+
+    def test_retention_uses_current_utc_date_not_selected_date_and_skips_expired_sources(self):
+        config = self.base / "workshop/analytics.test.json"
+        self.apps["workshop"] = create_app(config, clock=lambda: datetime(2026, 7, 14, tzinfo=timezone.utc))
+        with patch("audience_analytics.solution_path", side_effect=AssertionError("expired source read")):
+            for lang, text in (("en", "outside the retention window"), ("nl", "buiten de bewaartermijn")):
+                body = self.request(query=f"lang={lang}&as_of=2026-07-08")
+                self.assertEqual(body.count(text), 2)
+                self.assertNotIn("<dd>0</dd>", body)
+                self.assertNotIn("<dd>4</dd>", body)
+                self.assertNotIn("<dd>9</dd>", body)
+
+    def test_aggregate_source_failure_is_localized_and_does_not_hide_other_metrics(self):
+        source = self.base / "workshop/workshop-visits.test.json"
+        export = json.loads(source.read_text())
+        source.unlink()
+        languages = (
+            ("en", "the local export is missing, unreadable or invalid", "does not cover this period"),
+            ("nl", "de lokale export ontbreekt, is onleesbaar of is ongeldig", "de export dekt deze periode niet"),
+        )
+
+        def verify(message_index):
+            for lang, *messages in languages:
+                body = self.request(query=f"lang={lang}&as_of=2026-07-08")
+                self.assertIn(messages[message_index], body)
+                self.assertIn("<dd>4</dd>", body)
+                self.assertNotIn("<dd>0</dd>", body)
+                self.assertNotIn("<dd>9</dd>", body)
+                self.assertIn("<details>", body)
+
+        verify(0)
+        source.write_text("{")
+        verify(0)
+        source.write_text(json.dumps({**export, "scope": "Library"}))
+        verify(0)
+        source.write_text(json.dumps({**export, "periods": {}}))
+        verify(1)
+        bad_period = {"end": "2026-07-08", "count": 9, "contributors": 0}
+        source.write_text(json.dumps({**export, "periods": {"2026-07-06": bad_period}}))
+        verify(0)
+        source.unlink()
+        source.symlink_to(self.base / "library/library-visits.test.json")
+        verify(0)
+
+    def test_invalid_policy_is_rejected_and_operations_only_remains_available(self):
+        config = self.base / "workshop/analytics.test.json"
+        manifest = json.loads(config.read_text())
+        policy = manifest.pop("synthetic_aggregates")
+        for override in ({"mode": "live"}, {"minimum_group_size": True}, {"retention_days": 0},
+                         {"visits": "../library/library-visits.test.json"}):
+            with self.subTest(override=override), self.assertRaises(ValueError):
+                config.write_text(json.dumps({**manifest, "synthetic_aggregates": {**policy, **override}}))
+                create_app(config)
+        config.write_text(json.dumps(manifest))
+        self.apps["workshop"] = create_app(config, clock=lambda: datetime(2026, 7, 13, tzinfo=timezone.utc))
+        body = self.request()
+        self.assertIn("6 operations, 3 failed", body)
+        self.assertIn("no synthetic aggregate source is configured", body)

@@ -5,5 +5,12 @@
   "operations": "catalog-operations.json",
   "anchor": "2026-07-06",
   "period_days": 7,
-  "minimum_group_size": 4
+  "minimum_group_size": 4,
+  "synthetic_aggregates": {
+    "mode": "synthetic-test-only",
+    "audience": "library-audience.test.json",
+    "visits": "library-visits.test.json",
+    "minimum_group_size": 5,
+    "retention_days": 14
+  }
 }

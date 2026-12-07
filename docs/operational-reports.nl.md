@@ -52,6 +52,14 @@ Het analysemanifest gebruikt `operations`, `anchor` en `period_days` zoals hierb
 
 Draai per oplossing één instantie achter een vertrouwde gateway die `REMOTE_USER` invult; vertrouw nooit op identiteitsheaders van clients. Houd exports, configuratie en onafgeschermde rapporten buiten bereik van lezers die alleen analyses mogen inzien. De lokale starter is bedoeld voor vertrouwde operators, niet als identiteitsprovider voor productie.
 
+### Bekijk fictieve doelgroep en bezoeken
+
+Dezelfde gekozen UTC-periode toont ook unieke personen in de doelgroep en externe bezoeken, los van de trends in geregistreerde handelingen. Lokale testexports leveren per telling en periode één volledig totaal. De bezoekexport vermeldt ook het aantal unieke bezoekers, zodat herhaalbezoeken een kleine groep niet over de drempel tillen. Alleen een volledige nul verschijnt als `0`; bij onvolledige, verlopen, ongeldige of afgeschermde resultaten staat er tekst. Een niet-beschikbare telling verbergt geen andere telling.
+
+Schakel dit in met `synthetic_aggregates`: zet `mode` op `synthetic-test-only`, verwijs met `audience` en `visits` naar afzonderlijke lokale bestanden van de oplossing en stel `minimum_group_size` (minimaal 2) en `retention_days` (minimaal 1) expliciet in. Koppel elk bestand via `scope` aan de unieke `name` van de oplossing en geef het zijn eigen `metric` (`audience` of `visits`). In de map `periods` is de UTC-begindatum de sleutel; de waarde bevat de exclusieve einddatum `end`, de niet-negatieve telling `count` en, alleen voor bezoeken, `contributors`. De hele periode moet binnen de bewaartermijn vallen, gemeten vanaf de huidige UTC-datum en niet vanaf de gekozen datum. Dit is een leesgrens, geen bestandsverwijdering; houd testbestanden privé.
+
+Workshop en Library hebben onafhankelijke testbestanden, kalenders en grenzen. De gedateerde testgegevens verlopen uiteindelijk: de lokale analysetests gebruiken een vaste klok om positieve, nul-, afgeschermde en verlopen resultaten te controleren. Er is geen verzameling, live-adapter of privacybeleid voor productie.
+
 ## Plan en bezorg rapporten
 
 Voer dagelijks `python3 /pad/naar/reports.py /pad/naar/report.json --scheduled` uit via een bestaande planner op de host, onder een account met leesrecht. Op een host die UTC gebruikt, draait `15 0 * * *` bijvoorbeeld om 00:15 UTC. Plan dit na publicatie van de export. Alleen op de dag waarop een periode sluit wordt een rapport gemaakt; op andere dagen meldt het commando dat er niets gepland staat. Zonder `--scheduled` is de laatst afgesloten periode elke dag op te vragen. Gebruik `--as-of` met een eerdere sluitingsdatum om een gemiste periode alsnog te draaien; het commando haalt deze niet automatisch in.
