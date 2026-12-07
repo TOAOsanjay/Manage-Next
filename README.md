@@ -62,6 +62,8 @@ Use the [local service status workflow](docs/service-status.md) to review both t
 
 Use the [change-decision register](docs/change-decisions.md) to review synthetic proposals, reserve windows, record outcomes and decide separately whether rollback is warranted.
 
+Use the [local publication workflow](docs/publications.md) to draft bilingual copy, obtain an independent review, and schedule dispatch to a synthetic provider.
+
 Use the [personal profile and activity view](docs/personal-profile.md) to change your display name and review your own recent activity.
 
 Use the [invitation register](docs/invitation-register.md) to review synthetic invitations and pause or resume scheduled reminders without sending to recipients.

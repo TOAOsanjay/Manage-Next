@@ -64,6 +64,8 @@ Gebruik het [lokale proces voor dienststatus](docs/service-status.nl.md) om beid
 
 Gebruik het [wijzigingsbesluitenregister](docs/change-decisions.nl.md) om fictieve voorstellen te beoordelen, tijdvakken te reserveren, uitkomsten vast te leggen en apart over terugdraaien te beslissen.
 
+Gebruik het [lokale publicatieproces](docs/publications.nl.md) om tweetalige teksten op te stellen, onafhankelijk te laten beoordelen en in te plannen voor een fictieve aanbieder.
+
 Gebruik het [persoonlijke profiel en activiteitenoverzicht](docs/personal-profile.nl.md) om je weergavenaam te wijzigen en je eigen recente activiteiten te bekijken.
 
 Gebruik het [uitnodigingenregister](docs/invitation-register.nl.md) om fictieve uitnodigingen te bekijken en geplande herinneringen te pauzeren of hervatten zonder berichten naar genodigden te sturen.
