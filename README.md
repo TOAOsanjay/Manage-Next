@@ -6,11 +6,11 @@ Manage-Next wordt een generiek beheerplatform waarmee je oplossingen samenstelt 
 
 ## Ontwikkelsessie starten
 
-Start vanuit deze checkout met `./manage-next`. De eerste start haalt een vastgepinde versie van [Firstmate](https://github.com/kunchenguid/firstmate) op en start Oh My Pi (`omp`). Typ bijvoorbeeld: **ahoy, onderzoek de structuur van Manage-Next zonder wijzigingen te maken**. Dit is ontwikkelgereedschap, geen service die op een productie-VPS hoort te draaien.
+Start een lokale ontwikkelsessie met `./manage-next`. De eerste keer downloadt de starter de vastgepinde ontwikkelomgeving en opent hij Oh My Pi (`omp`). Typ bijvoorbeeld: **Onderzoek de structuur van Manage-Next zonder bestanden te wijzigen.** Deze omgeving is bedoeld voor je werkstation, niet voor een productie-VPS.
 
-Vereisten: Linux of macOS, Python 3, Git en een geconfigureerde `omp`. Voor workers met de standaardbackend zijn onder meer tmux en Treehouse nodig; zie de [upstream quick start](https://github.com/kunchenguid/firstmate#quick-start). Met `./manage-next --prepare` kun je de download en projectregistratie controleren zonder een model of workers te starten.
+Je hebt Linux of macOS, Python 3, Git en een geconfigureerde `omp` nodig. Wil je taken parallel laten uitvoeren met de standaardbackend, installeer dan ook tmux en Treehouse. Gebruik `./manage-next --prepare` om de omgeving en de projectkoppeling klaar te zetten zonder een agent te starten.
 
-De broncode blijft hier. Firstmate krijgt per checkout een eigen werkmap onder `${XDG_STATE_HOME:-$HOME/.local/state}/manage-next/`. Daar verwijst `projects/Manage-Next` naar deze checkout; er is geen tweede projectclone. Volgende starts hergebruiken dezelfde versie en sessiestaat. De geregistreerde modus is `local-only`, zonder automatische merge of PR. Dit is een werkafspraak, geen sandbox: start als gewone ontwikkelgebruiker, zonder productiecredentials.
+De agent werkt met je bestaande checkout. Alleen zijn werkomgeving en sessiegegevens staan onder `${XDG_STATE_HOME:-$HOME/.local/state}/manage-next/`. Een volgende start hergebruikt die gegevens. De modus `local-only` betekent dat taken standaard geen pull request openen en wijzigingen niet automatisch samenvoegen. Dit is geen sandbox: start als gewone ontwikkelgebruiker, zonder productiecredentials.
 
 ## Van manage-app naar bouwstenen
 
