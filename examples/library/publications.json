@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "name": "Library",
+  "mode": "synthetic-test-only",
+  "scope": "synthetic-library",
+  "readers": ["catalog-reader"],
+  "operators": {},
+  "journal": "publication-journal.json",
+  "channels": {
+    "catalog-board": {"provider": "local-test", "behavior": "accept"}
+  }
+}

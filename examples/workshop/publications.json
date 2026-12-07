@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "name": "Workshop",
+  "mode": "synthetic-test-only",
+  "scope": "synthetic-workshop",
+  "readers": ["workshop-reader"],
+  "operators": {},
+  "journal": "publication-journal.json",
+  "channels": {
+    "notice-board": {"provider": "local-test", "behavior": "accept"},
+    "closed-board": {"provider": "local-test", "behavior": "refuse"},
+    "offline-board": {"provider": "local-test", "behavior": "fail"}
+  }
+}
