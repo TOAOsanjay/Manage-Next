@@ -6,7 +6,7 @@ import sys
 import tempfile
 import threading
 import unittest
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 from html.parser import HTMLParser
 from http.client import HTTPConnection
 from pathlib import Path
@@ -63,58 +63,68 @@ def running(config, user):
 
 class AuditOperation(unittest.TestCase):
     def test_select_failed_and_clear_in_independent_solutions(self):
-        for folder, reader, failed, success, foreign in [
+        cases = [
             ('workshop', 'workshop-reader', 'Close work order', 'Open work order', 'Update title'),
             ('library', 'catalog-reader', 'Update title', 'Add edition', 'Close work order'),
-        ]:
-            with self.subTest(folder=folder), running(EXAMPLES / folder / 'solution.json', reader) as get:
-                status, before = get('/')
-                self.assertEqual(status, 200)
-                self.assertIn(success, before)
-                self.assertNotIn(foreign, before)
-                self.assertIn('<html lang="en">', before)
-                self.assertIn('Show failed attempts', before)
-                links = Links()
-                links.feed(before)
-                status, selected = get(links.targets[0])
-                self.assertEqual(status, 200)
-                self.assertIn(failed, selected)
-                self.assertNotIn(success, selected)
-                self.assertNotIn(foreign, selected)
-                status, api = get('/api/events?outcome=failed')
-                self.assertEqual(status, 200)
-                self.assertEqual([(r['action'], r['outcome']) for r in json.loads(api)], [(failed, 'failed')])
-                links = Links()
-                links.feed(selected)
-                self.assertEqual(get(links.targets[0]), (200, before))
-                status, dutch = get(links.targets[1])
-                self.assertEqual(status, 200)
-                self.assertIn('<html lang="nl">', dutch)
-                self.assertIn(CATALOGS['nl']['failed_attempts'], dutch)
-                self.assertIn(failed, dutch)
-                self.assertNotIn(success, dutch)
-                links = Links()
-                links.feed(dutch)
-                self.assertEqual(get(links.targets[1]), (200, selected))
-                status, cleared = get(links.targets[0])
-                self.assertEqual(status, 200)
-                self.assertIn(CATALOGS['nl']['all_events'], cleared)
-                self.assertIn(success, cleared)
+        ]
+        with ExitStack() as stack:
+            servers = [stack.enter_context(running(EXAMPLES / folder / 'solution.json', reader))
+                       for folder, reader, *_ in cases]
+            for (folder, _, failed, success, foreign), get in zip(cases, servers):
+                with self.subTest(folder=folder):
+                    self.check_filter(get, failed, success, foreign)
+
+    def check_filter(self, get, failed, success, foreign):
+        status, before = get('/')
+        self.assertEqual(status, 200)
+        self.assertIn(success, before)
+        self.assertNotIn(foreign, before)
+        self.assertIn('<html lang="en">', before)
+        self.assertIn('Show failed attempts', before)
+        links = Links()
+        links.feed(before)
+        status, selected = get(links.targets[0])
+        self.assertEqual(status, 200)
+        self.assertIn(failed, selected)
+        self.assertNotIn(success, selected)
+        self.assertNotIn(foreign, selected)
+        status, api = get('/api/events?outcome=failed')
+        self.assertEqual(status, 200)
+        self.assertEqual([(r['action'], r['outcome']) for r in json.loads(api)], [(failed, 'failed')])
+        links = Links()
+        links.feed(selected)
+        self.assertEqual(get(links.targets[0]), (200, before))
+        status, dutch = get(links.targets[1])
+        self.assertEqual(status, 200)
+        self.assertIn('<html lang="nl">', dutch)
+        self.assertIn(CATALOGS['nl']['failed_attempts'], dutch)
+        self.assertIn(failed, dutch)
+        self.assertNotIn(success, dutch)
+        links = Links()
+        links.feed(dutch)
+        self.assertEqual(get(links.targets[1]), (200, selected))
+        status, cleared = get(links.targets[0])
+        self.assertEqual(status, 200)
+        self.assertIn(CATALOGS['nl']['all_events'], cleared)
+        self.assertIn(success, cleared)
 
     def test_missing_login_and_cross_solution_reader_are_denied(self):
-        with running(EXAMPLES / 'library/solution.json', 'workshop-reader') as get:
-            for path in ('/', '/api/events?outcome=failed'):
-                forged = {'X-Remote-User': 'catalog-reader', 'Remote-User': 'catalog-reader'}
-                self.assertEqual(get(path, authenticated=False, extra=forged)[0], 401)
-                status, body = get(path, extra=forged)
-                self.assertEqual(status, 403)
-                self.assertNotIn('Update title', body)
+        for folder, outsider, allowed in [('library', 'workshop-reader', 'catalog-reader'),
+                                          ('workshop', 'catalog-reader', 'workshop-reader')]:
+            with self.subTest(folder=folder), running(EXAMPLES / folder / 'solution.json', outsider) as get:
+                forged = {'X-Remote-User': allowed, 'Remote-User': allowed}
+                for path in ('/', '/api/events?outcome=failed'):
+                    self.assertEqual(get(path, authenticated=False, extra=forged)[0], 401)
+                    self.assertEqual(get(path, extra=forged), (403, CATALOGS['en']['forbidden']))
 
     def test_empty_selection_safe_projection_order_and_unavailable_source(self):
         with tempfile.TemporaryDirectory() as temp:
             config = Path(temp, 'solution.json')
-            data = Path(temp, 'events.json')
-            config.write_text(json.dumps({'name': 'Sample', 'events': data.name, 'readers': ['reader']}))
+            data = Path(temp, 'snapshots', 'events.json')
+            data.parent.mkdir()
+            config.write_text(json.dumps({
+                'version': 1, 'name': 'Sample', 'events': 'snapshots/events.json', 'readers': ['reader'],
+            }))
             event = {'actor': '<i>Tester</i>', 'action': 'Inspect', 'outcome': 'success', 'internal': 'not-for-display'}
             data.write_text(json.dumps([dict(event, time=f'2026-03-0{d}T12:00:00Z') for d in (1, 3)]))
             with running(config, 'reader') as get:
@@ -136,6 +146,74 @@ class AuditOperation(unittest.TestCase):
                 self.assertEqual(get('/')[0], 503)
                 data.unlink()
                 self.assertEqual(get('/api/events')[0], 503)
+
+
+class SolutionContract(unittest.TestCase):
+    def test_invalid_manifests_do_not_activate_or_change_the_running_solution(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp, 'solution')
+            root.mkdir()
+            config = root / 'solution.json'
+            events = root / 'events.json'
+            snapshot = '[{"time":"2026-03-01T12:00:00Z","actor":"Owner","action":"Inspect","outcome":"failed"}]'
+            events.write_text(snapshot)
+            active = {'version': 1, 'name': 'Sample', 'events': events.name, 'readers': ['reader']}
+            config.write_text(json.dumps(active))
+            sibling = root.parent / 'other.json'
+            sibling.write_text('[]')
+            (root / 'outside.json').symlink_to(sibling)
+            (root / 'loop.json').symlink_to('loop.json')
+            candidate = {'version': 1, 'name': 'Candidate', 'events': events.name, 'readers': ['other']}
+            invalid = {
+                'missing version': json.dumps({k: v for k, v in candidate.items() if k != 'version'}),
+                'old version': json.dumps(dict(candidate, version=0)),
+                'future version': json.dumps(dict(candidate, version=2)),
+                'boolean version': json.dumps(dict(candidate, version=True)),
+                'fractional type': json.dumps(dict(candidate, version=1.0)),
+                'string version': json.dumps(dict(candidate, version='1')),
+                'unknown field': json.dumps(dict(candidate, reader=['other'])),
+                'invalid reader': json.dumps(dict(candidate, readers=['other', ' '])),
+                'blank name': json.dumps(dict(candidate, name=' ')),
+                'invalid Unicode name': json.dumps(dict(candidate, name='\ud800')),
+                'empty events path': json.dumps(dict(candidate, events='')),
+                'absolute path': json.dumps(dict(candidate, events=str(sibling))),
+                'parent path': json.dumps(dict(candidate, events='../other.json')),
+                'symlink outside': json.dumps(dict(candidate, events='outside.json')),
+                'symlink loop': json.dumps(dict(candidate, events='loop.json')),
+                'configuration as snapshot': json.dumps(dict(candidate, events=config.name)),
+                'duplicate readers': json.dumps(candidate)[:-1] + ', "readers": ["reader"]}',
+                'malformed JSON': '{',
+            }
+            with running(config, 'reader') as get:
+                before = get('/api/events')
+                self.assertEqual(before[0], 200)
+                self.assertEqual(json.loads(before[1]), json.loads(snapshot))
+                for case, contents in invalid.items():
+                    with self.subTest(case=case):
+                        config.write_text(contents)
+                        with self.assertRaises(ValueError):
+                            create_app(config)
+                        self.assertEqual(get('/api/events'), before)
+                        self.assertEqual(config.read_text(), contents)
+                        self.assertEqual(events.read_text(), snapshot)
+                        self.assertEqual(sibling.read_text(), '[]')
+
+    def test_cli_rejects_bad_configuration_before_sign_in(self):
+        with tempfile.TemporaryDirectory() as temp:
+            config = Path(temp, 'solution.json')
+            incompatible = {'version': 2, 'name': 'Sample', 'events': 'events.json', 'readers': ['reader']}
+            for label, contents in [('malformed', '{'), ('incompatible', json.dumps(incompatible))]:
+                config.write_text(contents)
+                for lang, messages in CATALOGS.items():
+                    with self.subTest(label=label, lang=lang):
+                        env = dict(os.environ, AUDITLOG_LANG=lang)
+                        result = subprocess.run(
+                            [sys.executable, str(ROOT / 'auditlog.py'), str(config), '--user', 'reader', '--port', '0'],
+                            stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=4, env=env)
+                        self.assertEqual(result.returncode, 2)
+                        self.assertEqual(result.stdout, '')
+                        self.assertEqual(result.stderr, messages['cli_config'].format(version=1) + '\n')
+                        self.assertEqual(list(config.parent.iterdir()), [config])
 
 
 class LanguageParity(unittest.TestCase):
@@ -164,13 +242,13 @@ class LanguageParity(unittest.TestCase):
                     result = subprocess.run([sys.executable, str(ROOT / 'auditlog.py'), *args],
                                             env=env, capture_output=True, text=True, timeout=4)
                     self.assertEqual(result.returncode, code)
-                    self.assertEqual((result.stdout + result.stderr).strip(), messages[key].strip())
+                    self.assertEqual((result.stdout + result.stderr).strip(), messages[key].format(version=1).strip())
 
     def test_http_errors_and_empty_states_in_both_languages(self):
         with tempfile.TemporaryDirectory() as temp:
             config = Path(temp, 'solution.json')
             events = Path(temp, 'events.json')
-            config.write_text(json.dumps({'name': 'Sample', 'events': events.name, 'readers': ['reader']}))
+            config.write_text(json.dumps({'version': 1, 'name': 'Sample', 'events': events.name, 'readers': ['reader']}))
             for lang, messages in CATALOGS.items():
                 with self.subTest(lang=lang), running(config, 'reader') as get:
                     suffix = '?lang=' + lang

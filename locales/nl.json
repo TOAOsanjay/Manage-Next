@@ -23,7 +23,7 @@
   "cli_help": "Bekijk een auditlog op dit werkstation, zonder schrijfrechten.\n\nGebruik: python3 auditlog.py CONFIG --user NAAM [--port POORT]\n\n  CONFIG        Pad naar het configuratiebestand van de oplossing.\n  --user NAAM   Lokale gebruikersnaam om mee aan te melden.\n  --port POORT  Lokale poort (standaard: 8080; 0 kiest een beschikbare poort).\n  -h, --help    Toon deze hulp en sluit af.\n\nTaal: stel vóór het starten AUDITLOG_LANG=en of AUDITLOG_LANG=nl in.\n",
   "cli_arguments": "Ongeldige argumenten. Controleer het configuratiepad, --user en --port; gebruik --help voor een voorbeeld.",
   "cli_language": "Onbekende taal. Stel AUDITLOG_LANG in op en of nl.",
-  "cli_config": "Kan de oplossing niet laden. Controleer het configuratiepad, de JSON en de velden name, events en readers.",
+  "cli_config": "Kan de oplossing niet laden. Controleer het configuratiepad en de JSON: gebruik \"version\": {version}, een naam, een relatief events-pad binnen de oplossingsmap en een readers-lijst.",
   "cli_credentials": "Gebruik een gebruikersnaam zonder dubbele punt en een niet-leeg wachtwoord.",
   "cli_terminal": "Start de toepassing in een interactieve terminal om het wachtwoord afgeschermd in te voeren.",
   "cli_password": "Kies een tijdelijk lokaal wachtwoord: ",

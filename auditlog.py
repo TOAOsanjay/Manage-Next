@@ -21,6 +21,8 @@ MESSAGES = {
     for lang in ("en", "nl")
 }
 FIELDS = ("time", "actor", "action", "outcome")
+CONTRACT_VERSION = 1
+CONFIG_FIELDS = {"version", "name", "events", "readers"}
 
 
 def read_events(path, failed_only):
@@ -59,19 +61,54 @@ def page_link(language, failed_only):
     return "/?" + escape(urlencode(params)) if params else "/"
 
 
-def create_app(config_path):
-    """The hosting gateway authenticates the user and supplies WSGI REMOTE_USER."""
+def _unique_config_keys(pairs):
+    config = dict(pairs)
+    if len(config) != len(pairs):
+        raise ValueError("Duplicate solution configuration field")
+    return config
+
+
+def _load_solution(config_path):
     path = Path(config_path)
     with path.open(encoding="utf-8") as config:
-        solution = json.load(config)
-    if not isinstance(solution, dict) or not all(isinstance(solution.get(k), str) and solution[k] for k in ("name", "events")):
-        raise ValueError("Invalid solution configuration")
-    name = escape(solution["name"])
-    source = path.parent / solution["events"]
-    readers = solution.get("readers")
-    if not isinstance(readers, list) or not all(isinstance(r, str) and r for r in readers):
-        raise ValueError("Expected an array of reader identities")
-    readers = frozenset(readers)
+        solution = json.load(config, object_pairs_hook=_unique_config_keys)
+    if not isinstance(solution, dict) or solution.keys() != CONFIG_FIELDS:
+        raise ValueError("Expected exactly version, name, events and readers")
+    version = solution["version"]
+    if type(version) is not int or version != CONTRACT_VERSION:
+        raise ValueError(f"Unsupported audit contract version; expected {CONTRACT_VERSION}")
+    name = solution["name"]
+    events = solution["events"]
+    readers = solution["readers"]
+    if not isinstance(name, str) or not name.strip():
+        raise ValueError("Expected a non-blank solution name")
+    name.encode("utf-8")  # JSON escapes can otherwise introduce lone surrogates.
+    if not isinstance(readers, list) or not all(isinstance(r, str) and r.strip() for r in readers):
+        raise ValueError("Expected an array of non-blank reader identities")
+    if not isinstance(events, str) or not events.strip():
+        raise ValueError("Expected a relative event snapshot path")
+    relative = Path(events)
+    if relative.is_absolute() or ".." in relative.parts:
+        raise ValueError("Event snapshot path must stay in the solution directory")
+    try:
+        path = path.resolve(strict=True)
+        root = path.parent
+        snapshot = root / relative
+        try:
+            source = snapshot.resolve(strict=True)
+        except FileNotFoundError:
+            # A missing snapshot is reported on authorized reads, not at startup.
+            source = snapshot.resolve()
+    except (OSError, RuntimeError) as error:
+        raise ValueError("Cannot resolve solution storage path") from error
+    if source in (root, path) or not source.is_relative_to(root):
+        raise ValueError("Event snapshot must be separate from the configuration and inside its directory")
+    return escape(name), source, frozenset(readers)
+
+
+def create_app(config_path):
+    """Validate a solution before returning a WSGI app that trusts the gateway's REMOTE_USER."""
+    name, source, readers = _load_solution(config_path)
     template = Template(Path(__file__).with_suffix(".html").read_text(encoding="utf-8"))
 
     def application(env, start):
@@ -163,7 +200,7 @@ def main():
     try:
         app = create_app(args.config)
     except (OSError, ValueError):
-        print(messages["cli_config"], file=sys.stderr)
+        print(messages["cli_config"].format(version=CONTRACT_VERSION), file=sys.stderr)
         return 2
     try:
         # Never let getpass fall back to echoing a password on an unprotected input.
