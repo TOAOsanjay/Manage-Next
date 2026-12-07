@@ -24,7 +24,6 @@ MESSAGES = {
 }
 FIELDS = ("time", "actor", "action", "outcome")
 CONTRACT_VERSION = 1
-CONFIG_FIELDS = {"version", "name", "events", "readers"}
 OUTCOMES = ("failed", "success")
 PAGE_SIZE = 20
 
@@ -63,7 +62,7 @@ def reply(start, status, body, mime="text/plain", headers=()):
     return [content]
 
 
-def _page_link(language, **selection):
+def page_link(language, **selection):
     params = {} if language == "en" else {"lang": language}
     params.update({key: value for key, value in selection.items() if value is not None})
     return "/?" + escape(urlencode(params)) if params else "/"
@@ -80,7 +79,7 @@ def _render_inspection(template, name, lang, rows, sample_every, revision, outco
         return None
 
     def link(label, **selection):
-        return f'<a href="{_page_link(lang, **selection)}">{label}</a>'
+        return f'<a href="{page_link(lang, **selection)}">{label}</a>'
 
     start = (page - 1) * PAGE_SIZE
     visible = rows[start:start + PAGE_SIZE]
@@ -133,39 +132,39 @@ def _render_inspection(template, name, lang, rows, sample_every, revision, outco
                                filters_label=messages["filters"], filters=" ".join(filters),
                                summary_label=messages["summary"], summary=summary, result=result, pagination=pagination,
                                other=other, other_label=MESSAGES[other]["language_name"],
-                               other_href=_page_link(other, outcome=outcome, group=group, page=page if page > 1 else None,
-                                                     snapshot=revision if group or pages > 1 else None))
+                               other_href=page_link(other, outcome=outcome, group=group, page=page if page > 1 else None,
+                                                    snapshot=revision if group or pages > 1 else None))
 
 
-def _unique_config_keys(pairs):
-    config = dict(pairs)
-    if len(config) != len(pairs):
-        raise ValueError("Duplicate solution configuration field")
-    return config
+def unique_keys(pairs):
+    fields = dict(pairs)
+    if len(fields) != len(pairs):
+        raise ValueError("Duplicate JSON field")
+    return fields
 
 
-def _load_solution(config_path):
+def load_solution(config_path, source_field, *options):
     path = Path(config_path)
     with path.open(encoding="utf-8") as config:
-        solution = json.load(config, object_pairs_hook=_unique_config_keys)
-    if not isinstance(solution, dict) or solution.keys() != CONFIG_FIELDS:
-        raise ValueError("Expected exactly version, name, events and readers")
+        solution = json.load(config, object_pairs_hook=unique_keys)
+    if not isinstance(solution, dict) or solution.keys() != {"version", "name", source_field, "readers", *options}:
+        raise ValueError("Invalid solution configuration fields")
     version = solution["version"]
     if type(version) is not int or version != CONTRACT_VERSION:
-        raise ValueError(f"Unsupported audit contract version; expected {CONTRACT_VERSION}")
+        raise ValueError(f"Unsupported solution contract version; expected {CONTRACT_VERSION}")
     name = solution["name"]
-    events = solution["events"]
+    snapshot = solution[source_field]
     readers = solution["readers"]
     if not isinstance(name, str) or not name.strip():
         raise ValueError("Expected a non-blank solution name")
     name.encode("utf-8")  # JSON escapes can otherwise introduce lone surrogates.
     if not isinstance(readers, list) or not all(isinstance(r, str) and r.strip() for r in readers):
         raise ValueError("Expected an array of non-blank reader identities")
-    if not isinstance(events, str) or not events.strip():
-        raise ValueError("Expected a relative event snapshot path")
-    relative = Path(events)
+    if not isinstance(snapshot, str) or not snapshot.strip():
+        raise ValueError("Expected a relative snapshot path")
+    relative = Path(snapshot)
     if relative.is_absolute() or ".." in relative.parts:
-        raise ValueError("Event snapshot path must stay in the solution directory")
+        raise ValueError("Snapshot path must stay in the solution directory")
     try:
         path = path.resolve(strict=True)
         root = path.parent
@@ -178,13 +177,14 @@ def _load_solution(config_path):
     except (OSError, RuntimeError) as error:
         raise ValueError("Cannot resolve solution storage path") from error
     if source in (root, path) or not source.is_relative_to(root):
-        raise ValueError("Event snapshot must be separate from the configuration and inside its directory")
-    return escape(name), source, frozenset(readers)
+        raise ValueError("Snapshot must be separate from the configuration and inside its directory")
+    return (name, source, frozenset(readers), *(solution[option] for option in options))
 
 
 def create_app(config_path):
     """Validate a solution before returning a WSGI app that trusts the gateway's REMOTE_USER."""
-    name, source, readers = _load_solution(config_path)
+    name, source, readers = load_solution(config_path, "events")
+    name = escape(name)
     template = Template(Path(__file__).with_suffix(".html").read_text(encoding="utf-8"))
 
     def application(env, start):
@@ -247,7 +247,7 @@ def create_app(config_path):
     return application
 
 
-def local_login(app, user, password):
+def local_login(app, user, password, *, catalog=MESSAGES):
     if not user or ':' in user or not password:
         raise ValueError("Choose a username without a colon and a non-empty password.")
     expected = f"{user}:{password}".encode()
@@ -259,7 +259,7 @@ def local_login(app, user, password):
         except ValueError:
             supplied = b""
         if not hmac.compare_digest(expected, supplied):
-            messages = MESSAGES["nl" if parse_qs(env["QUERY_STRING"]).get("lang") == ["nl"] else "en"]
+            messages = catalog["nl" if parse_qs(env["QUERY_STRING"]).get("lang") == ["nl"] else "en"]
             return reply(start, "401 Unauthorized", messages["sign_in"],
                          headers=[("WWW-Authenticate", f'Basic realm="{messages["realm"]}", charset="UTF-8"')])
         env["REMOTE_USER"] = user
@@ -268,12 +268,12 @@ def local_login(app, user, password):
     return authenticated
 
 
-def main():
-    lang = os.environ.get("AUDITLOG_LANG", "en")
-    if lang not in MESSAGES:
-        print(MESSAGES["en"]["cli_language"], MESSAGES["nl"]["cli_language"], sep="\n", file=sys.stderr)
+def serve_local(app_factory, catalog, language_variable):
+    lang = os.environ.get(language_variable, "en")
+    if lang not in catalog:
+        print(catalog["en"]["cli_language"], catalog["nl"]["cli_language"], sep="\n", file=sys.stderr)
         return 2
-    messages = MESSAGES[lang]
+    messages = catalog[lang]
 
     class Parser(argparse.ArgumentParser):
         def format_help(self):
@@ -290,7 +290,7 @@ def main():
     if not 0 <= args.port <= 65535:
         parser.error("port")
     try:
-        app = create_app(args.config)
+        app = app_factory(args.config)
     except (OSError, ValueError):
         print(messages["cli_config"].format(version=CONTRACT_VERSION), file=sys.stderr)
         return 2
@@ -300,7 +300,7 @@ def main():
             warnings.simplefilter("error", GetPassWarning)
             password = getpass(messages["cli_password"])
         try:
-            authenticated = local_login(app, args.user, password)
+            authenticated = local_login(app, args.user, password, catalog=catalog)
         except ValueError:
             print(messages["cli_credentials"], file=sys.stderr)
             return 2
@@ -310,7 +310,7 @@ def main():
             print(messages["cli_bind"], file=sys.stderr)
             return 1
         with server:
-            url = f"http://127.0.0.1:{server.server_port}" + _page_link(lang)
+            url = f"http://127.0.0.1:{server.server_port}" + page_link(lang)
             print(messages["cli_ready"].format(url=url), flush=True)
             server.serve_forever()
     except (GetPassWarning, EOFError):
@@ -322,4 +322,4 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(serve_local(create_app, MESSAGES, "AUDITLOG_LANG"))

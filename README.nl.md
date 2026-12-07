@@ -40,6 +40,8 @@ Migreer per gebruikershandeling, niet per map. Breng voor elke handeling de inte
 **Eerste bouwsteen: [mislukte pogingen terugvinden in het auditlog](docs/audit-log.nl.md).**
 Start een van de twee voorbeeldoplossingen lokaal met Python 3; een externe dienst is niet nodig.
 
+Gebruik de [bouwsteen voor back-up- en herstelstatus](docs/recovery-status.nl.md) om dekking en vastgelegde herstelproeven te bekijken zonder een herstel uit te voeren.
+
 Gebruik voor de vroege meting van de eerste waarde het [proefprotocol en lokale bewijs](docs/first-value.nl.md). Onafhankelijke observatie op een geïnstalleerd platform staat nog open.
 
 ## Beoogde onboarding

@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "name": "Workshop",
+  "readers": ["workshop-reader"],
+  "status": "recovery-status.json",
+  "max_age_hours": {"backup_coverage": 24, "recovery_test": 168}
+}
