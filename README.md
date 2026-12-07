@@ -66,6 +66,8 @@ Use the [change-decision register](docs/change-decisions.md) to review synthetic
 
 Use the [local publication workflow](docs/publications.md) to draft bilingual copy, obtain an independent review, and schedule dispatch to a synthetic provider.
 
+Use the [local media review queue](docs/media-review.md) to open protected previews of synthetic media, record destination-specific consent and independent decisions, and dispatch to a local test destination.
+
 Use [local release notes](docs/release-notes.md) to review, publish and withdraw bilingual synthetic notes linked to artifact evidence, without deploying anything.
 
 Use the [personal profile and activity view](docs/personal-profile.md) to change your display name and review your own recent activity.
