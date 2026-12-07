@@ -10,6 +10,7 @@ from string import Template
 
 from account_forms import account_csrf, read_form
 from auditlog import MESSAGES as COMMON_MESSAGES, load_solution, reply, serve_local, unique_keys
+from device_notifications import create_device_page
 from snapshot import locked_directory, write_snapshot
 
 
@@ -62,7 +63,9 @@ def _form(messages, lang, row, revision, csrf, *, saved):
 
 def create_app(config_path):
     """Use the solution grant and the authenticated gateway's REMOTE_USER."""
-    name, path, readers = load_solution(config_path, 'preferences')
+    name, path, readers, devices = load_solution(config_path, 'preferences', optional=('device_notifications',))
+    device_page = (create_device_page(config_path, path, readers, devices, name, MESSAGES)
+                   if devices is not None else None)
     solution = escape(name)
     token, valid_token = account_csrf()
     template = Template(Path(__file__).with_suffix('.html').read_text(encoding='utf-8'))
@@ -77,6 +80,8 @@ def create_app(config_path):
         def fail(status, key, headers=()):
             return reply(start, status, MESSAGES[lang][key], headers=headers)
 
+        if env['PATH_INFO'] == '/devices' and device_page is not None:
+            return device_page(env, start)
         if env['PATH_INFO'] != '/':
             return fail('404 Not Found', 'not_found')
         if user not in readers:
@@ -122,8 +127,11 @@ def create_app(config_path):
         other = 'en' if lang == 'nl' else 'nl'
         revision = _revision(row)
         form = _form(messages, lang, row, revision, token(user, revision), saved=method == 'POST')
+        device_link = (f'<p><a href="/devices?lang={lang}">{messages["device_notifications_link"]}</a></p>'
+                       if device_page is not None else '')
         page = template.substitute(messages, lang=lang, solution=solution, user=escape(user),
-                                   form=form, other=other, other_label=messages[f'view_{other}'])
+                                   form=form, device_link=device_link, other=other,
+                                   other_label=messages[f'view_{other}'])
         return reply(start, '200 OK', page, 'text/html', headers=[('Content-Security-Policy', "form-action 'self'")])
 
     return application

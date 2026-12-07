@@ -30,7 +30,7 @@ Het versie-1-manifest bevat `name`, de exacte toegangslijst `readers` en `prefer
 
 Draai `account_preferences.create_app(config_path)` op het hoofdpad achter een vertrouwde TLS- en authenticatiegateway die `REMOTE_USER` in WSGI instelt. Houd het manifest en de voorkeuren buiten publieke bestandsroutes in een vertrouwde oplossingsmap. De bouwsteen heeft schrijfrechten nodig om het voorkeurenbestand in één handeling te vervangen. Voor wijzigingen is een token nodig dat de draaiende applicatie voor dat account en die versie van de voorkeuren heeft uitgegeven. Vernieuw de pagina bij een verouderd formulier of na een herstart. Als het bestand onbeschikbaar is, meldt de pagina dit en toont ze geen standaardwaarden alsof die waren opgeslagen.
 
-De bouwsteen gebruikt de opgeslagen taal op de eigen pagina en bewaart alleen de optionele meldingskeuze voor gebruik door de oplossing. Ze verstuurt geen meldingen en wijzigt geen andere bouwstenen.
+Het formulier voor accountvoorkeuren slaat keuzes op zonder berichten te versturen. Als de oplossing [apparaatmeldingen](device-notifications.nl.md) inschakelt, kun je fictieve lokale tests uitvoeren op de aparte pagina **Apparaatmeldingen beheren**.
 
 ## Controleer lokaal
 

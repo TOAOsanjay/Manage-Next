@@ -10,6 +10,7 @@
   "required_scope": "You cannot turn off security and account-access notices here. This page saves preferences; it does not send notifications.",
   "device_heading": "On this device only",
   "device_scope": "Light or dark appearance follows your device or browser settings. Saving here does not change or sync that setting.",
+  "device_notifications_link": "Manage device notifications",
   "save": "Save account preferences",
   "saved": "Account preferences saved.",
   "view_nl": "View in Dutch without saving",

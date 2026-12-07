@@ -2,5 +2,11 @@
   "version": 1,
   "name": "Library",
   "preferences": "account-settings.json",
-  "readers": ["catalog-member", "catalog-guest"]
+  "readers": ["catalog-member", "catalog-guest"],
+  "device_notifications": {
+    "state": "device-settings.json",
+    "accounts": {
+      "catalog-member": ["catalog-phone"]
+    }
+  }
 }
