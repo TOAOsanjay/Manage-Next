@@ -7,14 +7,14 @@ import os
 import pwd
 import stat
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, time, timedelta, timezone
 from hashlib import sha256
 from pathlib import Path
 from re import fullmatch
 from tempfile import NamedTemporaryFile
 
 from auditlog import load_solution, unique_keys
-from reports import _completed_period, _date, _instant, _solution_path, _utc
+from reporting import _instant, report_date, solution_path
 
 TEST_MODE = "synthetic-test-only"
 REVIEW_ACTION = "finance.tax-preparation.reviewed"
@@ -59,7 +59,7 @@ def _json(path):
 
 def _records(config, source, scope, categories, start, end):
     try:
-        snapshot = _object(_json(_solution_path(source, config)), *scope, "mode",
+        snapshot = _object(_json(solution_path(source, config)), *scope, "mode",
                            "coverage_start", "coverage_end", "entries")
         if snapshot["mode"] != TEST_MODE or any(snapshot[key] != value for key, value in scope.items()):
             raise ValueError("Source does not match the solution scope")
@@ -105,7 +105,7 @@ def _totals(entries, categories, basis):
 
 
 def _review_events(config, path, scope):
-    if _solution_path(path, config) != path:
+    if solution_path(path, config) != path:
         raise ValueError("Review journal moved")
     try:
         events = _json(path)
@@ -165,7 +165,7 @@ def _error(messages, key, code):
 
 def _run(args, messages):
     try:
-        as_of = _date(args.as_of) if args.as_of is not None else datetime.now(timezone.utc).date()
+        as_of = report_date(args.as_of) if args.as_of is not None else datetime.now(timezone.utc).date()
     except ValueError:
         return _error(messages, "invalid_date", 2)
     try:
@@ -179,7 +179,7 @@ def _run(args, messages):
         reviewers = _grant(reviewers, readers)
         if (args.export and actor not in exporters) or (args.mark_reviewed and actor not in reviewers):
             return _error(messages, "denied", 1)
-        anchor = _date(anchor)
+        anchor = report_date(anchor)
         if (not name.isprintable() or not source.relative_to(config.parent).as_posix().isprintable()
                 or type(days) is not int or days <= 0 or not isinstance(categories, dict) or not categories
                 or any(not _matches(key, r"[a-z][a-z0-9-]*") or kind not in ("income", "expense")
@@ -191,19 +191,22 @@ def _run(args, messages):
         journal = Path(journal)
         if journal.is_absolute() or ".." in journal.parts:
             raise ValueError("Expected a solution-local journal")
-        journal = _solution_path(config.parent / journal, config)
+        journal = solution_path(config.parent / journal, config)
         if journal == source:
             raise ValueError("Journal must be separate from the source")
     except (OSError, ValueError, RuntimeError, KeyError):
         return _error(messages, "invalid_solution", 2)
 
-    completed = _completed_period(as_of, anchor, days)
-    if completed is None:
+    elapsed = (as_of - anchor).days
+    if elapsed < days:
         return _error(messages, "no_period", 2)
-    start, end = completed
+    end = as_of - timedelta(days=elapsed % days)
+    start = end - timedelta(days=days)
     scope = {"solution": name, "jurisdiction": policy["jurisdiction"], "currency": policy["currency"]}
     period = {"period_start": f"{start}T00:00:00Z", "period_end": f"{end}T00:00:00Z"}
-    state, entries = _records(config, source, scope, categories, _utc(start), _utc(end))
+    state, entries = _records(config, source, scope, categories,
+                              datetime.combine(start, time.min, timezone.utc),
+                              datetime.combine(end, time.min, timezone.utc))
     if not args.export:
         print(messages["title"].format(name=name))
         print(messages["boundary"].format(**policy))

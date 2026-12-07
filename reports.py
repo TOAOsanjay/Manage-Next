@@ -5,87 +5,16 @@ import json
 import os
 import pwd
 import socket
-import stat
 import sys
-from datetime import date, datetime, time, timedelta, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from auditlog import OUTCOMES, load_solution, unique_keys
-
-
-def _date(value):
-    if not isinstance(value, str):
-        raise ValueError("Expected a date")
-    parsed = date.fromisoformat(value)
-    if parsed.isoformat() != value:
-        raise ValueError("Expected YYYY-MM-DD")
-    return parsed
-
-
-def _instant(value):
-    if not isinstance(value, str) or not value.endswith("Z"):
-        raise ValueError("Expected a UTC timestamp")
-    parsed = datetime.fromisoformat(value[:-1] + "+00:00")
-    if parsed.isoformat(timespec="seconds") != value[:-1] + "+00:00":
-        raise ValueError("Expected YYYY-MM-DDTHH:MM:SSZ")
-    return parsed
-
-
-def _utc(day):
-    return datetime.combine(day, time.min, timezone.utc)
-
-
-def _completed_period(as_of, anchor, days):
-    elapsed = (as_of - anchor).days
-    if elapsed < days:
-        return None
-    end = as_of - timedelta(days=elapsed % days)
-    return end - timedelta(days=days), end
-
-
-def _solution_path(path, config):
-    resolved = path.resolve()
-    if resolved in (config, config.parent) or not resolved.is_relative_to(config.parent):
-        raise ValueError("Expected a separate path inside the solution directory")
-    return resolved
-
-
-def _counts(config, source, start, end):
-    try:
-        source = _solution_path(source, config)
-        if not stat.S_ISREG(source.stat().st_mode):
-            raise ValueError("Expected a regular export file")
-        with source.open(encoding="utf-8") as file:
-            export = json.load(file, object_pairs_hook=unique_keys)
-        if not isinstance(export, dict) or export.keys() != {"coverage_start", "coverage_end", "operations"}:
-            raise ValueError("Invalid operations export")
-        coverage_start = _instant(export["coverage_start"])
-        coverage_end = _instant(export["coverage_end"])
-        operations = export["operations"]
-        if coverage_start >= coverage_end or not isinstance(operations, list):
-            raise ValueError("Invalid operations coverage or records")
-
-        total = failed = 0
-        for row in operations:
-            if not isinstance(row, dict) or row.get("outcome") not in OUTCOMES:
-                raise ValueError("Invalid operation outcome")
-            observed = _instant(row.get("time"))
-            if not coverage_start <= observed < coverage_end:
-                raise ValueError("Operation outside declared coverage")
-            if start <= observed < end:
-                total += 1
-                failed += row["outcome"] == "failed"
-        if coverage_start <= start and end <= coverage_end:
-            return "available", total, failed
-        return "incomplete", None, None
-    except FileNotFoundError:
-        return "missing", None, None
-    except (OSError, ValueError, RuntimeError):
-        return "failed", None, None
+from auditlog import load_solution
+from reporting import operation_counts, report_date, solution_path
 
 
 def _deliver(config, endpoint, report):
-    path = _solution_path(config.parent / endpoint, config)
+    path = solution_path(config.parent / endpoint, config)
     with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as client:
         client.settimeout(3)
         client.connect(os.fspath(path))
@@ -98,7 +27,7 @@ def _deliver(config, endpoint, report):
 
 def _run(args, messages, parser):
     try:
-        as_of = _date(args.as_of) if args.as_of is not None else datetime.now(timezone.utc).date()
+        as_of = report_date(args.as_of) if args.as_of is not None else datetime.now(timezone.utc).date()
     except ValueError:
         parser.exit(2, f"{messages['usage']}\n{messages['invalid_date']}\n")
     try:
@@ -108,7 +37,7 @@ def _run(args, messages, parser):
         if pwd.getpwuid(os.getuid()).pw_name not in readers:
             print(messages["denied"], file=sys.stderr)
             return 1
-        anchor = _date(anchor)
+        anchor = report_date(anchor)
         if type(days) is not int or days <= 0:
             raise ValueError("Expected a positive whole number of days")
         source_name = source.relative_to(config.parent).as_posix()
@@ -128,12 +57,13 @@ def _run(args, messages, parser):
     if args.scheduled and (elapsed < days or elapsed % days):
         print(messages["not_due"].format(name=name))
         return 0
-    period = _completed_period(as_of, anchor, days)
-    if period is None:
+    if elapsed < days:
         print(messages["no_period"].format(name=name), file=sys.stderr)
         return 2
-    start, end = period
-    state, total, failed = _counts(config, source, _utc(start), _utc(end))
+    end = as_of - timedelta(days=elapsed % days)
+    start = end - timedelta(days=days)
+    state, counts = operation_counts(config, source, start, end)
+    total, failed = counts[0] if counts is not None else (None, None)
     print(messages["title"].format(name=name))
     print(messages["period"].format(start=start, end=end))
     print(messages["source"].format(path=source_name))
