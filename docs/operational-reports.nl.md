@@ -42,6 +42,16 @@ Een export bevat `coverage_start` en `coverage_end` in UTC (`JJJJ-MM-DDTHH:MM:SS
 
 Gebruik voor scheiding per oplossing een eigen map en serviceaccount. Het commando controleert leesrechten, maar kan directe bestandstoegang niet beperken. Stel daarvoor rechten in op het besturingssysteem en laat alleen vertrouwde lokale beheerders het manifest, de exportmap en de socket van de ontvanger beheren. Vervang exportbestanden atomair bij publicatie.
 
+## Verken trends in handelingen
+
+Start `python3 analytics.py examples/workshop/analytics.test.json --user workshop-analyst` en kies een tijdelijk wachtwoord wanneer daarom wordt gevraagd. Open het getoonde lokale adres, meld je aan met die gegevens, klik op **Nederlands** en vul bij **Peildatum (UTC)** `2026-07-08` in. Van de zes handelingen mislukten er drie; open **Toon dagtrend** om te zien op welke dag dat gebeurde. Kies daarna `2026-07-10`: één dag is afgeschermd, de andere heeft een bekende nul en er verschijnen geen periodetotalen. Bij wisselen van taal blijft de peildatum behouden. Met `ANALYTICS_LANG=nl` start je direct in het Nederlands.
+
+Start voor een onafhankelijke weekkalender `python3 analytics.py examples/library/analytics.test.json --user catalog-analyst --port 0` en kies `2026-07-13`. De eigen export dekt zeven dagen zonder handelingen. Een ontbrekende of ongeldige export of onvolledige dekking levert nooit tellingen op. De pagina vermeldt de export en legt uit hoe records worden geteld.
+
+Het analysemanifest gebruikt `operations`, `anchor` en `period_days` zoals hierboven, maar heeft eigen leesrechten (`readers`) en vereist `minimum_group_size` in plaats van `delivery`. De voorbeelddrempels gelden **alleen voor deze fictieve tests**. Er is geen standaardwaarde voor productie. Gebruik een goedgekeurde drempel voor deze oplossing en teleenheid (handelingsrecords, niet unieke personen). Is het aantal geslaagde of mislukte handelingen op een dag groter dan nul maar kleiner dan de drempel, dan blijven beide tellingen en het dagtotaal verborgen. Zodra één dag is afgeschermd, blijven ook de periodetotalen verborgen. Lezers kunnen de drempel niet wijzigen, geen overlappende periodes kiezen en geen individuele records opvragen.
+
+Draai per oplossing één instantie achter een vertrouwde gateway die `REMOTE_USER` invult; vertrouw nooit op identiteitsheaders van clients. Houd exports, configuratie en onafgeschermde rapporten buiten bereik van lezers die alleen analyses mogen inzien. De lokale starter is bedoeld voor vertrouwde operators, niet als identiteitsprovider voor productie.
+
 ## Plan en bezorg rapporten
 
 Voer dagelijks `python3 /pad/naar/reports.py /pad/naar/report.json --scheduled` uit via een bestaande planner op de host, onder een account met leesrecht. Op een host die UTC gebruikt, draait `15 0 * * *` bijvoorbeeld om 00:15 UTC. Plan dit na publicatie van de export. Alleen op de dag waarop een periode sluit wordt een rapport gemaakt; op andere dagen meldt het commando dat er niets gepland staat. Zonder `--scheduled` is de laatst afgesloten periode elke dag op te vragen. Gebruik `--as-of` met een eerdere sluitingsdatum om een gemiste periode alsnog te draaien; het commando haalt deze niet automatisch in.

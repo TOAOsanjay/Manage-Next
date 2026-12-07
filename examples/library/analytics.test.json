@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "name": "Library",
+  "readers": ["catalog-analyst"],
+  "operations": "catalog-operations.json",
+  "anchor": "2026-07-06",
+  "period_days": 7,
+  "minimum_group_size": 4
+}

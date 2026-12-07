@@ -42,6 +42,16 @@ An export contains `coverage_start` and `coverage_end` in UTC (`YYYY-MM-DDTHH:MM
 
 Use a separate directory and service account per solution where isolation is needed. The command enforces its reader grant but cannot restrict direct file access. Enforce that with OS permissions; keep the manifest, export directory and receiver socket under trusted local control. Publish exports by atomic replacement.
 
+## Explore operation trends
+
+Run `python3 analytics.py examples/workshop/analytics.test.json --user workshop-analyst` and choose a temporary password at the prompt. Open the printed loopback address, sign in with those credentials, and enter `2026-07-08` under **As of (UTC)**. The six operations include three failures; expand **Show daily trend** to see on which day they occurred. Choose `2026-07-10` instead: one day is withheld, the other has a known zero, and no period totals are shown. Switch languages without losing the date. `ANALYTICS_LANG=nl` starts the launcher in Dutch.
+
+For an independent weekly calendar, run `python3 analytics.py examples/library/analytics.test.json --user catalog-analyst --port 0` and choose `2026-07-13`. Its own export covers seven days with zero operations. A missing, invalid or partially covering export never yields counts. The page names the export and explains how records are counted.
+
+The analytics manifest uses `operations`, `anchor` and `period_days` as above, but has its own `readers` grant and requires `minimum_group_size` instead of `delivery`. The example thresholds apply **only to these synthetic tests**. There is no production default. Configure a threshold approved for this solution and unit (operation records, not distinct people). A positive daily success or failure count below the threshold hides both counts and the daily total. If any day is hidden, the period totals are also hidden. Readers cannot change thresholds, choose overlapping windows, or request individual records.
+
+Deploy one instance per solution behind a trusted gateway that supplies `REMOTE_USER`; never trust identity headers from clients. Keep exports, configuration and unsuppressed reports inaccessible to analytics-only readers. The loopback launcher is for trusted local operators, not a production identity provider.
+
 ## Schedule and deliver
 
 Run `python3 /path/to/reports.py /path/to/report.json --scheduled` daily from an existing host scheduler, under a configured reader account. For example, on a UTC host, `15 0 * * *` runs at 00:15 UTC. Schedule it after the export is published. Only the day a period closes produces a report; other days print a skip message. Without `--scheduled` you can preview the latest closed period any day. Use `--as-of` with a historical closing date to rerun a missed period; the command does not catch up automatically.

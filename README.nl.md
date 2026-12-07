@@ -42,7 +42,7 @@ Start een van de twee voorbeeldoplossingen lokaal met Python 3; een externe dien
 
 Gebruik de [bouwsteen voor back-up- en herstelstatus](docs/recovery-status.nl.md) om dekking en vastgelegde herstelproeven te bekijken zonder een herstel uit te voeren.
 
-Gebruik de [operationele rapporten](docs/operational-reports.nl.md) om afgesloten rapportageperiodes te bekijken en ze desgewenst aan een lokale ontvanger te bezorgen.
+Gebruik [operationele rapporten en trends](docs/operational-reports.nl.md) om afgesloten rapportageperiodes te bekijken, rapporten aan een lokale ontvanger te bezorgen of dagtellingen te verkennen waarbij kleine groepen afgeschermd blijven.
 
 Gebruik het [alarmregister](docs/alert-register.nl.md) om een momentopname van de monitoring te bekijken en links naar incidenten te volgen zonder een van beide systemen te wijzigen.
 
