@@ -4,6 +4,8 @@
 
 De publicatieweergave toont goedgekeurde dienstmeldingen en onderhoudsberichten, niet het incidentregister of een gezondheidscontrole. Een lege weergave betekent dat er niets is gepubliceerd. Deze bouwsteen verstuurt niets naar een externe dienst.
 
+Gebruik het aparte [onderhoudsvensterregister](maintenance-windows.nl.md) om een fictief venster te reserveren, te volgen of te annuleren. Een publicatiebesluit verandert het venster niet en geeft geen toestemming voor onderhoud.
+
 ## Uitproberen met fictieve gegevens
 
 Begin met een tijdelijke kopie, zodat het voorbeeld ongewijzigd blijft:

@@ -4,6 +4,8 @@ English | [Nederlands](service-status.nl.md)
 
 The published view shows approved service notices and maintenance updates, not the incident register or a health check. An empty view means nothing is published. This component sends nothing to an external service.
 
+To reserve, track or cancel a synthetic window, use the separate [maintenance window register](maintenance-windows.md). A publication decision does not change the window or authorize maintenance.
+
 ## Try it with synthetic data
 
 Start with a disposable copy so the sample stays unchanged:
