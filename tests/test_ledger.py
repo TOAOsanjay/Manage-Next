@@ -35,12 +35,14 @@ class LedgerTest(unittest.TestCase):
         for name, jurisdiction, currency, amount in (("workshop", "TEST-NL", "EUR", 300),
                                                      ("library", "TEST-US", "USD", 700)):
             (self.root / name).mkdir()
+            preparation = {"anchor": ANCHOR, "period_days": 1,
+                           "categories": {"sales": "income", "parts": "expense"},
+                           "policy": {"mode": "synthetic-test-only", "id": "test-local", "jurisdiction": jurisdiction,
+                                      "currency": currency, "basis_categories": ["sales", "parts"]}}
             self.write(name, "finance.json", {"version": 1, "name": name, "readers": [USER],
-                       "ledger": "journal.json", "anchor": ANCHOR, "period_days": 1,
-                       "categories": {"sales": "income", "parts": "expense"},
-                       "policy": {"mode": "synthetic-test-only", "id": "test-local", "jurisdiction": jurisdiction,
-                                  "currency": currency, "basis_categories": ["sales", "parts"]},
+                       "ledger": "journal.json", **preparation, "policy_approval": "approval.json",
                        "exporters": [USER], "reviewers": [], "review_events": "review.json"})
+            self.write(name, "approval.json", {"solution": name, **preparation})
             self.write(name, "ledger.json", {"version": 1, "name": name, "readers": [USER], "finance": "finance.json",
                        "posters": [USER], "synchronizers": [USER], "reversers": [USER], "closers": [USER],
                        "reconciliation": "reconciliation.json"})
@@ -234,8 +236,11 @@ with patch('ledger.os.fsync', side_effect=fail_directory):
         events = self.read("workshop", "journal.json")
         self.assertEqual([event["action"] for event in events], ["finance.ledger.open", "finance.ledger.close"])
         self.update("workshop", "finance.json", period_days=2)
-        self.cli("--export", "--as-of", THIRD, module="finance", code=1)
+        self.update("workshop", "approval.json", period_days=2)
+        refused = self.cli("--export", "--as-of", THIRD, module="finance", code=1)
+        self.assertIn("could not be read or validated for this solution", refused)
         self.update("workshop", "finance.json", period_days=1)
+        self.update("workshop", "approval.json", period_days=1)
         self.write("workshop", "journal.json", [*events, events[-1]])
         broken = self.journal().read_bytes()
         self.cli("--audit", code=1)

@@ -19,6 +19,14 @@ from reporting import _instant, report_date, solution_path
 
 TEST_MODE = "synthetic-test-only"
 REVIEW_ACTION = "finance.tax-preparation.reviewed"
+ASSERTION_ACTION = "finance.tax-preparation.assertion-recorded"
+ASSERTION_STATUSES = {"filing": ("filed", "not-filed"), "payment": ("paid", "not-paid")}
+EVIDENCE_PATTERN = r"test-[a-zA-Z0-9_-]{1,80}"
+TOKEN_PATTERN = r"[a-f0-9]{64}"
+
+
+class AssertionConflict(ValueError):
+    pass
 
 
 def _object(value, *fields):
@@ -117,58 +125,105 @@ def _totals(entries, categories, basis):
              "basis_minor": basis_income - basis_expense})
 
 
-def _review_events(config, path, scope):
+def _journal_events(config, path, scope):
     if solution_path(path, config) != path:
-        raise ValueError("Review journal moved")
+        raise ValueError("Finance journal moved")
     try:
         events = _json(path)
     except FileNotFoundError:
-        return []
+        return [], set(), {}
     if not isinstance(events, list):
-        raise ValueError("Invalid review journal")
-    seen = set()
+        raise ValueError("Invalid finance journal")
+    reviews, assertions = set(), {}
     for event in events:
+        if not isinstance(event, dict):
+            raise ValueError("Invalid finance event")
+        action = event.get("action")
+        extra = ("kind", "status", "evidence", "sequence") if action == ASSERTION_ACTION else ()
         _object(event, *scope, "time", "actor", "action", "outcome", "policy_id", "period_start",
-                "period_end", "record")
+                "period_end", "record", *extra)
         _instant(event["time"])
+        revision = event["record"]
         if (any(event[key] != value for key, value in scope.items())
                 or not isinstance(event["actor"], str) or not event["actor"].isprintable()
-                or event["action"] != REVIEW_ACTION or event["outcome"] != "success"
+                or event["outcome"] != "success"
                 or not _matches(event["policy_id"], r"test-[a-z0-9-]+")
                 or _instant(event["period_start"]) >= _instant(event["period_end"])
-                or not _matches(event["record"], r"[a-f0-9]{64}") or event["record"] in seen):
-            raise ValueError("Invalid review event")
-        seen.add(event["record"])
-    return events
+                or not _matches(revision, TOKEN_PATTERN)):
+            raise ValueError("Invalid finance event")
+        if action == REVIEW_ACTION and revision not in reviews:
+            reviews.add(revision)
+        elif action == ASSERTION_ACTION:
+            kind = event["kind"]
+            if (not isinstance(kind, str) or kind not in ASSERTION_STATUSES
+                    or event["status"] not in ASSERTION_STATUSES[kind]
+                    or not _matches(event["evidence"], EVIDENCE_PATTERN)
+                    or type(event["sequence"]) is not int):
+                raise ValueError("Invalid manual assertion")
+            key = revision, kind
+            previous = assertions.get(key)
+            if event["sequence"] != (previous["sequence"] + 1 if previous else 1):
+                raise ValueError("Invalid manual assertion sequence")
+            assertions[key] = event
+        else:
+            raise ValueError("Invalid finance action")
+    return events, reviews, assertions
 
 
-def _review(config, journal, scope, period, policy, revision, actor=None):
-    if actor is None:
-        events = _review_events(config, journal, scope)
-        return "reviewed" if any(event["record"] == revision for event in events) else "draft"
-    # The journal is the status store. A transition and its audit event are one atomic change.
-    directory = os.open(journal.parent, os.O_RDONLY | os.O_DIRECTORY)
+def _digest(value):
+    return sha256(json.dumps(value, sort_keys=True).encode("utf-8")).hexdigest()
+
+
+def _assertion_status(revision, kind, event):
+    return {"reported_status": event["status"] if event else None,
+            "independently_verified": False,
+            "update_token": _digest([revision, kind, event["sequence"] if event else 0])}
+
+
+def _record_status(config, journal, scope, period, policy, revision, actor, args):
+    # One lock covers checking the latest status and atomically replacing its audit journal.
+    directory = (os.open(journal.parent, os.O_RDONLY | os.O_DIRECTORY)
+                 if args.mark_reviewed or args.record_assertion else None)
     try:
-        fcntl.flock(directory, fcntl.LOCK_EX)
-        events = _review_events(config, journal, scope)
-        if any(event["record"] == revision for event in events):
-            return "already_reviewed"
-        events.append({**scope, **period, "policy_id": policy["id"], "record": revision, "actor": actor,
-                       "time": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-                       "action": REVIEW_ACTION, "outcome": "success"})
-        with NamedTemporaryFile(mode="w", encoding="utf-8", dir=journal.parent, delete=False) as file:
-            temporary = Path(file.name)
-            try:
-                file.write(json.dumps(events, indent=2) + "\n")
-                file.flush()
-                os.fsync(file.fileno())
-                file.close()
-                temporary.replace(journal)
-            finally:
-                temporary.unlink(missing_ok=True)
+        if directory is not None:
+            fcntl.flock(directory, fcntl.LOCK_EX)
+        events, reviews, assertions = _journal_events(config, journal, scope)
+        status = "reviewed" if revision in reviews else "draft"
+        extra = None
+        if args.mark_reviewed:
+            if revision in reviews:
+                status = "already_reviewed"
+            else:
+                status, extra = "reviewed", {"action": REVIEW_ACTION}
+        elif args.record_assertion:
+            kind = next(kind for kind, statuses in ASSERTION_STATUSES.items() if args.record_assertion in statuses)
+            previous = assertions.get((revision, kind))
+            if args.expect_assertion != _assertion_status(revision, kind, previous)["update_token"]:
+                raise AssertionConflict
+            extra = {"action": ASSERTION_ACTION, "kind": kind, "status": args.record_assertion,
+                     "evidence": args.evidence, "sequence": previous["sequence"] + 1 if previous else 1}
+        if extra is not None:
+            event = {**scope, **period, "policy_id": policy["id"], "record": revision, "actor": actor,
+                     "time": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                     "outcome": "success", **extra}
+            events.append(event)
+            with NamedTemporaryFile(mode="w", encoding="utf-8", dir=journal.parent, delete=False) as file:
+                temporary = Path(file.name)
+                try:
+                    file.write(json.dumps(events, indent=2) + "\n")
+                    file.flush()
+                    os.fsync(file.fileno())
+                    file.close()
+                    temporary.replace(journal)
+                finally:
+                    temporary.unlink(missing_ok=True)
+            if args.record_assertion:
+                assertions[revision, kind] = event
+        return status, {kind: _assertion_status(revision, kind, assertions.get((revision, kind)))
+                        for kind in ASSERTION_STATUSES}
     finally:
-        os.close(directory)
-    return "reviewed"
+        if directory is not None:
+            os.close(directory)
 
 
 def _error(messages, key, code):
@@ -176,9 +231,31 @@ def _error(messages, key, code):
     return code
 
 
-def _load_finance_solution(config):
-    return load_solution(config, "ledger", "anchor", "period_days", "categories", "policy",
-                         "exporters", "reviewers", "review_events", optional=("costs",))
+def _load_finance_solution(config, *, preparation=False):
+    settings = load_solution(config, "ledger", "anchor", "period_days", "categories", "policy",
+                             "exporters", "reviewers", "review_events",
+                             optional=("costs", "policy_approval", "assertion_reporters"))
+    return settings if preparation else settings[:-2]
+
+
+def _local_path(config, value):
+    if not isinstance(value, str) or not value.isprintable():
+        raise ValueError("Expected a solution-local file path")
+    relative = Path(value)
+    if relative.is_absolute() or ".." in relative.parts:
+        raise ValueError("Expected a solution-local file path")
+    return solution_path(config.parent / relative, config)
+
+
+def _require_approval(config, approval, settings, categories, source, journal):
+    path = _local_path(config, approval)
+    if path in (source, journal):
+        raise ValueError("Approval must be separate from the source and journal")
+    approved = _object(_json(path), *settings)
+    if type(approved["period_days"]) is not int:
+        raise ValueError("Invalid approved period length")
+    if {**approved, "policy": _policy(approved["policy"], categories)} != settings:
+        raise ValueError("Preparation settings do not match the approved test settings")
 
 
 def _run(args, messages):
@@ -188,14 +265,16 @@ def _run(args, messages):
         return _error(messages, "invalid_date", 2)
     try:
         config = Path(args.solution).resolve(strict=True)
-        name, source, readers, anchor, days, categories, policy, exporters, reviewers, journal, _ = (
-            _load_finance_solution(config))
+        name, source, readers, anchor, days, categories, policy, exporters, reviewers, journal, _, approval, reporters = (
+            _load_finance_solution(config, preparation=True))
         actor = pwd.getpwuid(os.getuid()).pw_name
         if actor not in readers:
             return _error(messages, "denied", 1)
         exporters = _grant(exporters, readers)
         reviewers = _grant(reviewers, readers)
-        if (args.export and actor not in exporters) or (args.mark_reviewed and actor not in reviewers):
+        reporters = _grant(reporters, readers) if reporters is not None else ()
+        if ((args.export and actor not in exporters) or (args.mark_reviewed and actor not in reviewers)
+                or (args.record_assertion and actor not in reporters)):
             return _error(messages, "denied", 1)
         anchor = report_date(anchor)
         if (not name.isprintable() or not source.relative_to(config.parent).as_posix().isprintable()
@@ -204,16 +283,27 @@ def _run(args, messages):
                        for key, kind in categories.items())):
             raise ValueError("Invalid reporting configuration")
         policy = _policy(policy, categories)
-        if not isinstance(journal, str) or not journal.isprintable():
-            raise ValueError("Invalid review journal path")
-        journal = Path(journal)
-        if journal.is_absolute() or ".." in journal.parts:
-            raise ValueError("Expected a solution-local journal")
-        journal = solution_path(config.parent / journal, config)
+        journal = _local_path(config, journal)
         if journal == source:
             raise ValueError("Journal must be separate from the source")
     except (OSError, ValueError, RuntimeError, KeyError):
         return _error(messages, "invalid_solution", 2)
+
+    try:
+        _require_approval(config, approval,
+                          {"solution": name, "anchor": str(anchor), "period_days": days,
+                           "categories": categories, "policy": policy},
+                          categories, source, journal)
+    except (OSError, ValueError, RuntimeError):
+        return _error(messages, "approval_required", 2)
+
+    if args.record_assertion:
+        if not _matches(args.evidence, EVIDENCE_PATTERN):
+            return _error(messages, "evidence_required", 2)
+        if not _matches(args.expect_assertion, TOKEN_PATTERN):
+            return _error(messages, "token_required", 2)
+    elif args.evidence is not None or args.expect_assertion is not None:
+        return _error(messages, "invalid_arguments", 2)
 
     elapsed = (as_of - anchor).days
     if elapsed < days:
@@ -235,20 +325,27 @@ def _run(args, messages):
         return _error(messages, state, 1) if args.export else 1
 
     financial, preparation = _totals(entries, categories, frozenset(policy["basis_categories"]))
-    revision = sha256(json.dumps([scope, period, policy, categories, entries], sort_keys=True).encode("utf-8")).hexdigest()
+    revision = _digest([scope, period, policy, categories, entries])
     try:
-        status = _review(config, journal, scope, period, policy, revision, actor if args.mark_reviewed else None)
+        status, assertions = _record_status(config, journal, scope, period, policy, revision, actor, args)
+    except AssertionConflict:
+        return _error(messages, "assertion_conflict", 1)
     except (OSError, ValueError, RuntimeError):
         return _error(messages, "journal_failed", 1)
     if args.export:
         payload = {"version": 1, **scope, **period, "policy_id": policy["id"], "mode": TEST_MODE,
                    "production_approval_required": True, "is_filing": False, "is_legal_advice": False,
-                   "financial_report": financial, "tax_preparation": {**preparation, "status": status}}
+                   "financial_report": financial, "tax_preparation": {**preparation, "status": status},
+                   "manual_assertions": assertions}
         print(json.dumps(payload))
     else:
         print(messages["financial"].format(**financial))
         print(messages["preparation"].format(**preparation))
         print(messages[status])
+        for kind, assertion in assertions.items():
+            label = messages[kind]
+            reported = messages[assertion["reported_status"] or "no_assertion"]
+            print(messages["assertion"].format(kind=label, status=reported, token=assertion["update_token"]))
     return 0
 
 
@@ -271,6 +368,10 @@ def main():
     action = parser.add_mutually_exclusive_group()
     action.add_argument("--export", action="store_true")
     action.add_argument("--mark-reviewed", action="store_true")
+    action.add_argument("--record-assertion", choices=[status for statuses in ASSERTION_STATUSES.values()
+                                                       for status in statuses])
+    parser.add_argument("--expect-assertion")
+    parser.add_argument("--evidence")
     return _run(parser.parse_args(), messages)
 
 
