@@ -70,8 +70,8 @@ def main():
     env = {k: v for k, v in os.environ.items() if not k.startswith("FM_")}
     env.update(FM_HOME=str(home), FM_OMP_HARNESS="omp")
     posture = run(home, "bin/fm-project-mode.sh", PROJECT, capture=True, env=env).strip()
-    if posture != "local-only off":
-        sys.exit(f"Onverwachte projectmodus: {posture}; verwacht local-only zonder automerge.")
+    if posture not in {"local-only off", "direct-PR off", "direct-PR on"}:
+        sys.exit(f"Onverwachte projectmodus: {posture}; controleer data/projects.md in {home}.")
     print(f"Project: {root}\nModus: {posture}", flush=True)
     if not args.prepare:
         os.chdir(home)
