@@ -163,6 +163,11 @@ def _error(messages, key, code):
     return code
 
 
+def _load_finance_solution(config):
+    return load_solution(config, "ledger", "anchor", "period_days", "categories", "policy",
+                         "exporters", "reviewers", "review_events", optional=("costs",))
+
+
 def _run(args, messages):
     try:
         as_of = report_date(args.as_of) if args.as_of is not None else datetime.now(timezone.utc).date()
@@ -170,8 +175,8 @@ def _run(args, messages):
         return _error(messages, "invalid_date", 2)
     try:
         config = Path(args.solution).resolve(strict=True)
-        name, source, readers, anchor, days, categories, policy, exporters, reviewers, journal = load_solution(
-            config, "ledger", "anchor", "period_days", "categories", "policy", "exporters", "reviewers", "review_events")
+        name, source, readers, anchor, days, categories, policy, exporters, reviewers, journal, _ = (
+            _load_finance_solution(config))
         actor = pwd.getpwuid(os.getuid()).pw_name
         if actor not in readers:
             return _error(messages, "denied", 1)

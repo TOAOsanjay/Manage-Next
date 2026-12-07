@@ -46,6 +46,8 @@ Gebruik [operationele rapporten en trends](docs/operational-reports.nl.md) om af
 
 Gebruik de [financiële rapporten en gegevens voor belastingvoorbereiding](docs/financial-reports.nl.md) om fictieve cijfers over een afgesloten periode te bekijken, interne beoordeling vast te leggen en afgebakende totalen te exporteren.
 
+Gebruik [kostenwaarnemingen en budgetten](docs/cost-observations.nl.md) om fictieve gemeten kosten en voorspellingen met een periodebudget te vergelijken, budgetwijzigingen vast te leggen en afgebakende resultaten te exporteren.
+
 Gebruik het [leveranciersregister](docs/supplier-register.nl.md) om contracteinddatums te controleren, gekoppelde risico- en kostengegevens te bekijken en operationele beoordelingsbesluiten vast te leggen.
 
 Gebruik het [risicoregister](docs/risk-register.nl.md) om fictieve risico's en bewijs te bekijken, risico's te herbeoordelen en tijdelijke acceptatie vast te leggen.

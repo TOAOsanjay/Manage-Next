@@ -8,6 +8,12 @@
   "review_events": "finance-review-events.json",
   "anchor": "2026-07-06",
   "period_days": 1,
+  "costs": {
+    "source": "workshop-costs.json",
+    "budget_events": "cost-budget-events.json",
+    "budget_editors": ["workshop-reader"],
+    "max_age_days": 2
+  },
   "categories": {"sales": "income", "materials": "expense", "rent": "expense"},
   "policy": {
     "mode": "synthetic-test-only",
