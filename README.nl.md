@@ -70,7 +70,7 @@ Gebruik de [feedbackinbox](docs/feedback.nl.md) om feedback in te dienen, voorst
 
 Gebruik het [lokale proces voor dienststatus](docs/service-status.nl.md) om beide vertalingen te beoordelen voordat je een melding publiceert, een voorstel onderdrukt of een publicatie intrekt.
 
-Gebruik het [wijzigingsbesluitenregister](docs/change-decisions.nl.md) om fictieve voorstellen te beoordelen, tijdvakken te reserveren, uitkomsten vast te leggen en apart over terugdraaien te beslissen.
+Gebruik het [wijzigingsdossierregister](docs/change-decisions.nl.md) om fictieve voorstellen, notities en koppelingen vast te leggen, tijdvakken te controleren en reserveren, besluiten en uitkomsten vast te leggen, en dossiers te evalueren en af te sluiten zonder wijzigingen uit te voeren.
 
 Gebruik het [lokale publicatieproces](docs/publications.nl.md) om tweetalige teksten op te stellen, onafhankelijk te laten beoordelen en in te plannen voor een fictieve aanbieder.
 

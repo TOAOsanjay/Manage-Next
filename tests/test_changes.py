@@ -4,6 +4,7 @@ import json
 import os
 import pty
 import pwd
+import resource
 import secrets
 import select
 import shutil
@@ -30,16 +31,16 @@ class ChangeRegisterTest(unittest.TestCase):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name)
-        self.phrase = secrets.token_hex(16)
+        self.phrases = {site: secrets.token_hex(16) for site in ("workshop", "library")}
         for site in ("workshop", "library"):
             folder = self.root / site
             folder.mkdir()
             for source in (ROOT / "examples" / site).glob("change*.json"):
                 shutil.copyfile(source, folder / source.name)
             salt = secrets.token_bytes(16)
-            digest = hashlib.scrypt(self.phrase.encode(), salt=salt, n=2**15, r=8, p=1, maxmem=64 * 1024**2)
+            digest = hashlib.scrypt(self.phrases[site].encode(), salt=salt, n=2**15, r=8, p=1, maxmem=64 * 1024**2)
             self.update_config(site, readers=[ACCOUNT], operators={ACCOUNT: {
-                "grants": ["review", "schedule", "outcome", "rollback"],
+                "grants": ["review", "schedule", "outcome", "dossier", "post-review", "close", "rollback"],
                 "credential": {"salt": salt.hex(), "verifier": digest.hex()},
             }})
         now = datetime.now(timezone.utc)
@@ -67,10 +68,14 @@ class ChangeRegisterTest(unittest.TestCase):
         return result
 
     @contextmanager
-    def terminal(self, *parts, site="workshop", lang="en"):
+    def terminal(self, *parts, site="workshop", lang="en", fail_write=False):
         command, env = self.command(parts, site, lang)
         pid, master = pty.fork()
         if pid == 0:
+            if fail_write:
+                # The CLI can authenticate and read, but its snapshot write will raise EFBIG.
+                signal.signal(signal.SIGXFSZ, signal.SIG_IGN)
+                resource.setrlimit(resource.RLIMIT_FSIZE, (1, 1))
             os.execve(command[0], command, env)
         output = bytearray()
         deadline = time.monotonic() + 6
@@ -102,7 +107,8 @@ class ChangeRegisterTest(unittest.TestCase):
             _, status = os.waitpid(pid, 0)
             waited = True
             text = output.decode()
-            self.assertNotIn(self.phrase, text)
+            for phrase in self.phrases.values():
+                self.assertNotIn(phrase, text)
             return os.waitstatus_to_exitcode(status), text
 
         try:
@@ -116,18 +122,38 @@ class ChangeRegisterTest(unittest.TestCase):
                     pass
                 os.waitpid(pid, 0)
 
-    def decide(self, *parts, site="workshop", lang="en", confirm=None, phrase=None, code=0):
-        prompt, password, word = (("Typ BEVESTIG", "Voer de oefenwachtzin", "BEVESTIG") if lang == "nl"
-                                  else ("Type CONFIRM", "Re-enter the exercise passphrase", "CONFIRM"))
-        with self.terminal(*parts, site=site, lang=lang) as (expect, send, finish):
-            expect(prompt)
-            send(word if confirm is None else confirm)
+    def decide(self, *parts, site="workshop", lang="en", confirm=None, phrase=None, code=0, fail_write=False):
+        with self.terminal(*parts, site=site, lang=lang, fail_write=fail_write) as (expect, send, finish):
+            password, word = self.confirm(expect, send, lang, confirm)
             if confirm is None or confirm == word:
                 expect(password)
-                send(self.phrase if phrase is None else phrase)
+                send(self.phrases[site] if phrase is None else phrase)
             status, text = finish()
         self.assertEqual(status, code, text)
         return text
+
+    def confirm(self, expect, send, lang, confirm=None):
+        prompt, password, word = (("Typ BEVESTIG", "Voer de oefenwachtzin", "BEVESTIG") if lang == "nl"
+                                  else ("Type CONFIRM", "Re-enter the exercise passphrase", "CONFIRM"))
+        expect(prompt)
+        send(word if confirm is None else confirm)
+        return password, word
+
+    def race(self, first_parts, second_parts, *, site, lang):
+        with self.terminal(*first_parts, site=site, lang=lang) as first, \
+                self.terminal(*second_parts, site=site, lang=lang) as second:
+            for expect, send, _ in (first, second):
+                password, _ = self.confirm(expect, send, lang)
+                expect(password)
+            for _, send, _ in (first, second):
+                send(self.phrases[site])
+            results = [finish() for _, _, finish in (first, second)]
+        self.assertEqual(sorted(status for status, _ in results), [0, 1], results)
+        return next(output for status, output in results if status == 1)
+
+    def create(self, key, site):
+        return ("create", key, "--target", "exercise-target",
+                "--label-en", f"New {site} exercise", "--label-nl", f"Nieuwe oefening {site}")
 
     def schedule(self, key, start=1, end=2):
         return ("schedule", key, "--start", self.times[start], "--end", self.times[end],
@@ -173,7 +199,7 @@ class ChangeRegisterTest(unittest.TestCase):
                 self.assertEqual([event["outcome"] for event in events], ["success", "success", "failed", "success"])
                 self.assertEqual([event["data"]["reason"] for event in events],
                                  ["ready", "maintenance-window", "checks-failed", reason])
-                for private in ("synthetic-private", self.phrase, "verifier", "credential"):
+                for private in ("synthetic-private", self.phrases[site], "verifier", "credential"):
                     self.assertNotIn(private, raw)
         shutil.copyfile(self.journal(), self.journal("library"))
         self.assertIn("inconsistent", self.cli("show", "maintenance", site="library", code=1).stderr)
@@ -184,16 +210,8 @@ class ChangeRegisterTest(unittest.TestCase):
             self.decide("approve", key, "--reason", "risk-mitigated")
         self.assertIn("start before end", self.cli(*self.schedule("maintenance", 2, 2), code=2).stderr)
         self.assertIn("future", self.cli(*self.schedule("maintenance", 0, 1), code=1).stderr)
-        with self.terminal(*self.schedule("maintenance")) as first, self.terminal(*self.schedule("layout")) as second:
-            for expect, send, _ in (first, second):
-                expect("Type CONFIRM")
-                send("CONFIRM")
-                expect("Re-enter the exercise passphrase")
-            for _, send, _ in (first, second):
-                send(self.phrase)
-            results = [finish() for _, _, finish in (first, second)]
-        self.assertEqual(sorted(status for status, _ in results), [0, 1], results)
-        self.assertIn("overlaps", next(output for status, output in results if status == 1))
+        loser_output = self.race(self.schedule("maintenance"), self.schedule("layout"), site="workshop", lang="en")
+        self.assertIn("overlaps", loser_output)
         winner = next(event["action"].split(":")[1] for event in json.loads(self.journal().read_text())
                       if event["action"].startswith("changes.schedule:"))
         loser = next(key for key in keys[:2] if key != winner)
@@ -236,7 +254,7 @@ class ChangeRegisterTest(unittest.TestCase):
             source.write_text(json.dumps(data))
             send("CONFIRM")
             expect("Re-enter the exercise passphrase")
-            send(self.phrase)
+            send(self.phrases["workshop"])
             code, output = finish()
         self.assertEqual(code, 1, output)
         self.assertIn("Review it again", output)
@@ -258,3 +276,124 @@ class ChangeRegisterTest(unittest.TestCase):
         event, = json.loads(payload)
         self.assertEqual(event, {"time": event["time"], "actor": ACCOUNT,
                                  "action": "changes.fail:maintenance", "outcome": "failed"})
+
+    def test_scoped_dossier_lifecycle_and_write_failures_in_both_languages(self):
+        key = "refresh"
+        for site, other, lang, expected in (
+            ("workshop", "library", "en", (
+                "does not exist", "Access denied", "Fresh authentication failed", "unavailable",
+                "already exists", "No overlap", "overlaps", "outcome before", "before closing", "Dossier closed",
+                "Execution succeeded")),
+            ("library", "workshop", "nl", (
+                "bestaat niet", "Geen toegang", "Opnieuw aanmelden mislukt", "niet beschikbaar",
+                "bestaat al", "Geen overlap", "overlapt", "uitkomst van de oefening", "voordat je", "Dossier afgesloten",
+                "Uitvoering mislukt")),
+        ):
+            with self.subTest(site=site):
+                (unknown, denied, bad_auth, unavailable, duplicate, clear, conflict, needs_outcome, needs_review,
+                 closed, outcome) = expected
+                context = {"site": site, "lang": lang}
+                create = self.create(key, site)
+                before = self.journal(site).read_bytes()
+                reference = f"https://example.invalid/{site}/exercise"
+                note = f"Synthetic note for {site}"
+                summary = f"Synthetic review for {site}"
+                post = ("post-review", key, "--summary", summary)
+
+                operators = json.loads(self.config(site).read_text())["operators"]
+                grants = operators[ACCOUNT]["grants"]
+                grants.remove("dossier")
+                self.update_config(site, operators=operators)
+                self.assertIn(denied, self.cli(*create, code=1, **context).stderr)
+                grants.append("dossier")
+                self.update_config(site, operators=operators)
+                self.assertIn(bad_auth, self.decide(*create, phrase=self.phrases[other], code=1, **context))
+                self.assertIn(unavailable, self.decide(*create, fail_write=True, code=1, **context))
+                self.assertEqual(self.journal(site).read_bytes(), before)
+                self.assertIn(unknown, self.cli("show", key, code=1, **context).stderr)
+                self.assertIn(duplicate, self.cli(*self.create("maintenance", site), code=1, **context).stderr)
+                self.assertIn(duplicate, self.race(create, create, **context))
+                self.assertIn(duplicate, self.cli(*create, code=1, **context).stderr)
+
+                detail = self.cli("show", key, **context).stdout
+                label, foreign_label = ((f"Nieuwe oefening {site}", f"Nieuwe oefening {other}") if lang == "nl"
+                                        else (f"New {site} exercise", f"New {other} exercise"))
+                self.assertIn(label, detail)
+                self.assertNotIn(foreign_label, detail)
+                for url in ("file:///tmp/plan", "https://user@example.invalid", "https:///missing-host"):
+                    self.assertIn("HTTPS", self.cli("link", key, "--url", url, code=2, **context).stderr)
+                self.decide("link", key, "--url", reference, **context)
+                self.decide("note", key, "--text", note, **context)
+                self.assertIn(needs_outcome, self.cli(*post, code=1, **context).stderr)
+                self.assertIn(needs_review, self.cli("close", key, code=1, **context).stderr)
+                check = ("check-window", key, *self.schedule(key)[2:-2])
+                self.assertIn(clear, self.cli(*check, **context).stdout)
+                self.decide("approve", key, "--reason", "ready", **context)
+                self.decide(*self.schedule(key), **context)
+                self.assertIn(conflict, self.cli(*check, code=1, **context).stderr)
+                self.assertIn(needs_outcome, self.cli(*post, code=1, **context).stderr)
+                command, reason = ("succeed", "checks-passed") if lang == "en" else ("fail", "checks-failed")
+                self.decide(command, key, "--reason", reason, **context)
+                rollback = ("decline-rollback",) if lang == "nl" else ()
+                if rollback:
+                    self.decide(*rollback, key, "--reason", "baseline-intact", **context)
+                self.assertIn(needs_review, self.cli("close", key, code=1, **context).stderr)
+                for grant, step in (("post-review", post), ("close", ("close", key))):
+                    grants.remove(grant)
+                    self.update_config(site, operators=operators)
+                    self.assertIn(denied, self.cli(*step, code=1, **context).stderr)
+                    grants.append(grant)
+                    self.update_config(site, operators=operators)
+                    self.assertIn(bad_auth, self.decide(*step, phrase=self.phrases[other], code=1, **context))
+                    before = self.journal(site).read_bytes()
+                    self.assertIn(unavailable, self.decide(*step, fail_write=True, code=1, **context))
+                    self.assertEqual(self.journal(site).read_bytes(), before)
+                    self.decide(*step, **context)
+                    self.cli(*step, code=1, **context)
+
+                final = self.cli("show", key, **context).stdout
+                for text in (note, reference, summary, outcome, closed):
+                    self.assertIn(text, final)
+                self.cli("note", key, "--text", "No further edits", code=1, **context)
+                self.assertIn(conflict, self.cli(*check, code=1, **context).stderr)
+                self.assertFalse(list(self.journal(site).parent.glob("tmp*")))
+                events = json.loads(self.journal(site).read_bytes())
+                steps = ("create", "link", "note", "approve", "schedule", command, *rollback, "post-review", "close")
+                self.assertEqual([event["action"] for event in events], [f"changes.{step}:{key}" for step in steps])
+                self.assertEqual({event["scope"] for event in events}, {f"synthetic-{site}"})
+
+                config = self.config(site).with_name("audit.json")
+                config.write_text(json.dumps({"version": 1, "name": site, "readers": [ACCOUNT],
+                                              "events": self.journal(site).name}))
+                env = {"PATH_INFO": "/api/events", "REMOTE_USER": ACCOUNT, "QUERY_STRING": f"lang={lang}"}
+                setup_testing_defaults(env)
+                statuses = []
+                body = b"".join(auditlog.create_app(config)(env, lambda status, headers: statuses.append(status)))
+                self.assertEqual(statuses, ["200 OK"])
+                self.assertCountEqual(json.loads(body), [
+                    {field: event[field] for field in ("actor", "time", "action", "outcome")} for event in events
+                ])
+                for missing in (command, "post-review"):
+                    self.journal(site).write_text(json.dumps([
+                        event for event in events if event["action"] != f"changes.{missing}:{key}"
+                    ]))
+                    self.assertIn(unavailable, self.cli("show", key, code=1, **context).stderr)
+
+    def test_competing_decisions_and_stale_preview_in_both_languages(self):
+        for site, lang, changed in (("workshop", "en", "Review it again"), ("library", "nl", "Beoordeel het opnieuw")):
+            with self.subTest(site=site):
+                context = {"site": site, "lang": lang}
+                approve = ("approve", "maintenance", "--reason", "ready")
+                reject = ("reject", "maintenance", "--reason", "plan-incomplete")
+                with self.terminal(*approve, **context) as (expect, send, finish):
+                    password, _ = self.confirm(expect, send, lang)
+                    expect(password)
+                    self.decide("note", "maintenance", "--text", "New evidence during approval", **context)
+                    send(self.phrases[site])
+                    status, output = finish()
+                self.assertEqual(status, 1, output)
+                self.assertIn(changed, output)
+                self.race(approve, reject, **context)
+                actions = [event["action"] for event in json.loads(self.journal(site).read_bytes())]
+                self.assertEqual(actions[0], "changes.note:maintenance")
+                self.assertIn(actions[1:], [["changes.approve:maintenance"], ["changes.reject:maintenance"]])
