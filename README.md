@@ -50,6 +50,8 @@ Use the [alert register](docs/alert-register.md) to inspect a monitoring snapsho
 
 Use the [platform resource inspection block](docs/platform-resources.md) to browse a solution's sample inventory, details, health and diagnostics without connecting to a live platform.
 
+Use the [service catalog](docs/service-catalog.md) to check a service's reported health or confirm access to its approved management destination.
+
 Use the [support knowledge catalog](docs/support-knowledge.md) to read published articles and reuse response templates, or edit and publish them with the editor grant.
 
 Use the [local service status workflow](docs/service-status.md) to review both translations before publishing a notice, suppressing a proposal or withdrawing published copy.

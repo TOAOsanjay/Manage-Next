@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "name": "Workshop",
+  "health": "resource-observations.json",
+  "readers": [
+    "workshop-reader",
+    "workshop-operator"
+  ],
+  "services": {
+    "workshop-queue": {
+      "en": "Workshop queue",
+      "nl": "Werkplaatswachtrij",
+      "destination": "http://127.0.0.1:18782/",
+      "openers": [
+        "workshop-operator"
+      ]
+    }
+  }
+}

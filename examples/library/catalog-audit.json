@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "name": "Library",
+  "events": "catalog-openings.json",
+  "readers": [
+    "catalog-auditor"
+  ]
+}

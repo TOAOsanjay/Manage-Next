@@ -1,8 +1,21 @@
 """Local JSON snapshot persistence for solution-owned files."""
 
+import fcntl
 import json
+import os
+from contextlib import contextmanager
 from pathlib import Path
 from tempfile import NamedTemporaryFile
+
+
+@contextmanager
+def locked_directory(directory):
+    fd = os.open(directory, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX)
+        yield
+    finally:
+        os.close(fd)
 
 
 def write_snapshot(path, value):
