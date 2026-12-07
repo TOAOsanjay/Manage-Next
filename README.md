@@ -56,6 +56,8 @@ Use the [service catalog](docs/service-catalog.md) to check a service's reported
 
 Use the [support knowledge catalog](docs/support-knowledge.md) to read published articles and reuse response templates, or edit and publish them with the editor grant.
 
+Use the [feedback inbox](docs/feedback.md) to submit feedback, review proposals and distinguish a human decision from evidence of delivery.
+
 Use the [local service status workflow](docs/service-status.md) to review both translations before publishing a notice, suppressing a proposal or withdrawing published copy.
 
 Use the [personal profile and activity view](docs/personal-profile.md) to change your display name and review your own recent activity.

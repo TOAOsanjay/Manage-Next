@@ -1,0 +1,8 @@
+{
+  "workshop-tray": {
+    "reference": "workshop-check-01",
+    "verifier": "workshop-verifier",
+    "review": "316bbcb821a141f7a8722e913187c2d0e7f13defb2bb39db4ae6b65fcaa61723",
+    "result": "passed"
+  }
+}

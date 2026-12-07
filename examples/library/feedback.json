@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "name": "Library",
+  "journal": "feedback-journal.json",
+  "readers": [
+    "catalog-member",
+    "catalog-reviewer",
+    "catalog-steward"
+  ],
+  "reviewers": [
+    "catalog-reviewer",
+    "catalog-steward"
+  ],
+  "erasers": [
+    "catalog-steward"
+  ],
+  "public_intake": true
+}

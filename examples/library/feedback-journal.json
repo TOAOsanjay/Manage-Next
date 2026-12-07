@@ -1,0 +1,20 @@
+[
+  {
+    "time": "2026-01-01T10:00:00Z",
+    "actor": "catalog-fixture",
+    "action": "feedback.fixture:library-index",
+    "outcome": "success",
+    "message": "Synthetic index skips the last shelf. / De fictieve index slaat de laatste plank over.",
+    "proposal": "Include the final shelf. / Neem de laatste plank op.",
+    "attachment_redacted": true
+  },
+  {
+    "time": "2026-01-02T10:00:00Z",
+    "actor": "catalog-reviewer",
+    "action": "feedback.decide:library-index",
+    "outcome": "success",
+    "classification": "problem",
+    "decision": "accept",
+    "version": 2
+  }
+]

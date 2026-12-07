@@ -58,6 +58,8 @@ Gebruik de [dienstencatalogus](docs/service-catalog.nl.md) om de gemelde gezondh
 
 Gebruik de [kenniscatalogus voor ondersteuning](docs/support-knowledge.nl.md) om gepubliceerde artikelen te lezen en antwoordsjablonen te hergebruiken, of om ze met redactierechten te bewerken en te publiceren.
 
+Gebruik de [feedbackinbox](docs/feedback.nl.md) om feedback in te dienen, voorstellen te beoordelen en een menselijk besluit te onderscheiden van bewijs van oplevering.
+
 Gebruik het [lokale proces voor dienststatus](docs/service-status.nl.md) om beide vertalingen te beoordelen voordat je een melding publiceert, een voorstel onderdrukt of een publicatie intrekt.
 
 Gebruik het [persoonlijke profiel en activiteitenoverzicht](docs/personal-profile.nl.md) om je weergavenaam te wijzigen en je eigen recente activiteiten te bekijken.

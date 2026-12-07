@@ -1,0 +1,16 @@
+{
+  "member": "Submit feedback", "public": "Public feedback form", "inbox": "Feedback inbox", "detail": "Review feedback",
+  "intake_help": "Use synthetic examples only. Do not include names, contact details or secrets.",
+  "message": "What happened? (required, up to 2,000 characters)", "proposal": "Suggested change (optional, up to 1,000 characters)",
+  "attachment": "Mark an attachment (optional)", "redaction": "The file is not uploaded. Its name is discarded; reviewers see only that an attachment was withheld.",
+  "submit": "Send feedback", "received": "Feedback received", "receipt": "Your feedback is in this solution’s inbox. Nothing has been approved or scheduled.", "another": "Submit more feedback",
+  "empty": "No feedback has been submitted.", "submission": "Submission", "suggestion": "Proposed change", "redacted": "Attachment withheld. No file or filename stored.",
+  "classification": "Classification", "problem": "Problem", "idea": "Idea", "question": "Question", "decision": "Human decision", "accept": "Accepted", "defer": "Deferred", "decline": "Declined", "pending": "Awaiting review",
+  "decide": "Record decision", "decide_confirm": "Record this classification and decision. Do not start any work.",
+  "delivery": "Delivery evidence", "unverified": "Delivery has not been independently verified for this decision.", "available": "Independent verification available to link", "linked": "Verified delivery · linked evidence",
+  "link": "Link verified evidence", "link_confirm": "Link this independent verification to the current decision.",
+  "erase": "Erase synthetic submission", "erase_confirm": "Erase the example text and attachment marker. Keep the decision audit. This cannot be undone here.", "password": "Re-enter your password (required)",
+  "forbidden": "You do not have permission for this feedback action.", "invalid_form": "The request could not be accepted. Reopen the form and check the required fields and limits.", "invalid_method": "This request method is not allowed here.", "auth_required": "Re-enter the password for your current identity before confirming.",
+  "changed": "The feedback or evidence changed. Reopen the inbox and review it again.", "limited": "This solution’s public intake limit was reached. Try again in one minute.", "unavailable": "The required source is unavailable. No change was saved.", "evidence_unavailable": "Evidence is unavailable. Delivery cannot be confirmed.", "policy_unavailable": "The synthetic erasure policy is unavailable. Erasure is blocked.",
+  "sign_in": "Sign in to this solution’s feedback workspace.", "realm": "Local feedback", "cli_help": "Open the local feedback workspace.\n\nUsage: python3 feedback.py CONFIG --user NAME [--port PORT]\n\nUse /public for anonymous submission. Set FEEDBACK_LANG=en or FEEDBACK_LANG=nl.\n", "cli_language": "Unknown language. Set FEEDBACK_LANG to en or nl.", "cli_config": "Cannot load the feedback manifest. Check version {version}, paths and grants.", "cli_ready": "Local feedback: {url}", "cli_stopped": "Local feedback stopped."
+}
