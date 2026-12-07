@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "mode": "synthetic-test-only",
+  "scope": "library",
+  "name": "Library",
+  "readers": [
+    "library-plan-reader",
+    "library-plan-approver"
+  ],
+  "approvers": [
+    "library-plan-approver"
+  ],
+  "catalog": "plan-catalog",
+  "journal": "plan-history.json",
+  "plans": [
+    "small",
+    "team"
+  ],
+  "initial": {
+    "plan": "team",
+    "limits": {
+      "seats": 12,
+      "projects": 6
+    }
+  },
+  "usage": {
+    "seats": 8,
+    "projects": 2
+  }
+}

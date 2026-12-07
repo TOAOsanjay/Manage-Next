@@ -62,6 +62,8 @@ Gebruik de [bouwsteen voor platformmiddelen](docs/platform-resources.nl.md) om f
 
 Gebruik de [dienstencatalogus](docs/service-catalog.nl.md) om de gemelde gezondheid van een dienst te bekijken of toegang tot de goedgekeurde beheerbestemming te bevestigen.
 
+Gebruik [plannen en limieten](docs/plans-and-limits.nl.md) om fictieve plannen te vergelijken, de gevolgen voor het huidige gebruik te bekijken en een wijziging voor één oplossing goed te keuren.
+
 Gebruik de [kenniscatalogus voor ondersteuning](docs/support-knowledge.nl.md) om gepubliceerde artikelen te lezen en antwoordsjablonen te hergebruiken, of om ze met redactierechten te bewerken en te publiceren.
 
 Gebruik de [feedbackinbox](docs/feedback.nl.md) om feedback in te dienen, voorstellen te beoordelen en een menselijk besluit te onderscheiden van bewijs van oplevering.

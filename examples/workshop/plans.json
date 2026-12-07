@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "mode": "synthetic-test-only",
+  "scope": "workshop",
+  "name": "Workshop",
+  "readers": [
+    "workshop-plan-reader",
+    "workshop-plan-approver"
+  ],
+  "approvers": [
+    "workshop-plan-approver"
+  ],
+  "catalog": "plan-catalog",
+  "journal": "plan-history.json",
+  "plans": [
+    "team",
+    "studio"
+  ],
+  "initial": {
+    "plan": "team",
+    "limits": {
+      "seats": 12,
+      "projects": 6
+    }
+  },
+  "usage": {
+    "seats": 3,
+    "projects": 4
+  }
+}
