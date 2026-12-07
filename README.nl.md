@@ -66,6 +66,8 @@ Gebruik het [wijzigingsbesluitenregister](docs/change-decisions.nl.md) om fictie
 
 Gebruik het [lokale publicatieproces](docs/publications.nl.md) om tweetalige teksten op te stellen, onafhankelijk te laten beoordelen en in te plannen voor een fictieve aanbieder.
 
+Gebruik de [lokale wachtrij voor mediabeoordeling](docs/media-review.nl.md) om beschermde voorbeelden van fictieve media te openen, toestemming per bestemming en onafhankelijke besluiten vast te leggen en naar een lokale testbestemming te versturen.
+
 Gebruik [lokale releasenotities](docs/release-notes.nl.md) om fictieve tweetalige notities met artefactbewijs te beoordelen, te publiceren en in te trekken, zonder iets uit te rollen.
 
 Gebruik het [persoonlijke profiel en activiteitenoverzicht](docs/personal-profile.nl.md) om je weergavenaam te wijzigen en je eigen recente activiteiten te bekijken.

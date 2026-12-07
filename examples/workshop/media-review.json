@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "name": "Workshop media review",
+  "mode": "synthetic-test-only",
+  "scope": "workshop-media",
+  "journal": "media-journal.json",
+  "readers": ["workshop-reader"],
+  "operators": {},
+  "destinations": {
+    "notice-board": {"provider": "local-test", "behavior": "accept"},
+    "offline-board": {"provider": "local-test", "behavior": "fail"}
+  },
+  "items": {
+    "workshop-mark": {
+      "owner": "workshop-media-owner",
+      "bitmap": "workshop-mark.bitmap",
+      "destinations": ["notice-board", "offline-board"]
+    }
+  }
+}

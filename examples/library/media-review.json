@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "name": "Library media review",
+  "mode": "synthetic-test-only",
+  "scope": "library-media",
+  "journal": "media-journal.json",
+  "readers": ["catalog-reader"],
+  "operators": {},
+  "destinations": {
+    "catalog-board": {"provider": "local-test", "behavior": "accept"},
+    "closed-board": {"provider": "local-test", "behavior": "refuse"}
+  },
+  "items": {
+    "library-mark": {
+      "owner": "library-media-owner",
+      "bitmap": "library-mark.bitmap",
+      "destinations": ["catalog-board", "closed-board"]
+    }
+  }
+}
