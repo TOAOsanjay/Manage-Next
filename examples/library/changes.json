@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "name": "Library",
+  "mode": "synthetic-test-only",
+  "scope": "synthetic-library",
+  "readers": ["catalog-reader"],
+  "operators": {},
+  "proposals": "change-proposals.json",
+  "events": "change-events.json"
+}
