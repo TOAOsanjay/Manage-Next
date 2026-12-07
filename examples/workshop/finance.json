@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "name": "Workshop",
+  "readers": ["workshop-reader"],
+  "exporters": ["workshop-reader"],
+  "reviewers": ["workshop-reader"],
+  "ledger": "workshop-finance.json",
+  "review_events": "finance-review-events.json",
+  "anchor": "2026-07-06",
+  "period_days": 1,
+  "categories": {"sales": "income", "materials": "expense", "rent": "expense"},
+  "policy": {
+    "mode": "synthetic-test-only",
+    "id": "test-workshop-v1",
+    "jurisdiction": "TEST-WORKSHOP",
+    "currency": "EUR",
+    "basis_categories": ["sales", "materials"]
+  }
+}

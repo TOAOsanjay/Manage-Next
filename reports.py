@@ -35,6 +35,14 @@ def _utc(day):
     return datetime.combine(day, time.min, timezone.utc)
 
 
+def _completed_period(as_of, anchor, days):
+    elapsed = (as_of - anchor).days
+    if elapsed < days:
+        return None
+    end = as_of - timedelta(days=elapsed % days)
+    return end - timedelta(days=days), end
+
+
 def _solution_path(path, config):
     resolved = path.resolve()
     if resolved in (config, config.parent) or not resolved.is_relative_to(config.parent):
@@ -120,11 +128,11 @@ def _run(args, messages, parser):
     if args.scheduled and (elapsed < days or elapsed % days):
         print(messages["not_due"].format(name=name))
         return 0
-    if elapsed < days:
+    period = _completed_period(as_of, anchor, days)
+    if period is None:
         print(messages["no_period"].format(name=name), file=sys.stderr)
         return 2
-    end = as_of - timedelta(days=elapsed % days)
-    start = end - timedelta(days=days)
+    start, end = period
     state, total, failed = _counts(config, source, _utc(start), _utc(end))
     print(messages["title"].format(name=name))
     print(messages["period"].format(start=start, end=end))

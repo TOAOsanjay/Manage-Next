@@ -1,0 +1,213 @@
+import json
+import os
+import pwd
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+ACCOUNT = pwd.getpwuid(os.getuid()).pw_name
+OTHER = ACCOUNT + "-not-the-local-user"
+WORKSHOP_END = "2026-07-07"
+LIBRARY_END = "2026-07-13"
+
+
+def write_json(path, value):
+    path.write_text(json.dumps(value), encoding="utf-8")
+
+
+def read_json(path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+class FinanceTests(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        folder = Path(temporary.name)
+        for name in ("workshop", "library"):
+            shutil.copytree(ROOT / "examples" / name, folder / name)
+        self.workshop = folder / "workshop/finance.json"
+        self.library = folder / "library/finance.json"
+        self.workshop_ledger = self.workshop.with_name("workshop-finance.json")
+        self.library_ledger = self.library.with_name("library-finance.json")
+        self.journal = self.workshop.with_name("finance-review-events.json")
+        for config in (self.workshop, self.library):
+            self.configure(config, readers=[ACCOUNT], exporters=[ACCOUNT], reviewers=[ACCOUNT])
+
+    def configure(self, config, **fields):
+        write_json(config, {**read_json(config), **fields})
+
+    def run_finance(self, config, day, *flags, lang="en", code=0, **env):
+        result = subprocess.run([sys.executable, ROOT / "finance.py", config, "--as-of", day, *flags],
+                                env={**os.environ, "FINANCE_LANG": lang, **env},
+                                capture_output=True, text=True, timeout=5)
+        self.assertEqual(result.returncode, code, (result.stdout, result.stderr))
+        return result
+
+    def export(self, config, day):
+        return json.loads(self.run_finance(config, day, "--export").stdout)
+
+    def test_operator_output_in_english_and_dutch(self):
+        for lang, expected in (
+            ("en", ("Financial report: Workshop", "jurisdiction TEST-WORKSHOP", "Not a filing or legal advice",
+                    "Production use requires domain-policy approval", "00:00 included", "00:00 excluded",
+                    "net 6500", "basis 7500", "Internal review: draft.")),
+            ("nl", ("Financieel rapport: Workshop", "rechtsgebied TEST-WORKSHOP", "Geen aangifte of juridisch advies",
+                    "Productiegebruik vereist goedkeuring van het domeinbeleid", "00:00 (inclusief)", "00:00 (exclusief)",
+                    "netto 6500", "grondslag 7500", "Interne beoordeling: concept.")),
+        ):
+            with self.subTest(lang=lang):
+                output = self.run_finance(self.workshop, WORKSHOP_END, lang=lang).stdout
+                for text in expected:
+                    self.assertIn(text, output)
+        reviewed_nl = self.run_finance(self.workshop, WORKSHOP_END, "--mark-reviewed", lang="nl")
+        self.assertIn("beoordeeld (geen beleidsgoedkeuring)", reviewed_nl.stdout)
+        reviewed_en = self.run_finance(self.workshop, WORKSHOP_END)
+        self.assertIn("reviewed (not policy approval)", reviewed_en.stdout)
+
+    def test_closed_periods_and_allowlisted_export(self):
+        no_period = self.run_finance(self.workshop, "2026-07-06", code=2)
+        self.assertIn("No completed", no_period.stderr)
+        self.assertEqual(no_period.stdout, "")
+        self.assertEqual(self.export(self.workshop, WORKSHOP_END), {
+            "version": 1, "solution": "Workshop", "jurisdiction": "TEST-WORKSHOP", "currency": "EUR",
+            "period_start": "2026-07-06T00:00:00Z", "period_end": "2026-07-07T00:00:00Z",
+            "policy_id": "test-workshop-v1", "mode": "synthetic-test-only", "production_approval_required": True,
+            "is_filing": False, "is_legal_advice": False,
+            "financial_report": {"income_minor": 10000, "expense_minor": 3500, "net_minor": 6500},
+            "tax_preparation": {"income_minor": 10000, "expense_minor": 2500, "basis_minor": 7500, "status": "draft"},
+        })
+        following = self.export(self.workshop, "2026-07-08")
+        self.assertEqual(following["financial_report"], {"income_minor": 400, "expense_minor": 0, "net_minor": 400})
+        self.assertFalse(self.journal.exists())
+
+        self.run_finance(self.library, "2026-07-12", code=2)
+        zero = self.export(self.library, LIBRARY_END)
+        self.assertEqual(zero, self.export(self.library, "2026-07-19"))
+        self.assertEqual((zero["solution"], zero["jurisdiction"], zero["currency"], zero["policy_id"],
+                          zero["period_start"], zero["period_end"]),
+                         ("Library", "TEST-LIBRARY", "USD", "test-library-v1",
+                          "2026-07-06T00:00:00Z", "2026-07-13T00:00:00Z"))
+        self.assertEqual(zero["financial_report"], {"income_minor": 0, "expense_minor": 0, "net_minor": 0})
+        self.assertEqual(zero["tax_preparation"], {"income_minor": 0, "expense_minor": 0, "basis_minor": 0, "status": "draft"})
+        next_week = self.export(self.library, "2026-07-20")
+        self.assertEqual(next_week["tax_preparation"]["basis_minor"], -300)
+
+    def test_missing_and_incomplete_data_do_not_emit_amounts_or_a_review(self):
+        for day, expected in (("2026-07-27", "dekt niet de hele periode"), (LIBRARY_END, "export bestaat niet")):
+            if day == LIBRARY_END:
+                self.library_ledger.unlink()
+            with self.subTest(day=day):
+                report = self.run_finance(self.library, day, "--mark-reviewed", lang="nl", code=1)
+                self.assertIn(expected, report.stdout)
+                self.assertNotIn("Financiële totalen", report.stdout)
+                self.assertNotIn("Interne beoordeling", report.stdout)
+                self.assertFalse(self.library.with_name(self.journal.name).exists())
+                result = self.run_finance(self.library, day, "--export", lang="nl", code=1)
+                self.assertEqual(result.stdout, "")
+                self.assertIn(expected, result.stderr)
+
+    def test_reader_export_and_review_grants_are_solution_local(self):
+        self.configure(self.library, readers=[OTHER], exporters=[OTHER], reviewers=[OTHER])
+        for flags in ((), ("--export",), ("--mark-reviewed",)):
+            result = self.run_finance(self.library, LIBRARY_END, *flags, lang="nl", code=1,
+                                      USER=OTHER, LOGNAME=OTHER, REMOTE_USER=OTHER)
+            self.assertEqual(result.stdout, "")
+            self.assertEqual(result.stderr.split(".")[0], "Toegang geweigerd")
+        self.assertFalse(self.library.with_name(self.journal.name).exists())
+
+        self.configure(self.workshop, exporters=[], reviewers=[])
+        self.assertIn("net 6500", self.run_finance(self.workshop, WORKSHOP_END).stdout)
+        for flag in ("--export", "--mark-reviewed"):
+            denied = self.run_finance(self.workshop, WORKSHOP_END, flag, code=1)
+            self.assertEqual(denied.stdout, "")
+            self.assertIn("Access denied", denied.stderr)
+        self.assertFalse(self.journal.exists())
+
+    def test_review_is_atomic_idempotent_and_bound_to_the_record(self):
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            results = list(pool.map(lambda _: self.run_finance(self.workshop, WORKSHOP_END, "--mark-reviewed"), range(2)))
+        self.assertEqual(sum("already reviewed" in result.stdout for result in results), 1)
+        event, = read_json(self.journal)
+        self.assertEqual((event["actor"], event["action"], event["outcome"], event["solution"], event["policy_id"],
+                          event["jurisdiction"], event["period_start"], event["period_end"]),
+                         (ACCOUNT, "finance.tax-preparation.reviewed", "success", "Workshop", "test-workshop-v1",
+                          "TEST-WORKSHOP", "2026-07-06T00:00:00Z", "2026-07-07T00:00:00Z"))
+        self.assertRegex(event["time"], r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$")
+        self.assertEqual(self.export(self.workshop, WORKSHOP_END)["tax_preparation"]["status"], "reviewed")
+        self.assertEqual(self.export(self.workshop, "2026-07-08")["tax_preparation"]["status"], "draft")
+        self.assertEqual(self.export(self.library, LIBRARY_END)["tax_preparation"]["status"], "draft")
+
+        snapshot = read_json(self.workshop_ledger)
+        snapshot["entries"][-1]["amount_minor"] += 1  # A different period does not invalidate this review.
+        write_json(self.workshop_ledger, snapshot)
+        self.assertEqual(self.export(self.workshop, WORKSHOP_END)["tax_preparation"]["status"], "reviewed")
+        snapshot["entries"][1]["amount_minor"] += 1
+        write_json(self.workshop_ledger, snapshot)
+        self.assertEqual(self.export(self.workshop, WORKSHOP_END)["tax_preparation"]["status"], "draft")
+        self.run_finance(self.workshop, WORKSHOP_END, "--mark-reviewed")
+        history = read_json(self.journal)
+        self.assertEqual(len(history), 2)
+        self.assertEqual(history[0], event)
+        self.assertNotEqual(history[1]["record"], event["record"])
+        self.configure(self.workshop, policy={**read_json(self.workshop)["policy"], "basis_categories": ["sales"]})
+        self.assertEqual(self.export(self.workshop, WORKSHOP_END)["tax_preparation"]["status"], "draft")
+
+    def test_bad_arguments_policy_and_grants_are_rejected(self):
+        self.assertIn("Ongeldige UTC-datum", self.run_finance(self.workshop, "20260707", lang="nl", code=2).stderr)
+        for flags in (("--export", "--mark-reviewed"), ("--production",)):
+            self.assertIn("Invalid arguments", self.run_finance(self.workshop, WORKSHOP_END, *flags, code=2).stderr)
+        original = read_json(self.workshop)
+        for options in ({"period_days": True}, {"exporters": [OTHER]}, {"review_events": "../other.json"},
+                        {"review_events": self.workshop_ledger.name}, {"policy": {**original["policy"], "mode": "production"}},
+                        {"policy": {**original["policy"], "jurisdiction": "NL"}},
+                        {"policy": {**original["policy"], "basis_categories": ["unknown"]}}):
+            with self.subTest(options=options):
+                write_json(self.workshop, {**original, **options})
+                error = self.run_finance(self.workshop, WORKSHOP_END, "--export", code=2)
+                self.assertIn("Cannot load the finance solution", error.stderr)
+                self.assertEqual(error.stdout, "")
+
+    def test_bad_entries_and_mismatched_scope_fail_closed(self):
+        original = read_json(self.workshop_ledger)
+        row = original["entries"][0]
+        for snapshot in (
+            read_json(self.library_ledger), {**original, "jurisdiction": "TEST-OTHER"},
+            {**original, "currency": "USD"}, {**original, "mode": "production"},
+            {**original, "entries": [row, row]},
+            *({**original, "entries": [{**row, **override}]} for override in (
+                {"amount_minor": True}, {"amount_minor": -1}, {"amount_minor": 1.5}, {"category": "unknown"},
+                {"time": original["coverage_end"]}, {"time": "not a date"},
+            )),
+        ):
+            with self.subTest(snapshot=snapshot):
+                write_json(self.workshop_ledger, snapshot)
+                result = self.run_finance(self.workshop, WORKSHOP_END, "--export", code=1)
+                self.assertIn("could not be read or validated for this solution", result.stderr)
+                self.assertEqual(result.stdout, "")
+        self.workshop_ledger.unlink()
+        self.workshop_ledger.symlink_to(self.library_ledger)
+        denied = self.run_finance(self.workshop, WORKSHOP_END, "--export", code=2)
+        self.assertEqual(denied.stdout, "")
+
+    def test_unusable_audit_journal_cannot_record_a_review(self):
+        write_json(self.journal, {"unexpected": True})
+        result = self.run_finance(self.workshop, WORKSHOP_END, "--mark-reviewed", code=1)
+        self.assertIn("Cannot read or update the review journal", result.stderr)
+        self.assertNotIn("Internal review:", result.stdout)
+        self.assertEqual(read_json(self.journal), {"unexpected": True})
+        self.journal.unlink()
+        outside = self.library.with_name(self.journal.name)
+        self.journal.symlink_to(outside)
+        self.run_finance(self.workshop, WORKSHOP_END, "--mark-reviewed", code=2)
+        self.assertFalse(outside.exists())
+
+
+if __name__ == "__main__":
+    unittest.main()

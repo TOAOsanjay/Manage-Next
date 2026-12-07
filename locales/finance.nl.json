@@ -1,0 +1,23 @@
+{
+  "usage": "Gebruik: python3 finance.py SOLUTION [--as-of YYYY-MM-DD] [--export | --mark-reviewed]",
+  "help": "Gebruik: python3 finance.py SOLUTION [--as-of YYYY-MM-DD] [--export | --mark-reviewed]\n\nToon een financieel rapport en gegevens voor belastingvoorbereiding voor de laatst afgesloten periode. Alleen fictieve testgegevens.\n\n  SOLUTION         Pad naar de financiële configuratie van de oplossing.\n  --as-of          Gebruik deze UTC-datum in plaats van vandaag.\n  --export         Schrijf afgebakende JSON naar standaarduitvoer (exportrecht vereist).\n  --mark-reviewed  Leg de interne beoordeling van deze versie vast (beoordelingsrecht vereist).\n  -h, --help       Toon deze hulp.",
+  "invalid_arguments": "Ongeldige argumenten. Zie --help voor de opties.",
+  "invalid_date": "Ongeldige UTC-datum. Gebruik YYYY-MM-DD.",
+  "invalid_solution": "Kan de financiële oplossing niet laden. Controleer de configuratie en het fictieve testbeleid.",
+  "denied": "Toegang geweigerd. Dit lokale account heeft niet het gevraagde recht voor deze oplossing.",
+  "no_period": "Geen afgesloten financiële rapportageperiode op deze datum.",
+  "title": "Financieel rapport: {name}",
+  "boundary": "Alleen fictieve tests — beleid {id}, rechtsgebied {jurisdiction}, valuta {currency}. Geen aangifte of juridisch advies. Productiegebruik vereist goedkeuring van het domeinbeleid en wordt niet ondersteund door dit commando.",
+  "period": "Periode (UTC): vanaf {start} 00:00 (inclusief) tot {end} 00:00 (exclusief)",
+  "source": "Berekeningsbron: {path}",
+  "available": "Bronstatus: volledige dekking.",
+  "incomplete": "Bronstatus: ontbrekende gegevens. De export dekt niet de hele periode; er zijn geen bedragen beschikbaar.",
+  "missing": "Bronstatus: ontbrekende gegevens. De export bestaat niet; er zijn geen bedragen beschikbaar.",
+  "failed": "Bronstatus: mislukt. De export kon niet worden gelezen of gevalideerd voor deze oplossing; er zijn geen bedragen beschikbaar.",
+  "journal_failed": "Kan het beoordelingslogboek niet lezen of bijwerken. Er is geen beoordelingsstatus beschikbaar.",
+  "financial": "Financiële totalen (kleinste valuta-eenheden): inkomsten {income_minor}; uitgaven {expense_minor}; netto {net_minor}.",
+  "preparation": "Gegevens voor belastingvoorbereiding (kleinste valuta-eenheden, alleen ingestelde testcategorieën): inkomsten {income_minor}; uitgaven {expense_minor}; grondslag {basis_minor}.",
+  "draft": "Interne beoordeling: concept.",
+  "reviewed": "Interne beoordeling: beoordeeld (geen beleidsgoedkeuring).",
+  "already_reviewed": "Interne beoordeling: al beoordeeld (geen beleidsgoedkeuring); geen nieuwe auditgebeurtenis."
+}
