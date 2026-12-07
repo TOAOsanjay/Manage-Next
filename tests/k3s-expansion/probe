@@ -1,0 +1,66 @@
+#!/bin/bash
+# Only run in the disposable NoCloud seed. Never infer a host context.
+set -euo pipefail
+umask 077
+[[ $# == 2 && $EUID == 0 && $(hostname) == mn-expand-lab-1 && $(cat /var/lib/cloud/data/instance-id) == mn-expand-lab-1 ]]
+here=$(cd "$(dirname "$0")" && pwd -P)
+profile=$here/../../profiles/k3s-single-server
+. "$profile/messages"
+endpoint=https://$2:6443
+local_api() { /usr/local/bin/k3s kubectl --kubeconfig=/etc/rancher/k3s/k3s.yaml --request-timeout=12s "$@"; }
+k() { local_api --server="$endpoint" "$@"; }
+p() { k -n mn-expand-probe "$@"; }
+uid() { "$@" get ns kube-system -o jsonpath='{.metadata.uid}'; }
+cluster=$(uid local_api)
+[[ -n $cluster && $(uid k) == "$cluster" ]]
+work=/var/lib/manage-next/expansion-probe
+roles=node-role.kubernetes.io/etcd,node-role.kubernetes.io/control-plane
+fingerprint() {
+    for obj in deployment/echo service/echo pvc/probe; do p get "$obj" -o jsonpath='{.metadata.uid}{.spec}'; done
+    for obj in secret/probe configmap/probe; do p get "$obj" -o jsonpath='{.metadata.uid}{.data}'; done
+    p exec deploy/echo -- /agnhost mounttest --file_content=/probe/data
+}
+case $1 in
+seed)
+    [[ $(k get nodes -o name) == node/mn-expand-lab-1 ]]
+    mkdir -m 0700 "$work"
+    k create ns mn-expand-probe
+    p create configmap probe --from-literal=value="$(cat /proc/sys/kernel/random/uuid)"
+    head -c 32 /dev/urandom | p create secret generic probe --from-file=value=/dev/stdin
+    p create -f - <<'YAML'
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: {name: probe}
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: local-path
+  resources: {requests: {storage: 16Mi}}
+YAML
+    p apply -f "$here/../k3s-single-server/workload.yaml"
+    p patch deployment echo --type=strategic -p '{"spec":{"template":{"spec":{"volumes":[{"name":"probe","persistentVolumeClaim":{"claimName":"probe"}}],"containers":[{"name":"echo","volumeMounts":[{"name":"probe","mountPath":"/probe"}]}]}}}}'
+    p rollout status deployment/echo --timeout=8m
+    p exec deploy/echo -- /agnhost mounttest --new_file_0644=/probe/data
+    fingerprint | sha256sum > "$work/before"
+    printf '%s\n' "$cluster $endpoint" > "$work/identity"
+    ;;
+outage)
+    [[ $(cat "$work/identity") == "$cluster $endpoint" ]]
+    [[ $(k get nodes -l "$roles" -o name | wc -l) == 3 ]]
+    k wait --for=condition=Ready nodes -l "$roles" --timeout=60s
+    p rollout status deployment/echo --timeout=90s
+    fingerprint | sha256sum | cmp - "$work/before"
+    trap 'systemctl start k3s' EXIT
+    systemctl stop k3s
+    [[ $(systemctl show k3s -p ActiveState --value) == inactive ]]
+    for i in {1..30}; do if [[ $(k get --raw=/readyz) == ok ]]; then break; fi; sleep 1; done
+    [[ $(uid k) == "$cluster" ]]
+    value=$(cat /proc/sys/kernel/random/uuid)
+    p create configmap "outage-$value" --from-literal=value="$value"
+    [[ $(p get configmap "outage-$value" -o jsonpath='{.data.value}') == "$value" ]]
+    [[ $(systemctl show k3s -p ActiveState --value) == inactive ]]
+    systemctl start k3s
+    trap - EXIT
+    printf '%s\n' "$outage_pass"
+    ;;
+*) exit 2 ;;
+esac

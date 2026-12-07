@@ -1,0 +1,40 @@
+# Sourced by peer after checking the host and taking its lock.
+# Callers supply the owned state directory and paths that must be absent on first use.
+peer_state() {
+    local action=$1 state=$2 key=$3 host=$4 ip=$5 status path token
+    local expected="$key $host $ip"
+    shift 5
+    if [[ -f $state/plan ]]; then
+        [[ $(cat "$state/plan") == "$expected" ]] || fail "$bad_claim"
+        status=claimed
+    else
+        for path in "$@" "$state/installed" "$state/token"; do
+            [[ ! -e $path && ! -L $path ]] || fail "$existing_install" "$path"
+        done
+        status=clean
+    fi
+    if [[ $action == check ]]; then
+        printf '%s %s %s\n' "$(hostname | tr '[:upper:]' '[:lower:]')" "$(cat /etc/machine-id)" "$status"
+        return
+    fi
+    IFS= read -r token || [[ -n $token ]] || fail "$bad_backup"
+    [[ $token =~ ^K10[[:xdigit:]]{64}::server:.+$ ]] || fail "$bad_backup"
+    if [[ $status == clean ]]; then
+        install -d -m 0700 "$state"
+        printf '%s\n' "$expected" > "$state/plan.new"
+        mv "$state/plan.new" "$state/plan"
+    fi
+    if [[ -e $state/token ]]; then
+        [[ $(cat "$state/token") == "$token" ]] || fail "$bad_claim"
+    else
+        printf '%s\n' "$token" > "$state/token.new"
+        mv "$state/token.new" "$state/token"
+    fi
+    unset token
+    if [[ -e $state/installed ]]; then
+        systemctl start k3s
+    else
+        install_server --server "https://$host:6443" --tls-san "$host" --node-ip "$ip" --token-file "$state/token"
+        touch "$state/installed"
+    fi
+}

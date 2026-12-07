@@ -1,0 +1,37 @@
+#!/bin/bash
+# Exercise the peer's persistent transaction with a failed service installer.
+set -euo pipefail
+here=$(cd "$(dirname "$0")" && pwd -P)
+profile=$here/../../profiles/k3s-single-server
+. "$profile/messages"
+. "$profile/peer-state"
+umask 077
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+state=$work/state
+fail() { printf '%s\n' "$1" >&2; exit 1; }
+install_server() {
+    printf '%s\n' "$*" >> "$work/args"
+    if [[ ! -e $work/preserved ]]; then
+        echo original > "$work/preserved"
+        exit 42
+    fi
+}
+systemctl() { printf '%s\n' "$*" >> "$work/service-log"; }
+run() ( peer_state "$1" "$state" "$key" "$2" 192.0.2.2 "$work/foreign"; )
+key=$(printf 'a%.0s' {1..64}); host=api.lab.test; token=K10$key::server:fixture
+touch "$work/foreign"
+if run check "$host"; then exit 1; fi
+rm "$work/foreign"
+[[ $(run check "$host") == *' clean' && ! -d $state ]]
+if run join "$host" < /dev/null; then exit 1; fi
+if run join "$host" <<< "$token"; then exit 1; else [[ $? == 42 ]]; fi
+[[ $(run check "$host") == *' claimed' ]]
+if run join wrong.lab.test <<< "$token"; then exit 1; fi
+if run join "$host" <<< "${token}other"; then exit 1; fi
+run join "$host" <<< "$token"
+run join "$host" <<< "$token"
+[[ $(cat "$work/preserved") == original && $(cat "$work/service-log") == 'start k3s' ]]
+[[ $(wc -l < "$work/args") == 2 && $(sort -u "$work/args") == "--server https://$host:6443 --tls-san $host --node-ip 192.0.2.2 --token-file $state/token" ]]
+[[ $(stat -c '%a' "$state/token") == 600 ]]
+printf '%s\n' 'PASS peer retry preserves claimed state, refuses plan/token drift and starts an installed unit without reinstalling.'

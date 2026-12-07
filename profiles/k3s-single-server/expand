@@ -1,0 +1,9 @@
+#!/bin/sh
+set -eu
+profile=$(dirname "$0")
+set -a
+. "$profile/messages"
+fail() { printf '%s\n' "$1" >&2; exit 1; }
+[ "$#" = 5 ] && [ "$1" = --accept-expansion ] || fail "$expansion_plan"
+. "$profile/release"
+exec python3 "$profile/expansion.py" "$@"

@@ -1,0 +1,19 @@
+#!/bin/bash
+# Installed with the complete root-owned profile on each new server. Called over SSH by expand.
+set -euo pipefail
+umask 077
+profile=$(dirname "$0")
+. "$profile/messages"
+fail() { format=$1; shift; printf "$format\n" "$@" >&2; exit 1; }
+[[ $# == 4 && ( $1 == check || $1 == join ) && $2 =~ ^[0-9a-f]{64}$ && $3 =~ ^[a-z0-9.-]+$ && $4 =~ ^[0-9.]+$ ]] || fail "$expansion_plan"
+action=$1 key=$2 host=$3 ip=$4
+[[ $EUID == 0 && -d /run/systemd/system ]] || fail "$systemd_required"
+. "$profile/release"
+state=/var/lib/manage-next/k3s-peer
+# Lock an existing directory: a check must leave no changes on an unclaimed machine.
+exec 9</var/lib
+flock -xn 9 || fail "$bad_claim"
+[[ $(nproc) -ge 2 && $(awk '/^MemTotal:/ {print $2}' /proc/meminfo) -ge 1900000 ]] || fail "$bad_capacity"
+ip -o -4 addr show scope global | awk '{split($4, a, "/"); print a[1]}' | grep -Fx "$ip" >/dev/null || fail "$bad_members"
+. "$profile/peer-state"
+peer_state "$action" "$state" "$key" "$host" "$ip" /etc/rancher/k3s /var/lib/rancher/k3s /etc/kubernetes /var/lib/kubelet /usr/local/bin/k3s /etc/systemd/system/k3s*.service
