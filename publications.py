@@ -13,6 +13,7 @@ from pathlib import Path
 
 from auditlog import load_solution, unique_keys
 from local_auth import confirm_and_authenticate, valid_verifier
+from publication_copy import LANGUAGES, bilingual_copy
 from publication_provider import ProviderFailure, Publication, deliver
 from reporting import _instant, solution_path
 from snapshot import locked_directory, write_snapshot
@@ -20,7 +21,6 @@ from snapshot import locked_directory, write_snapshot
 
 MODE = "synthetic-test-only"
 ID = re.compile(r"[a-z][a-z0-9-]{0,63}")
-LANGUAGES = ("en", "nl")
 SOURCE_ERRORS = (OSError, ValueError, RuntimeError)
 # Command: (grant, required state, resulting state, event data fields).
 COMMANDS = {
@@ -82,20 +82,6 @@ def _load(config):
     return _Solution(name, path, readers, scope, channels, operators)
 
 
-def _copy(data):
-    if not isinstance(data, dict) or data.keys() != set(LANGUAGES):
-        raise ValueError("Expected two translations")
-    for text in data.values():
-        if not isinstance(text, dict) or text.keys() != {"title", "body"}:
-            raise ValueError("Expected title and body")
-        for field, limit in (("title", 120), ("body", 4000)):
-            value = text[field]
-            if (not isinstance(value, str) or not value.strip() or len(value) > limit
-                    or not all(char.isprintable() or (field == "body" and char == "\n") for char in value)):
-                raise ValueError("Invalid publication text")
-    return data
-
-
 def _publication(scope, key, record):
     return Publication(scope, record["channel"], key, record["copy"])
 
@@ -155,7 +141,7 @@ def _history(config, solution):
                 or not isinstance(data, dict) or data.keys() != COMMANDS[command][3]):
             raise ValueError("Invalid publication event data")
         if command in ("draft", "edit"):
-            _copy(data["copy"])
+            bilingual_copy(data["copy"])
         if command == "draft" and not _identifier(data["channel"]):
             raise ValueError("Invalid channel")
         record = records.get(key)
@@ -262,7 +248,7 @@ def _run(args, messages, lang):
             return error("changed")
     if command in ("draft", "edit"):
         try:
-            data["copy"] = _copy(_read(Path(args.copy), 60000))
+            data["copy"] = bilingual_copy(_read(Path(args.copy), 60000))
         except SOURCE_ERRORS:
             return error("invalid_copy", 2)
     channel = args.channel if command == "draft" else record["channel"]

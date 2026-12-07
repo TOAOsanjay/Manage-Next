@@ -64,6 +64,8 @@ Use the [change-decision register](docs/change-decisions.md) to review synthetic
 
 Use the [local publication workflow](docs/publications.md) to draft bilingual copy, obtain an independent review, and schedule dispatch to a synthetic provider.
 
+Use [local release notes](docs/release-notes.md) to review, publish and withdraw bilingual synthetic notes linked to artifact evidence, without deploying anything.
+
 Use the [personal profile and activity view](docs/personal-profile.md) to change your display name and review your own recent activity.
 
 Use the [invitation register](docs/invitation-register.md) to review synthetic invitations and pause or resume scheduled reminders without sending to recipients.

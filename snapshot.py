@@ -18,13 +18,15 @@ def locked_directory(directory):
         os.close(fd)
 
 
-def write_snapshot(path, value):
+def write_snapshot(path, value, *, mode=None):
     with NamedTemporaryFile(mode='w', encoding='utf-8', dir=path.parent, delete=False) as file:
         temporary = Path(file.name)
         try:
             json.dump(value, file, ensure_ascii=False, indent=2)
             file.write('\n')
             file.close()
+            if mode is not None:
+                temporary.chmod(mode)
             temporary.replace(path)
         finally:
             temporary.unlink(missing_ok=True)
