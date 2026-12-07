@@ -68,6 +68,8 @@ Gebruik het [lokale publicatieproces](docs/publications.nl.md) om tweetalige tek
 
 Gebruik het [persoonlijke profiel en activiteitenoverzicht](docs/personal-profile.nl.md) om je weergavenaam te wijzigen en je eigen recente activiteiten te bekijken.
 
+Gebruik [accountvoorkeuren](docs/account-preferences.nl.md) om je interfacetaal en optionele meldingen te kiezen zonder de weergave van je apparaat te wijzigen.
+
 Gebruik het [uitnodigingenregister](docs/invitation-register.nl.md) om fictieve uitnodigingen te bekijken en geplande herinneringen te pauzeren of hervatten zonder berichten naar genodigden te sturen.
 
 Gebruik voor de vroege meting van de eerste waarde het [proefprotocol en lokale bewijs](docs/first-value.nl.md). Onafhankelijke observatie op een geïnstalleerd platform staat nog open.

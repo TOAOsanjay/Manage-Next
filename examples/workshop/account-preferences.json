@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "name": "Workshop",
+  "preferences": "account-settings.json",
+  "readers": ["workshop-member", "workshop-guest"]
+}

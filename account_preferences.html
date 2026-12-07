@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="$lang">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>$heading · $solution</title>
+  <style>
+    :root { color-scheme: light dark; font: 100%/1.5 system-ui, sans-serif; }
+    body { max-inline-size: 70ch; margin: auto; padding: clamp(1rem, 5vw, 4rem); overflow-wrap: anywhere; }
+    h1 { margin: 0; font-size: 1.75rem; line-height: 1.25; text-wrap: balance; }
+    h2 { margin: 0; font-size: 1.25rem; }
+    section, footer { margin-block-start: 1.5rem; padding-block-start: 1rem; border-block-start: 1px solid GrayText; }
+    fieldset { margin: 0 0 .75rem; padding: 0; border: 0; min-inline-size: 0; }
+    legend { padding: 0; font-weight: 600; }
+    label, a { display: flex; align-items: center; gap: .5rem; inline-size: fit-content; min-block-size: 3rem; }
+    input { margin: 0; }
+    button { min-block-size: 3rem; padding: .5rem 1rem; font: inherit; }
+    button:hover { border-color: ButtonText; }
+    a { text-underline-offset: .2em; }
+    a:hover { text-decoration-thickness: .15em; }
+    :focus-visible { outline: 2px solid Highlight; outline-offset: 3px; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>$heading · <bdi>$solution</bdi></h1>
+      <p>$account: <bdi>$user</bdi></p>
+    </header>
+    <section>
+      <h2>$account_heading</h2>
+      <p>$account_scope</p>
+      <p><strong>$required_notifications</strong> $required_scope</p>
+      $form
+    </section>
+    <section>
+      <h2>$device_heading</h2>
+      <p>$device_scope</p>
+    </section>
+  </main>
+  <footer><a href="/?lang=$other" hreflang="$other">$other_label</a></footer>
+</body>
+</html>

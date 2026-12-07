@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "name": "Library",
+  "preferences": "account-settings.json",
+  "readers": ["catalog-member", "catalog-guest"]
+}

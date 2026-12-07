@@ -1,0 +1,4 @@
+{
+  "workshop-member": {"language": "en", "product_updates": true},
+  "workshop-guest": {"language": "en", "product_updates": false}
+}

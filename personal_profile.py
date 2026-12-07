@@ -1,7 +1,6 @@
 """Self-service profile and minimized activity for a solution's signed-in accounts."""
 
 import fcntl
-import hmac
 import json
 import os
 import sys
@@ -9,11 +8,10 @@ from hashlib import sha256
 from heapq import nlargest
 from html import escape
 from pathlib import Path
-from re import fullmatch
-from secrets import token_bytes
 from string import Template
 from urllib.parse import parse_qs, urlencode
 
+from account_forms import account_csrf, read_form
 from auditlog import MESSAGES as COMMON_MESSAGES, load_solution, reply, serve_local, unique_keys
 from reporting import report_date, solution_path
 from snapshot import write_snapshot
@@ -63,22 +61,6 @@ def _activities(accounts, user):
             yield report_date(row.get('date')), row['kind']
 
 
-def _read_form(env):
-    if env.get('CONTENT_TYPE', '').split(';', 1)[0].strip().lower() != 'application/x-www-form-urlencoded':
-        raise ValueError('Expected form data')
-    size = int(env.get('CONTENT_LENGTH') or 0)
-    if not 0 < size <= 2048:
-        raise ValueError('Invalid form length')
-    raw = env['wsgi.input'].read(size)
-    if len(raw) != size:
-        raise ValueError('Incomplete form data')
-    fields = parse_qs(raw.decode('ascii'), keep_blank_values=True, strict_parsing=True,
-                      errors='strict', max_num_fields=3)
-    if fields.keys() != {'display_name', 'csrf', 'revision'} or any(len(values) != 1 for values in fields.values()):
-        raise ValueError('Invalid form fields')
-    return fields['display_name'][0].strip(), fields['csrf'][0], fields['revision'][0]
-
-
 def _link(lang, *, saved=False):
     params = {} if lang == 'en' else {'lang': lang}
     if saved:
@@ -114,12 +96,9 @@ def create_app(config_path):
     if profiles == activity:
         raise ValueError('Profiles and activity must be separate snapshots')
 
-    secret = token_bytes(32)
+    csrf, valid_csrf = account_csrf()
     solution = escape(name)
     template = Template(Path(__file__).with_suffix('.html').read_text(encoding='utf-8'))
-
-    def csrf(user, revision):
-        return hmac.digest(secret, json.dumps([user, revision]).encode('ascii'), 'sha256').hex()
 
     def application(env, start):
         method = env['REQUEST_METHOD']
@@ -170,11 +149,12 @@ def create_app(config_path):
 
         if method == 'POST':
             try:
-                display_name, token, revision = _read_form(env)
+                fields = read_form(env, {'display_name', 'csrf', 'revision'})
             except ValueError:
                 return fail('400 Bad Request', 'invalid_request')
-            if (not fullmatch('[a-f0-9]{64}', revision) or not fullmatch('[a-f0-9]{64}', token)
-                    or not hmac.compare_digest(token, csrf(user, revision))):
+            display_name = fields['display_name'].strip()
+            revision, token = fields['revision'], fields['csrf']
+            if not valid_csrf(user, revision, token):
                 return fail('403 Forbidden', 'invalid_csrf')
             try:
                 # Lock the directory, not the snapshot inode replaced by write_snapshot.
