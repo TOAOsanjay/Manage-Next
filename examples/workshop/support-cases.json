@@ -7,7 +7,7 @@
   "operators": {
     "workshop-handler": ["manage"],
     "workshop-sender": ["message"],
-    "workshop-operator": ["manage", "message"]
+    "workshop-operator": ["manage", "message", "deadline"]
   },
   "events": "support-case-events.json",
   "destination": "synthetic-makers"

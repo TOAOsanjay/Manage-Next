@@ -7,7 +7,7 @@
   "operators": {
     "library-handler": ["manage"],
     "library-sender": ["message"],
-    "library-operator": ["manage", "message"]
+    "library-operator": ["manage", "message", "deadline"]
   },
   "events": "support-case-events.json",
   "destination": "synthetic-loans"

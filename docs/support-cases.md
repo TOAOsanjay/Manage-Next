@@ -28,6 +28,14 @@ Choose a throwaway password in the terminal and open the printed loopback addres
 
    Reopen the case and retry the same message. **Accepted by local receiver** means the receiver committed the message to a private SQLite outbox. Nothing is forwarded. Retry uses the same delivery key, including after a lost acknowledgment. Keep the journal and outbox together; a failed acknowledgment is not proof of non-delivery.
 
+## Inspect and act on request deadlines
+
+When creating a local case, choose **Pausable operational clock** or **Non-pausable operational clock** under **Synthetic deadline scenario**. Open the case and look under **Request deadlines**. Both scenarios start with an operational due time 24 hours after creation and a separate, fixed example statutory deadline at 72 hours. These durations are fixtures, not a policy or an interpretation of law. Cases created without a scenario, including requester intake, show **No deadline recorded**.
+
+With the project's `deadline` grant, acknowledge the deadlines once, pause an eligible operational clock before it is overdue, or resume a paused clock. Each action needs a synthetic reason and the current local password. **Waiting for customer** describes the case, not the clock: entering or leaving that status does not pause or resume anything. While paused, available operational time is frozen; resuming adds only the time spent paused to the operational due time. Resume before marking the case resolved. No action changes the example statutory deadline, even when it passes during a pause.
+
+The case history records each accepted action with its actor, UTC time and reason. A replay or stale form does not add another event; reopen the case and review its current state. The deadline grant is separate from case management and messaging. Readers can inspect deadlines in their own project but cannot change them. No deadline or reason is exposed through requester access. This exercise cannot pause a real statutory obligation or approve a policy.
+
 ## Access and boundaries
 
 - `readers`: can inspect queue and details in this solution. `manage`: can create, assign, transition, link and add notes. `message`: can draft and, after reauthentication, explicitly send or retry. A case can be assigned only to a solution operator with `manage`. Links go to other cases in the same journal.
