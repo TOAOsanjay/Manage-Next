@@ -1,5 +1,8 @@
 import base64
 import json
+import os
+import subprocess
+import sys
 import tempfile
 import threading
 import unittest
@@ -7,12 +10,15 @@ from contextlib import contextmanager
 from html.parser import HTMLParser
 from http.client import HTTPConnection
 from pathlib import Path
+from string import Formatter
 from wsgiref.simple_server import make_server, WSGIRequestHandler
 
 from auditlog import create_app, local_login
 
 
 EXAMPLES = Path(__file__).resolve().parents[1] / 'examples'
+ROOT = EXAMPLES.parent
+CATALOGS = {lang: json.loads((ROOT / 'locales' / f'{lang}.json').read_text(encoding='utf-8')) for lang in ('en', 'nl')}
 
 
 class Links(HTMLParser):
@@ -84,7 +90,7 @@ class AuditOperation(unittest.TestCase):
                 status, dutch = get(links.targets[1])
                 self.assertEqual(status, 200)
                 self.assertIn('<html lang="nl">', dutch)
-                self.assertIn('Mislukte pogingen', dutch)
+                self.assertIn(CATALOGS['nl']['failed_attempts'], dutch)
                 self.assertIn(failed, dutch)
                 self.assertNotIn(success, dutch)
                 links = Links()
@@ -92,7 +98,7 @@ class AuditOperation(unittest.TestCase):
                 self.assertEqual(get(links.targets[1]), (200, selected))
                 status, cleared = get(links.targets[0])
                 self.assertEqual(status, 200)
-                self.assertIn('Alle gebeurtenissen', cleared)
+                self.assertIn(CATALOGS['nl']['all_events'], cleared)
                 self.assertIn(success, cleared)
 
     def test_missing_login_and_cross_solution_reader_are_denied(self):
@@ -130,3 +136,52 @@ class AuditOperation(unittest.TestCase):
                 self.assertEqual(get('/')[0], 503)
                 data.unlink()
                 self.assertEqual(get('/api/events')[0], 503)
+
+
+class LanguageParity(unittest.TestCase):
+    def test_catalogs_have_translations_and_matching_placeholders(self):
+        english, dutch = CATALOGS['en'], CATALOGS['nl']
+        self.assertEqual(english.keys(), dutch.keys())
+        def fields(value):
+            return [name for _, name, _, _ in Formatter().parse(value) if name is not None]
+        for key in english:
+            with self.subTest(key=key):
+                self.assertTrue(dutch[key].strip())
+                self.assertNotEqual(english[key], dutch[key])
+                self.assertEqual(fields(english[key]), fields(dutch[key]))
+
+    def test_cli_help_argument_and_configuration_errors(self):
+        for lang, messages in CATALOGS.items():
+            env = dict(os.environ)
+            env.pop('AUDITLOG_LANG', None)
+            if lang != 'en':
+                env['AUDITLOG_LANG'] = lang
+            for args, code, key in [
+                (['--help'], 0, 'cli_help'), (['--unknown'], 2, 'cli_arguments'),
+                (['missing.json', '--user', 'reader'], 2, 'cli_config'),
+            ]:
+                with self.subTest(lang=lang, args=args):
+                    result = subprocess.run([sys.executable, str(ROOT / 'auditlog.py'), *args],
+                                            env=env, capture_output=True, text=True, timeout=4)
+                    self.assertEqual(result.returncode, code)
+                    self.assertEqual((result.stdout + result.stderr).strip(), messages[key].strip())
+
+    def test_http_errors_and_empty_states_in_both_languages(self):
+        with tempfile.TemporaryDirectory() as temp:
+            config = Path(temp, 'solution.json')
+            events = Path(temp, 'events.json')
+            config.write_text(json.dumps({'name': 'Sample', 'events': events.name, 'readers': ['reader']}))
+            for lang, messages in CATALOGS.items():
+                with self.subTest(lang=lang), running(config, 'reader') as get:
+                    suffix = '?lang=' + lang
+                    events.write_text('[]')
+                    self.assertIn(messages['no_events'], get('/' + suffix)[1])
+                    self.assertIn(messages['no_failures'], get('/' + suffix + '&outcome=failed')[1])
+                    self.assertEqual(get('/' + suffix, authenticated=False), (401, messages['sign_in']))
+                    self.assertEqual(get('/missing' + suffix), (404, messages['not_found']))
+                    self.assertEqual(get('/' + suffix, method='POST'), (405, messages['read_only']))
+                    self.assertEqual(get('/' + suffix + '&outcome=typo'), (400, messages['invalid_selection']))
+                    events.unlink()
+                    self.assertEqual(get('/' + suffix), (503, messages['unavailable']))
+                with running(config, 'unlisted') as get:
+                    self.assertEqual(get('/api/events' + suffix), (403, messages['forbidden']))

@@ -4,8 +4,11 @@ import argparse
 import base64
 import hmac
 import json
+import os
+import sys
+import warnings
 from datetime import datetime
-from getpass import getpass
+from getpass import GetPassWarning, getpass
 from html import escape
 from pathlib import Path
 from string import Template
@@ -13,20 +16,9 @@ from urllib.parse import parse_qs, urlencode
 from wsgiref.simple_server import make_server
 
 
-OUTCOMES = {"failed": "Failed", "success": "Succeeded"}
-NL = {
-    "Audit log": "Auditlog", "Failed": "Mislukt", "Succeeded": "Geslaagd",
-    "Failed attempts": "Mislukte pogingen", "All events": "Alle gebeurtenissen",
-    "Show all events": "Toon alle gebeurtenissen", "Show failed attempts": "Toon mislukte pogingen",
-    "Time (UTC)": "Tijd (UTC)", "Actor": "Wie", "Action": "Handeling", "Outcome": "Uitkomst",
-    "No failed attempts found.": "Geen mislukte pogingen gevonden.",
-    "There are no events yet.": "Er zijn nog geen gebeurtenissen.",
-    "Page not found.": "Pagina niet gevonden.",
-    "You do not have access to this audit log.": "Geen leesrecht voor dit auditlog.",
-    "This audit log is read-only.": "Dit auditlog is alleen-lezen.",
-    "Invalid selection.": "Ongeldige selectie.",
-    "Cannot read the audit log. Check the event file.": "Het auditlog is niet leesbaar. Controleer het gebeurtenissenbestand.",
-    "Sign in to read the audit log.": "Meld je aan om het auditlog te lezen.",
+MESSAGES = {
+    lang: json.loads((Path(__file__).with_name("locales") / f"{lang}.json").read_text(encoding="utf-8"))
+    for lang in ("en", "nl")
 }
 FIELDS = ("time", "actor", "action", "outcome")
 
@@ -40,7 +32,7 @@ def read_events(path, failed_only):
     for event in data:
         if not isinstance(event, dict) or not all(isinstance(event.get(k), str) and event[k] for k in FIELDS):
             raise ValueError("Invalid event")
-        if event["outcome"] not in OUTCOMES:
+        if event["outcome"] not in ("failed", "success"):
             raise ValueError("Unknown outcome")
         timestamp = datetime.strptime(event["time"], "%Y-%m-%dT%H:%M:%SZ")
         if timestamp.isoformat(timespec="seconds") + "Z" != event["time"]:
@@ -72,9 +64,11 @@ def create_app(config_path):
     path = Path(config_path)
     with path.open(encoding="utf-8") as config:
         solution = json.load(config)
+    if not isinstance(solution, dict) or not all(isinstance(solution.get(k), str) and solution[k] for k in ("name", "events")):
+        raise ValueError("Invalid solution configuration")
     name = escape(solution["name"])
     source = path.parent / solution["events"]
-    readers = solution["readers"]
+    readers = solution.get("readers")
     if not isinstance(readers, list) or not all(isinstance(r, str) and r for r in readers):
         raise ValueError("Expected an array of reader identities")
     readers = frozenset(readers)
@@ -84,43 +78,41 @@ def create_app(config_path):
         route = env["PATH_INFO"]
         query = parse_qs(env["QUERY_STRING"], keep_blank_values=True)
         language = query.pop("lang", ["en"])
-        dutch = language == ["nl"]
-
-        def text(english):
-            return NL[english] if dutch else english
+        lang = "nl" if language == ["nl"] else "en"
+        messages = MESSAGES[lang]
 
         if route not in ("/", "/api/events"):
-            return reply(start, "404 Not Found", text("Page not found."))
+            return reply(start, "404 Not Found", messages["not_found"])
         if not env.get("REMOTE_USER") or env["REMOTE_USER"] not in readers:
-            return reply(start, "403 Forbidden", text("You do not have access to this audit log."))
+            return reply(start, "403 Forbidden", messages["forbidden"])
         if env["REQUEST_METHOD"] != "GET":
-            return reply(start, "405 Method Not Allowed", text("This audit log is read-only."), headers=[("Allow", "GET")])
+            return reply(start, "405 Method Not Allowed", messages["read_only"], headers=[("Allow", "GET")])
         failed_only = query == {"outcome": ["failed"]}
         if language not in (["en"], ["nl"]) or (query and not failed_only):
-            return reply(start, "400 Bad Request", text("Invalid selection."))
+            return reply(start, "400 Bad Request", messages["invalid_selection"])
         try:
             rows = read_events(source, failed_only)
         except (OSError, ValueError):
-            return reply(start, "503 Service Unavailable", text("Cannot read the audit log. Check the event file."))
+            return reply(start, "503 Service Unavailable", messages["unavailable"])
         if route == "/api/events":
             return reply(start, "200 OK", json.dumps(rows, ensure_ascii=False), "application/json")
 
         if rows:
             cells = []
             for row in rows:
-                values = (row["time"].replace("T", " ")[:-1], row["actor"], row["action"], text(OUTCOMES[row["outcome"]]))
+                values = (row["time"].replace("T", " ")[:-1], row["actor"], row["action"], messages[row["outcome"]])
                 cells.append("<tr>" + "".join(f"<td>{escape(v)}</td>" for v in values) + "</tr>")
-            headers = "".join(f'<th scope="col">{text(label)}</th>' for label in ("Time (UTC)", "Actor", "Action", "Outcome"))
+            headers = "".join(f'<th scope="col">{messages[key]}</th>' for key in FIELDS)
             result = ('<div class="scroll" tabindex="0" role="region" aria-labelledby="selection"><table>'
                       f'<thead><tr>{headers}</tr></thead><tbody>{"".join(cells)}</tbody></table></div>')
         else:
-            result = "<p>" + text("No failed attempts found." if failed_only else "There are no events yet.") + "</p>"
-        other = "en" if dutch else "nl"
-        html = template.substitute(name=name, lang=language[0], title=text("Audit log"), other=other,
-                                   other_label="English" if dutch else "Nederlands", other_href=page_link(other, failed_only),
-                                   selection=text("Failed attempts" if failed_only else "All events"),
-                                   href=page_link(language[0], not failed_only),
-                                   label=text("Show all events" if failed_only else "Show failed attempts"), result=result)
+            result = "<p>" + messages["no_failures" if failed_only else "no_events"] + "</p>"
+        other = "en" if lang == "nl" else "nl"
+        html = template.substitute(name=name, lang=lang, title=messages["audit_log"], other=other,
+                                   other_label=MESSAGES[other]["language_name"], other_href=page_link(other, failed_only),
+                                   selection=messages["failed_attempts" if failed_only else "all_events"],
+                                   href=page_link(lang, not failed_only),
+                                   label=messages["show_all" if failed_only else "show_failed"], result=result)
         return reply(start, "200 OK", html, "text/html")
 
     return application
@@ -138,24 +130,67 @@ def local_login(app, user, password):
         except ValueError:
             supplied = b""
         if not hmac.compare_digest(expected, supplied):
-            prompt = "Sign in to read the audit log."
-            if parse_qs(env["QUERY_STRING"]).get("lang") == ["nl"]:
-                prompt = NL[prompt]
-            return reply(start, "401 Unauthorized", prompt,
-                         headers=[("WWW-Authenticate", 'Basic realm="Local audit log", charset="UTF-8"')])
+            messages = MESSAGES["nl" if parse_qs(env["QUERY_STRING"]).get("lang") == ["nl"] else "en"]
+            return reply(start, "401 Unauthorized", messages["sign_in"],
+                         headers=[("WWW-Authenticate", f'Basic realm="{messages["realm"]}", charset="UTF-8"')])
         env["REMOTE_USER"] = user
         return app(env, start)
 
     return authenticated
 
 
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Open a local audit log on this workstation.")
+def main():
+    lang = os.environ.get("AUDITLOG_LANG", "en")
+    if lang not in MESSAGES:
+        print(MESSAGES["en"]["cli_language"], MESSAGES["nl"]["cli_language"], sep="\n", file=sys.stderr)
+        return 2
+    messages = MESSAGES[lang]
+
+    class Parser(argparse.ArgumentParser):
+        def format_help(self):
+            return messages["cli_help"]
+
+        def error(self, message):
+            self.exit(2, messages["cli_arguments"] + "\n")
+
+    parser = Parser(allow_abbrev=False)
     parser.add_argument("config", type=Path)
-    parser.add_argument("--user", required=True, help="Local sign-in identity")
+    parser.add_argument("--user", required=True)
     parser.add_argument("--port", type=int, default=8080)
     args = parser.parse_args()
-    app = local_login(create_app(args.config), args.user, getpass("Choose a temporary local password: "))
-    with make_server("127.0.0.1", args.port, app) as httpd:
-        print(f"Audit log: http://127.0.0.1:{httpd.server_port}/", flush=True)
-        httpd.serve_forever()
+    if not 0 <= args.port <= 65535:
+        parser.error("port")
+    try:
+        app = create_app(args.config)
+    except (OSError, ValueError):
+        print(messages["cli_config"], file=sys.stderr)
+        return 2
+    try:
+        # Never let getpass fall back to echoing a password on an unprotected input.
+        with warnings.catch_warnings():
+            warnings.simplefilter("error", GetPassWarning)
+            password = getpass(messages["cli_password"])
+        try:
+            authenticated = local_login(app, args.user, password)
+        except ValueError:
+            print(messages["cli_credentials"], file=sys.stderr)
+            return 2
+        try:
+            server = make_server("127.0.0.1", args.port, authenticated)
+        except OSError:
+            print(messages["cli_bind"], file=sys.stderr)
+            return 1
+        with server:
+            url = f"http://127.0.0.1:{server.server_port}" + page_link(lang, False)
+            print(messages["cli_ready"].format(url=url), flush=True)
+            server.serve_forever()
+    except (GetPassWarning, EOFError):
+        print(messages["cli_terminal"], file=sys.stderr)
+        return 2
+    except KeyboardInterrupt:
+        print(messages["cli_stopped"])
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

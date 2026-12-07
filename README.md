@@ -33,7 +33,8 @@ Migreer per gebruikershandeling, niet per map. Breng voor elke handeling de inte
 
 **First building block: [find failed attempts in an audit log](docs/audit-log.md).**
 Run either sample solution locally with Python 3; no external service is required.
-Voor Nederlands: [mislukte pogingen terugvinden](docs/audit-log.md#nederlands).
+**Eerste bouwsteen: [mislukte pogingen terugvinden in het auditlog](docs/audit-log.nl.md).**
+Start een van de twee voorbeeldoplossingen lokaal met Python 3; een externe dienst is niet nodig.
 
 ## Beoogde onboarding
 

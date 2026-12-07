@@ -1,5 +1,7 @@
 # Find failed attempts in an audit log
 
+[Nederlands](audit-log.nl.md)
+
 Select **Show failed attempts** to see who attempted which action and when. **Show all events** clears the filter. Choose **Nederlands** to change the interface language without losing the selection. Names and actions are records, not interface labels; their text does not change.
 
 ## Run either solution
@@ -12,6 +14,8 @@ python3 auditlog.py examples/library/solution.json --user catalog-reader --port 
 ```
 
 Choose a different temporary password at each prompt. Open the loopback address printed by the server and sign in with that process's username and password. Stop it with Ctrl+C. The launcher stores no credentials and is for a trusted workstation only. Do not expose it through a proxy or tunnel. Both solutions contain only fictional events.
+
+English is the default for the launcher and the page. For Dutch help run `AUDITLOG_LANG=nl python3 auditlog.py --help`. Prefix either launch command with `AUDITLOG_LANG=nl` for Dutch prompts, errors and a Dutch start page. If the launcher cannot open a port, use `--port 0` to choose an available one. If it cannot read the password privately, restart in an interactive terminal.
 
 ## What was separated
 
@@ -32,8 +36,4 @@ For integration, `auditlog.create_app(config_path)` returns a WSGI application. 
 python3 -m unittest discover -s tests -p test_auditlog.py -v
 ```
 
-The HTTP test follows the filter, language and reset links in both solutions. It also checks the filtered API result, isolation between readers, and the difference between no matches and an unreadable source. No source installation, network account or Python package installation is needed.
-
-## Nederlands
-
-Start een van de twee bovenstaande opdrachten. Kies per proces een apart tijdelijk wachtwoord en meld je op het getoonde loopbackadres aan. Kies **Nederlands**, daarna **Toon mislukte pogingen**. De lijst toont wie welke handeling probeerde en wanneer. Met **Toon alle gebeurtenissen** wis je de selectie. De werkplaats en bibliotheek gebruiken dezelfde bouwsteen, maar lezen uit een eigen bestand en hebben verschillende lezers. Gebruik de starter alleen op een vertrouwd werkstation, niet via een proxy of tunnel.
+The tests follow the filter, language and reset links in both solutions. They check the filtered API result, isolation between readers, the difference between no matches and an unreadable source, and English/Dutch message and command-line parity. No source installation, network account or Python package installation is needed.
