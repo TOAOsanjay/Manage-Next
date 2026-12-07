@@ -80,7 +80,7 @@ Gebruik het [wijzigingsdossierregister](docs/change-decisions.nl.md) om fictieve
 
 Gebruik het [lokale publicatieproces](docs/publications.nl.md) om tweetalige teksten op te stellen, onafhankelijk te laten beoordelen en in te plannen voor een fictieve aanbieder.
 
-Gebruik de [lokale wachtrij voor mediabeoordeling](docs/media-review.nl.md) om beschermde voorbeelden van fictieve media te openen, toestemming per bestemming en onafhankelijke besluiten vast te leggen en naar een lokale testbestemming te versturen.
+Gebruik de [lokale wachtrij voor mediabeoordeling](docs/media-review.nl.md) om fictieve media te beoordelen, toestemming per bestemming en onafhankelijke besluiten vast te leggen en naar een lokale testbestemming te versturen. Dezelfde toepassing kan een [gedeelde inhoudsbibliotheek](docs/media-review.nl.md#gebruik-een-gedeelde-inhoudsbibliotheek) beheren, met beschermde downloads, archivering, lokale oefeningen en intrekbare deelrechten.
 
 Gebruik [lokale releasenotities](docs/release-notes.nl.md) om fictieve tweetalige notities met artefactbewijs te beoordelen, te publiceren en in te trekken, zonder iets uit te rollen.
 

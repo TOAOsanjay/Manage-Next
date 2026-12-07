@@ -37,3 +37,26 @@ Gebruik in een nieuwe oefenkopie `offline-board` (Workshop) of `closed-board` (L
 Voer `python3 media_review.py "$solution" audit` uit met het recht `audit` om de [auditmomentopname](audit-log.nl.md#contract-voor-de-auditbouwsteen-versie-1) te exporteren. De JSON-lijst bevat het openen van een voorbeeld, besluiten en bezorguitkomsten, zonder pixels, toegangsgegevens of ontvangstbewijzen. Geweigerde aanvragen en mislukte authenticatie komen niet in het journaal; mislukte of geweigerde bezorging wel. Het besloten oplossingsjournaal bewaart de besluitdetails, de digitale vingerafdruk, de gekozen bestemming en het historische ontvangstbewijs.
 
 Afsluitcode `0` betekent succes, `1` betekent geweigerd, conflict, niet beschikbaar of niet bezorgd, en `2` betekent ongeldige argumenten of configuratie. Voer de fictieve beheertests uit met `python3 -m unittest discover -s tests -p test_media_review.py -v`.
+
+## Gebruik een gedeelde inhoudsbibliotheek
+
+Gebruik in de oefenkopie `shared-content.json` in plaats van `media-review.json`. Het manifest schakelt de bibliotheek in met `library: true` en gebruikt een eigen bereik en journaal. Elke oplossing bepaalt haar lezers, exacte lokale accountnamen, itemeigenaren, bestemmingen en rechten. De voorbeelden kennen standaard geen beheerrechten toe. Gebruik alleen deze voorbeeldrasters en testaccounts; de tabel beschrijft oefenbeleid, geen toestemming voor productie.
+
+| Testrol | Rechten en grenzen |
+|---|---|
+| Lezer | Een account in `readers` mag `list` gebruiken en ziet metagegevens, geen inhoud. |
+| Eigenaar | `preview`, `download`, `consent`, `share`, `revoke`. Alleen de eigenaar mag toestemming voor publicatie geven of het eigen item delen. |
+| Onafhankelijke beoordelaar | `preview`, `review`; mag andermans item goed- of afkeuren, maar niet publiceren of downloaden. |
+| Verzender | `publish`; mag alleen goedgekeurde inhoud met geldige toestemming van de huidige eigenaar versturen. |
+| Archivaris | `archive`, `restore`; deze rechten zijn apart toe te wijzen. Ze geven geen toegang tot inhoud. |
+| Planner | `plan`, `unplan`, `rehearse`, `reset`; alleen persoonlijk lokaal werk. |
+| Ontvanger | `receive-preview`, `receive-download` of beide; de huidige eigenaar moet toegang hebben gegeven tot dit raster. |
+| Auditor | `audit`; exporteert wie welke handeling uitvoerde, zonder pixels, digitale vingerafdrukken, deelbestemmingen, toegangsgegevens of ontvangstbewijzen. |
+
+Bevestig iedere beschermde handeling in de terminal en voer opnieuw de wachtzin in. Bekijk met `list` de eigenaar, archiefstatus, het publicatiebesluit, eerdere bezorging, je eigen werkplanning en oefenuitkomst. De eigenaar ziet ook de ontvangers met wie het item is gedeeld.
+
+* **Delen of downloaden:** Na het bekijken van het item gebruikt de eigenaar `share ID ONTVANGER` om toegang te geven tot dat raster, los van toestemming voor publicatie. `download ID` schrijft alleen rasterbytes naar de standaarduitvoer; stuur die naar een nieuw bestand in een privémap. De shell opent het uitvoerbestand al vóór bevestiging; kies een nieuwe bestandsnaam om niets te overschrijven. `revoke ID ONTVANGER` blokkeert toekomstige toegang via het deelrecht, maar trekt aparte voorbeeldrechten of al gedownloade kopieën niet in.
+* **Archiveren:** `archive ID [ID ...]` vraagt bevestiging voor items die je kunt archiveren, blokkeert toegang en publicatie en trekt deelrechten in. `restore ID [ID ...]` maakt items weer actief, zonder de deelrechten te herstellen. Een bulkopdracht meldt per ID het resultaat en eindigt met code `1` als een item mislukt; geldige, ongewijzigde selecties worden wel verwerkt. Geen van beide opdrachten verwijdert inhoud of eerder auditbewijs.
+* **Plannen en oefenen:** `plan ID` voegt een item toe aan je persoonlijke werkplanning. Voor `rehearse ID` moet het item in je planning staan en actueel zijn goedgekeurd voor publicatie. De oefening legt vast wat de lokale bestemming zou doen, zonder ontvangstbewijs of verzending en zonder het publicatiebesluit te wijzigen. Met `reset ID` wis je alleen je zichtbare oefenuitkomst; de audithistorie en eerder vastgelegde bezorging blijven staan. Met `unplan ID` verwijder je het item uit je planning.
+
+Gebruik voor toestemming, beoordeling, verzending of intrekking de huidige revisie uit `list`. Archiveren, delen, plannen en oefenen verhogen die revisie ook. Het journaal moet bestaan en bij het bereik van de oplossing passen. Als opslag niet beschikbaar is, stopt elke handeling, ook downloaden. Het programma maakt nooit een vervangend journaal.
