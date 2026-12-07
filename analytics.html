@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="$lang">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>$title · $name</title>
+  <style>
+    :root { color-scheme: light dark; font: 100%/1.5 system-ui, sans-serif; }
+    body { max-width: 62rem; margin: auto; padding: clamp(1rem, 5vw, 4rem); overflow-wrap: anywhere; }
+    h1 { margin: 0; font-size: 1.75rem; line-height: 1.25; }
+    h2 { margin: 0; font-size: 1.25rem; text-wrap: balance; }
+    p { max-width: 70ch; margin: .5rem 0; }
+    section, footer { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid GrayText; }
+    form, details { margin-top: 1rem; }
+    label { display: block; font-weight: 600; }
+    input, button { margin: .25rem .25rem .25rem 0; padding: .35rem; font: inherit; }
+    summary { width: fit-content; padding-block: .4rem; cursor: pointer; }
+    table { width: 100%; max-width: 38rem; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+    caption { text-align: start; font-weight: 600; margin-block: .75rem .25rem; }
+    td, th { text-align: end; padding: .5rem .3rem; border-bottom: 1px solid GrayText; }
+    th:first-child, td[colspan] { text-align: start; }
+    a { text-underline-offset: .2em; }
+    :focus-visible { outline: 2px solid Highlight; outline-offset: 3px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>$title · $name</h1>
+    <p>$intro</p>
+    <form method="get" action="/">
+      <input type="hidden" name="lang" value="$lang">
+      <label for="as-of">$date_label</label>
+      <input id="as-of" type="date" name="as_of" value="$as_of" max="$today" required>
+      <button type="submit">$show</button>
+    </form>
+    <section>
+      <h2>$heading</h2>
+      $results
+    </section>
+    <section>
+      <h2>$source</h2>
+      <p><code>$source_label</code></p>
+      <p>$calculation</p>
+      <p>$rule</p>
+    </section>
+  </main>
+  <footer><a href="$other_href" lang="$other" hreflang="$other">$other_label</a></footer>
+</body>
+</html>

@@ -40,7 +40,7 @@ Run either sample solution locally with Python 3; no external service is require
 
 Use the [backup and recovery status block](docs/recovery-status.md) to inspect coverage and recorded recovery tests without running a restore.
 
-Use the [operational reports](docs/operational-reports.md) to review closed reporting periods and optionally deliver them to a local receiver.
+Use [operational reports and trends](docs/operational-reports.md) to review closed reporting periods, deliver reports to a local receiver, or explore daily counts with small groups withheld.
 
 Use the [financial reports and tax-preparation records](docs/financial-reports.md) to review synthetic figures for a closed period, record internal review and export scoped totals.
 
