@@ -37,6 +37,9 @@ Gebruik de volledige BMAD Creative Intelligence Suite voor brainstormen en besli
 
 Migreer per gebruikershandeling, niet per map. Breng voor elke handeling de interface, API, gegevens en benodigde rechten in kaart. Neem alleen de generieke delen over. Een bouwsteen is pas zelfstandig als een tweede oplossing hem kan gebruiken zonder wijzigingen in de platformkern. Publiceer geen productieconfiguratie, klantgegevens of Git-geschiedenis van de bronapplicatie.
 
+**Eerste bouwsteen: [mislukte pogingen terugvinden in het auditlog](docs/audit-log.nl.md).**
+Start een van de twee voorbeeldoplossingen lokaal met Python 3; een externe dienst is niet nodig.
+
 ## Beoogde onboarding
 
 De beheerder kiest een provider, regio en servergrootte. De onboarding toont welke middelen en rechten nodig zijn en vraagt akkoord voordat er kosten ontstaan. Na uitrol controleert het platform of de beheerder veilig kan inloggen. Bij een onderbreking moet duidelijk zijn wat al is aangemaakt en hoe de beheerder kan hervatten of opruimen.

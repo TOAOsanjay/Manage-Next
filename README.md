@@ -35,6 +35,9 @@ Use the full BMAD Creative Intelligence Suite for brainstorming and decisions. T
 
 Migrate one user action at a time, not one directory at a time. Map the interface, API, data and permissions each action needs. Extract only the generic parts. A component is independent when a second solution can use it without changes to the platform core. Do not publish production configuration, customer data or the source application's Git history.
 
+**First building block: [find failed attempts in an audit log](docs/audit-log.md).**
+Run either sample solution locally with Python 3; no external service is required.
+
 ## Planned onboarding
 
 The administrator chooses a provider, region and server size. Before incurring charges, onboarding must show the resources and permissions required and ask for approval. After deployment, the platform verifies that the administrator can sign in securely. If interrupted, it must show what already exists and how to resume or clean up.
