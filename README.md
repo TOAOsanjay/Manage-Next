@@ -37,6 +37,24 @@ De beheerder kiest een provider, regio en servergrootte. De onboarding toont wel
 
 Doelproviders: Hetzner Cloud, TransIP OpenStack, Azure, AWS en Infomaniak. De stappen voor de beheerder blijven gelijk; authenticatie en provisioning worden per provider geïmplementeerd en getest.
 
+### Installatieprofiel: één K3s-server
+
+Voer `profiles/k3s-single-server/plan` uit op je werkstation **vóór** je de VPS bestelt. Dezelfde VPS draait het control plane en de workloads. Een gezonde tweede pod achter dezelfde Service kan nieuwe verzoeken overnemen; bij verlies van de VPS, het control plane of de netwerkverbinding is er geen tweede exemplaar dat die functie overneemt.
+
+Na akkoord: lever de map `profiles/k3s-single-server/` via de geverifieerde SSH-verbinding op een schone Ubuntu-server met systemd, curl en internettoegang. Voer **op die server** vanuit de map `sudo ./install --accept-single-node` uit. Het profiel regelt geen provider, firewall of SSH-login. Houd clusterpoorten afgeschermd; de beheerder kan via SSH met `sudo k3s kubectl get nodes` controleren of de node `Ready` is. Kopieer de beheerkubeconfig en het servertoken niet naar de onboarding.
+
+De installer controleert de SHA-256 van de vastgepinde K3s-binary en het upstream installatiescript. Herhaal hetzelfde commando na een onderbreking op dezelfde node. Het profiel start met één embedded-etcd-lid in plaats van SQLite: een volgende stap kan servers aan **dit** cluster toevoegen zonder eerst de datastore te converteren. Dat vereist onder meer een back-up en een stabiel API-eindpunt; dit profiel voert de uitbreiding niet uit.
+
+**Lokale acceptatie, zonder cloudaccount.** Op Linux heb je Bash, QEMU (`qemu-system-x86_64`, `qemu-img`), `xorrisofs`, curl, coreutils, 4 GiB vrij geheugen en ruimte voor een tijdelijke VM nodig. KVM versnelt de proef maar is niet vereist. De VM heeft uitgaand HTTPS nodig voor K3s en containerimages. Gebruik vanaf de projectroot:
+
+```sh
+image="${TMPDIR:-/tmp}/noble-server-cloudimg-amd64.img"
+curl -fL 'https://cloud-images.ubuntu.com/noble/20261017/noble-server-cloudimg-amd64.img' -o "$image"
+tests/k3s-single-server/run "$image"
+```
+
+De proef controleert de imagehash en start vanaf een wegwerpschijf zonder hostpoorten, sleutels of bestaande kubeconfig. In de VM installeert ze het profiel, herhaalt de installatie en start twee HTTP-replica’s. Na `cordon` verwijdert ze één pod: de vervanger blijft `Pending`, zodat alleen de overlevende pod via het Service-IP kan antwoorden. Verzoeken lopen ook tijdens de verwijdering. Na `uncordon` moeten weer twee replica’s klaarstaan. `PASS mn-k3s-podtest` en exitcode 0 betekenen dat de proef geslaagd is. De tijdelijke VM verdwijnt; de gedownloade basisimage blijft behouden.
+
 ## Ontwerpcriteria
 
 - Begin met een kleine installatie op één VPS. Extra diensten moeten een aantoonbare reden hebben.
