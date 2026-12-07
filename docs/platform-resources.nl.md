@@ -2,7 +2,7 @@
 
 [English](platform-resources.md) | Nederlands
 
-Open de lijst en kies een middel om het type, de levenscyclus, de vastgelegde gezondheid en de diagnostiek te bekijken. De twee voorbeeldoplossingen zijn fictief. Deze weergave maakt geen verbinding met een platform, voert geen controles uit en wijzigt geen middelen.
+Open de lijst en kies een middel om het type, de levenscyclus en de vastgelegde gezondheid te bekijken. Afhankelijk van wat de oplossing heeft goedgekeurd, tonen de details ook relaties, diagnostiek, meetwaarden en een samenvatting van het waargenomen netwerkbeleid. De twee voorbeeldoplossingen zijn fictief. Deze weergave maakt geen verbinding met een platform, voert geen controles uit en wijzigt geen middelen of beleid.
 
 ## Start een van de oplossingen
 
@@ -21,17 +21,28 @@ Elke oplossing gebruikt de bestaande versie, naam, leestoegang en mapgrens van d
 
 | Veld | Waarde |
 | --- | --- |
-| `adapter` | `synthetic-json`, de enige ondersteunde adapter. |
+| `adapter` | `synthetic-json`, de inventarisadapter. |
 | `inventory` | Relatief pad naar een apart UTF-8-JSON-bestand in de oplossingsmap (maximaal 256 KiB). |
 | `resource_ids` | Lijst met openbare ID’s binnen het toegestane bereik, zonder dubbele waarden. Gebruik 1–63 kleine ASCII-letters, cijfers of koppeltekens; begin met een letter of cijfer. |
+| `observations` | Optioneel object met waarnemingscategorieën als sleutels. Elke goedgekeurde categorie vereist een `adapter`, een relatief `source`-pad in dezelfde oplossingsmap en een niet-lege lijst `fields`. Weggelaten categorieën worden niet gelezen of getoond. |
 
-De momentopname is een object met middel-ID’s als sleutels. Alleen ID’s uit het manifest zijn zichtbaar. Elk zichtbaar middel heeft een `kind` (`service` of `storage`) en kan `lifecycle` (`active` of `inactive`), `health` (`healthy`, `degraded` of `unhealthy`) en een `diagnostics`-lijst met bekende codes bevatten: `probe_failed`, `capacity_low`, `dependency_unavailable`, `restart_observed`, `ready`. De lijst toont alleen ID en type. De details voegen alleen deze waarnemingen toe. Ruwe logs, vrije diagnostische tekst, aanmeldgegevens en configuratie blijven buiten de pagina en de API. Gebruik geen geheimen of gevoelige namen als openbare ID’s.
+De inventaris gebruikt middel-ID’s als sleutels. Alleen ID’s uit het manifest zijn zichtbaar. De lijst toont het ID en `kind` (`service` of `storage`); de details voegen `lifecycle` (`active` of `inactive`) en `health` (`healthy`, `degraded` of `unhealthy`) toe. Verplaats bestaande `diagnostics` uit de inventaris naar een goedgekeurde diagnostiekbron; de inventaris verleent geen toegang meer tot dat veld.
 
-Plaats voor integratie `resources.create_app(config_path)` achter een vertrouwde gateway die TLS en authenticatie afhandelt en WSGI `REMOTE_USER` instelt. Geef alleen vertrouwde beheerders schrijfrechten op het manifest en de map van de momentopname; geef de app alleen leesrechten. Bij elk verzoek is leestoegang tot die oplossing vereist voordat de adapter iets leest. Headers verlenen geen toegang. HTML (`GET /`) en JSON (`GET /api/resources`) ondersteunen `?resource=<id>` voor details en `?lang=nl` voor Nederlandstalige interfaceberichten. Andere methoden worden geweigerd.
+| Categorie | Adapter | Velden die je kunt goedkeuren |
+| --- | --- | --- |
+| `relationships` | `synthetic-relationships` | `depends_on`: lijst met openbare middel-ID’s; alleen ID’s binnen het toegestane bereik van dezelfde oplossing zijn zichtbaar. |
+| `diagnostics` | `synthetic-diagnostics` | `codes`: lijst met `probe_failed`, `capacity_low`, `dependency_unavailable`, `restart_observed` of `ready`. |
+| `metrics` | `synthetic-metrics` | `cpu_percent`, `memory_percent`: gehele percentages van 0 tot 100. |
+| `network_policy` | `synthetic-network-policy` | `ingress`, `egress`: `restricted` of `not_restricted` zoals vastgelegd in het voorbeeld, geen connectiviteitscontrole. |
 
-- **Afwezig:** er zijn geen middelen binnen het toegestane bereik waargenomen, of voor een veld is niets vastgelegd. Een onbekend middel of een middel buiten het bereik levert dezelfde `404` op.
-- **Onvolledig:** de lijst toont maximaal 20 toegestane middelen in de volgorde van de momentopname. Diagnostiek toont maximaal drie verschillende codes in de vastgelegde volgorde. Een middel buiten de lijstlimiet kun je nog openen via het openbare ID.
-- **Niet beschikbaar:** een ontbrekende, onleesbare, ongeldige of te grote inventaris geeft `503` zonder adapterfouten prijs te geven. Een ongeldige waarneming voor levenscyclus, gezondheid of diagnostiek maakt alleen dat onderdeel onbeschikbaar.
+Elke adapter leest een lokaal UTF-8-JSON-object met middel-ID’s als sleutels (maximaal 256 KiB). Een bron met meetwaarden kan bijvoorbeeld `{"workshop-queue":{"age_seconds":25,"cpu_percent":42}}` bevatten. `age_seconds` is de leeftijd in gehele, niet-negatieve seconden ten tijde van de inspectie in het fictieve scenario, niet de leeftijd van het lokale bestand of een live meting. De detail-API geeft elke goedgekeurde categorie terug als object met `state` en, wanneer bruikbaar, de goedgekeurde waarden. Relaties met ID’s buiten het toegestane bereik, onbekende diagnostische codes en niet-goedgekeurde velden worden weggelaten voordat resultaten worden getoond of ingekort. Ruwe logs, vrije tekst, beleidsregels, aanmeldgegevens en configuratie blijven buiten de uitvoer. Gebruik geen geheimen of gevoelige namen als openbare ID’s.
+
+Plaats voor integratie `resources.create_app(config_path)` achter een vertrouwde gateway die TLS en authenticatie afhandelt en WSGI `REMOTE_USER` instelt. Geef alleen vertrouwde beheerders schrijfrechten op het manifest en de map van de momentopname; geef de app alleen leesrechten. Elk verzoek vereist leestoegang tot de oplossing. Waarnemingsbronnen worden alleen gelezen bij details van een bestaand middel binnen het toegestane bereik. Headers verlenen geen toegang. HTML (`GET /`) en JSON (`GET /api/resources`) ondersteunen `?resource=<id>` voor details en `?lang=nl` voor Nederlandstalige interfaceberichten. Andere methoden worden geweigerd.
+
+- **Afwezig:** er zijn geen middelen binnen het toegestane bereik, of er zijn geen goedgekeurde waarden vastgelegd voor de categorie. Een onbekend middel of een middel buiten het bereik levert dezelfde `404` op.
+- **Verouderd:** een goedgekeurde waarneming is in het scenario ouder dan 300 seconden. De waarden worden niet getoond, ook niet als de lijst anders onvolledig zou zijn.
+- **Onvolledig:** de inventaris toont maximaal 20 toegestane middelen. Relaties en diagnostiek tonen maximaal drie verschillende goedgekeurde waarden in de vastgelegde volgorde. Een middel buiten de inventarislimiet kun je nog openen via het openbare ID.
+- **Niet beschikbaar:** een ontbrekende, onleesbare, ongeldige of te grote inventaris geeft `503`. Als een waarnemingsbron faalt of een goedgekeurde waarde ongeldig is, is alleen die categorie niet beschikbaar. Geen van beide antwoorden geeft adapterfouten prijs.
 
 ## Lokaal toetsen
 
