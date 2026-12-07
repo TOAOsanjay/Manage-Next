@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="$lang">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>$heading · $solution</title>
+  <style>
+    :root { color-scheme: light dark; font: 100%/1.5 system-ui, sans-serif; }
+    body { max-width: 62rem; margin: auto; padding: clamp(1rem, 5vw, 4rem); overflow-wrap: anywhere; }
+    h1 { margin: 0; font-size: 1.75rem; line-height: 1.25; }
+    p { max-width: 70ch; margin: .25rem 0; }
+    header p { margin-top: .75rem; }
+    section, footer { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid GrayText; }
+    ul { padding-inline-start: 1.25rem; }
+    li { padding-block: .5rem; border-bottom: 1px solid GrayText; }
+    nav { display: flex; flex-wrap: wrap; align-items: baseline; gap: .5rem 1rem; }
+    form { margin-top: .75rem; }
+    button { font: inherit; padding: .35rem .7rem; }
+    a { text-underline-offset: .2em; }
+    :focus-visible { outline: 2px solid Highlight; outline-offset: 3px; }
+    time { font-variant-numeric: tabular-nums; }
+    .detail { white-space: pre-wrap; margin-block: 1rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>$heading · $solution</h1>
+      <p>$disclaimer</p>
+      $evidence
+    </header>
+    <section>
+      $content
+    </section>
+  </main>
+  <footer><a href="$other_href" lang="$other" hreflang="$other">$other_label</a></footer>
+</body>
+</html>
