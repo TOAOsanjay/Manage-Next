@@ -1,0 +1,4 @@
+{
+  "catalog-member": {"language": "nl", "product_updates": true},
+  "catalog-guest": {"language": "nl", "product_updates": false}
+}

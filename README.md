@@ -62,6 +62,8 @@ Use the [change-decision register](docs/change-decisions.md) to review synthetic
 
 Use the [personal profile and activity view](docs/personal-profile.md) to change your display name and review your own recent activity.
 
+Use [account preferences](docs/account-preferences.md) to choose your interface language and optional notifications without changing your device appearance.
+
 Use the [invitation register](docs/invitation-register.md) to review synthetic invitations and pause or resume scheduled reminders without sending to recipients.
 
 For the early first-value measurement, use the [trial protocol and local evidence](docs/first-value.md). Independent observation on an installed platform remains open.
