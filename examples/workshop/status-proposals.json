@@ -1,0 +1,17 @@
+{
+  "booking-window": {
+    "incident": "synthetic-workshop-01",
+    "reason": "internal-only-workshop",
+    "public": {
+      "kind": "maintenance",
+      "en": {
+        "title": "Booking maintenance on Tuesday",
+        "body": "On Tuesday from 09:00 to 09:30 UTC, bookings will be read-only."
+      },
+      "nl": {
+        "title": "Onderhoud aan reserveringen op dinsdag",
+        "body": "Op dinsdag van 09.00 tot 09.30 UTC kun je reserveringen alleen bekijken."
+      }
+    }
+  }
+}

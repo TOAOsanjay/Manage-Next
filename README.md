@@ -48,6 +48,8 @@ Use the [platform resource inspection block](docs/platform-resources.md) to brow
 
 Use the [support knowledge catalog](docs/support-knowledge.md) to read published articles and reuse response templates, or edit and publish them with the editor grant.
 
+Use the [local service status workflow](docs/service-status.md) to review both translations before publishing a notice, suppressing a proposal or withdrawing published copy.
+
 For the early first-value measurement, use the [trial protocol and local evidence](docs/first-value.md). Independent observation on an installed platform remains open.
 
 ## Planned onboarding

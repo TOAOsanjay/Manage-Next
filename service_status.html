@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="$lang">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>$title · $name</title>
+  <style>
+    :root { color-scheme: light dark; font: 100%/1.5 system-ui, sans-serif; }
+    body { max-width: 70ch; margin: auto; padding: clamp(1rem, 4vw, 3rem); overflow-wrap: anywhere; }
+    h1 { font-size: 1.75rem; line-height: 1.25; }
+    h2 { font-size: 1.35rem; }
+    h3, legend { font-size: 1.1rem; font-weight: 650; }
+    article, section, footer { margin-block-start: 1.5rem; border-block-start: 1px solid GrayText; padding-block-start: .5rem; }
+    .copy { white-space: pre-wrap; }
+    fieldset { margin-block: 1rem; min-inline-size: 0; }
+    label { display: block; padding-block: .4rem; }
+    input, button { font: inherit; max-inline-size: 100%; box-sizing: border-box; }
+    button { min-block-size: 2.75rem; padding-inline: 1rem; }
+    a { text-underline-offset: .2em; }
+    :focus-visible { outline: 2px solid Highlight; outline-offset: 3px; }
+  </style>
+</head>
+<body>
+  <main><h1>$title · $name</h1>$content</main>
+  <footer><a href="$route?lang=$other" lang="$other" hreflang="$other">$other_name</a></footer>
+</body>
+</html>

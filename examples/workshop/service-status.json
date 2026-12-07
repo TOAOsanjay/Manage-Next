@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "name": "Workshop",
+  "proposals": "status-proposals.json",
+  "readers": [
+    "workshop-reader",
+    "workshop-publisher"
+  ],
+  "publishers": [
+    "workshop-publisher"
+  ]
+}
