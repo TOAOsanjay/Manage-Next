@@ -1,11 +1,8 @@
 """Approve solution-scoped service bulletins without changing the incident source."""
 
-import fcntl
 import hmac
 import json
-import os
 import sys
-from contextlib import contextmanager
 from datetime import datetime, timezone
 from hashlib import sha256
 from html import escape
@@ -16,7 +13,7 @@ from string import Template
 from urllib.parse import parse_qs
 
 from auditlog import MESSAGES as COMMON, load_solution, reply, serve_local, unique_keys
-from snapshot import write_snapshot
+from snapshot import locked_directory, write_snapshot
 
 
 MESSAGES = {lang: {**common, **json.loads((Path(__file__).with_name('locales') /
@@ -112,16 +109,6 @@ def _form(env):
     return {k: v[0] for k, v in fields.items()}
 
 
-@contextmanager
-def _locked(directory):
-    fd = os.open(directory, os.O_RDONLY | os.O_DIRECTORY)
-    try:
-        fcntl.flock(fd, fcntl.LOCK_EX)
-        yield
-    finally:
-        os.close(fd)
-
-
 def create_app(config_path):
     config = Path(config_path).resolve(strict=True)
     name, source, readers, publishers = load_solution(config, 'proposals', 'publishers')
@@ -132,7 +119,7 @@ def create_app(config_path):
     if journal in (config, source):
         raise ValueError('Journal must be separate from source and manifest')
     secret = token_bytes(32)
-    template = Template(Path(__file__).with_suffix('.html').read_text(encoding='utf-8'))
+    template = Template(Path(__file__).with_name('service_view.html').read_text(encoding='utf-8'))
 
     def application(env, start):
         route = env['PATH_INFO']
@@ -179,7 +166,7 @@ def create_app(config_path):
             if not callable(verify) or not form['password'] or not verify(form['password']):
                 return error('403 Forbidden', 'auth_required')
             try:
-                with _locked(journal.parent):
+                with locked_directory(journal.parent):
                     events, head, live, suppressed = _journal(journal)
                     copy = None if action == 'withdraw' else _proposals(source).get(key)
                     if seen != revision(head, action, copy):

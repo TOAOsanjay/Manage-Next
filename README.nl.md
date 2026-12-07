@@ -54,6 +54,8 @@ Gebruik het [alarmregister](docs/alert-register.nl.md) om een momentopname van d
 
 Gebruik de [bouwsteen voor platformmiddelen](docs/platform-resources.nl.md) om fictieve middelen, details, gezondheid en diagnostiek van een oplossing te bekijken zonder verbinding met een actief platform.
 
+Gebruik de [dienstencatalogus](docs/service-catalog.nl.md) om de gemelde gezondheid van een dienst te bekijken of toegang tot de goedgekeurde beheerbestemming te bevestigen.
+
 Gebruik de [kenniscatalogus voor ondersteuning](docs/support-knowledge.nl.md) om gepubliceerde artikelen te lezen en antwoordsjablonen te hergebruiken, of om ze met redactierechten te bewerken en te publiceren.
 
 Gebruik het [lokale proces voor dienststatus](docs/service-status.nl.md) om beide vertalingen te beoordelen voordat je een melding publiceert, een voorstel onderdrukt of een publicatie intrekt.

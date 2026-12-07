@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "name": "Library",
+  "health": "resource-observations.json",
+  "readers": [
+    "catalog-reader",
+    "catalog-operator"
+  ],
+  "services": {
+    "library-index": {
+      "en": "Library index",
+      "nl": "Bibliotheekindex",
+      "destination": "http://127.0.0.1:18781/",
+      "openers": [
+        "catalog-operator"
+      ]
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "name": "Workshop",
+  "events": "catalog-openings.json",
+  "readers": [
+    "workshop-auditor"
+  ]
+}
