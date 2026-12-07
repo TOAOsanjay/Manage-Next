@@ -1,0 +1,14 @@
+{
+  "mode": "synthetic-test-only",
+  "scope": "synthetic-library",
+  "proposals": {
+    "maintenance": {
+      "target": "catalog-index",
+      "label": {
+        "en": "Rehearse rebuilding the catalog index",
+        "nl": "Oefen het opnieuw opbouwen van de catalogusindex"
+      },
+      "internal_reference": "synthetic-private-library-reference"
+    }
+  }
+}

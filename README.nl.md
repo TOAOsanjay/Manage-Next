@@ -60,6 +60,8 @@ Gebruik de [kenniscatalogus voor ondersteuning](docs/support-knowledge.nl.md) om
 
 Gebruik het [lokale proces voor dienststatus](docs/service-status.nl.md) om beide vertalingen te beoordelen voordat je een melding publiceert, een voorstel onderdrukt of een publicatie intrekt.
 
+Gebruik het [wijzigingsbesluitenregister](docs/change-decisions.nl.md) om fictieve voorstellen te beoordelen, tijdvakken te reserveren, uitkomsten vast te leggen en apart over terugdraaien te beslissen.
+
 Gebruik het [persoonlijke profiel en activiteitenoverzicht](docs/personal-profile.nl.md) om je weergavenaam te wijzigen en je eigen recente activiteiten te bekijken.
 
 Gebruik voor de vroege meting van de eerste waarde het [proefprotocol en lokale bewijs](docs/first-value.nl.md). Onafhankelijke observatie op een geïnstalleerd platform staat nog open.

@@ -1,0 +1,28 @@
+{
+  "mode": "synthetic-test-only",
+  "scope": "synthetic-workshop",
+  "proposals": {
+    "maintenance": {
+      "target": "booking-board",
+      "label": {
+        "en": "Rehearse a refresh of the booking board",
+        "nl": "Oefen het vernieuwen van het reserveringsbord"
+      },
+      "internal_reference": "synthetic-private-workshop-reference"
+    },
+    "layout": {
+      "target": "booking-board",
+      "label": {
+        "en": "Rehearse a new layout for the booking board",
+        "nl": "Oefen een nieuwe indeling voor het reserveringsbord"
+      }
+    },
+    "welcome": {
+      "target": "welcome-board",
+      "label": {
+        "en": "Rehearse updating the welcome board",
+        "nl": "Oefen het bijwerken van het welkomstbord"
+      }
+    }
+  }
+}
