@@ -1,0 +1,8 @@
+{
+  "mode": "synthetic-test-only",
+  "scope": "synthetic-workshop",
+  "records": {
+    "delivery": {"title": "Practice parts arrive late", "owner": "Workshop coordinator"},
+    "maintenance": {"title": "Bench maintenance is delayed", "owner": "Workshop coordinator"}
+  }
+}

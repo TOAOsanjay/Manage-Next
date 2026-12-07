@@ -1,0 +1,7 @@
+{
+  "mode": "synthetic-test-only",
+  "scope": "synthetic-library",
+  "records": {
+    "delivery": {"title": "Practice book covers arrive late", "owner": "Library coordinator"}
+  }
+}
