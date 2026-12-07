@@ -2,6 +2,7 @@
 
 import json
 import sys
+import time
 from hashlib import sha256
 from html import escape
 from pathlib import Path
@@ -73,6 +74,8 @@ def _details(workflow, cases, key, lang, m, user, form):
         if assignees:
             parts.append(form('assign', options=assignees))
         parts.append(form('status', options=[(state, m[state]) for state in NEXT[case.state]]))
+        if case.capability_hash:
+            parts.append(form('revoke'))
 
     parts.append(f'<section><h2>{m["related_heading"]}</h2>')
     if case.related:
@@ -91,11 +94,13 @@ def _details(workflow, cases, key, lang, m, user, form):
     parts.append(f'<section><h2>{m["messages_heading"]}</h2>')
     for ident, message in case.messages.items():
         destination = message['destination']
+        audience = m['requester_reply'] if message['requester'] else m['receiver_only']
         parts.append(f'<h3>{m["message_number"].format(message=ident)}</h3>'
-                     f'<p>{m[message["state"]]} · <code>{destination}</code></p>'
+                     f'<p>{audience} · {m[message["state"]]} · <code>{destination}</code></p>'
                      f'<p class="prose">{escape(message["text"])}</p>')
         if message['state'] != 'accepted' and workflow.allowed(user, 'send'):
-            if destination == workflow.destination:
+            if (destination == workflow.destination and (not message['requester']
+                    or (case.state != 'resolved' and case.accessible(time.time())))):
                 parts.append(form('send', message=ident))
             else:
                 parts.append(f'<p>{m["invalid_message"]}</p>')
@@ -104,6 +109,8 @@ def _details(workflow, cases, key, lang, m, user, form):
     if workflow.allowed(user, 'compose'):
         parts.append(f'<p>{m["delivery_boundary"]} <code>{workflow.destination}</code>.</p>')
         parts.append(form('compose'))
+        if case.state != 'resolved' and case.accessible(time.time()):
+            parts.append(form('reply'))
     parts.append('</section>')
 
     parts.append(f'<section><h2>{m["history"]}</h2>')
@@ -115,6 +122,8 @@ def _details(workflow, cases, key, lang, m, user, form):
         extra = ''
         if action in ('assign', 'link', 'note'):
             extra = escape(next(iter(data.values())))
+        elif action == 'post':
+            extra = escape(data['text'])
         elif action == 'status':
             extra = m[data['state']]
         elif action in ('attempt', 'delivery'):
@@ -212,6 +221,18 @@ def create_app(config_path):
             body = _details(workflow, cases, key, lang, m, user, form)
             return render('200 OK', body, title=cases[key].subject)
         body = _queue(cases, lang, m)
+        observation = m['not_measured']
+        for event in reversed(events):
+            operation, ident = event['action'].split(':')
+            if operation not in ('support.delivery', 'support.attempt'):
+                continue
+            message = cases[ident].messages[event['data']['message']]
+            if message['destination'] == workflow.destination:
+                accepted = operation == 'support.delivery' and event['outcome'] == 'success'
+                observation = f'{event["time"]} · {m["accepted" if accepted else "unconfirmed"]}'
+                break
+        body += (f'<p>{m["configured"]}: <code>{workflow.destination}</code>. '
+                 f'{m["last_observation"]}: {observation}.</p>')
         if workflow.allowed(user, 'create'):
             body += form('create')
         return render('200 OK', body)

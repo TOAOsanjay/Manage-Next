@@ -1,6 +1,7 @@
 """Synthetic support cases backed by a solution-local audit journal."""
 
 import json
+import time
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from hashlib import sha256
@@ -19,11 +20,13 @@ CASE_ID = r'[a-f0-9]{32}'
 SCOPE_ID = r'[a-z][a-z0-9-]{0,47}'
 DESTINATION_ID = r'synthetic-[a-z0-9][a-z0-9-]{0,37}'
 MESSAGE_ID = r'[1-9][0-9]{0,19}'
+DIGEST = r'[0-9a-f]{64}'
 NEXT = {'open': ('in-progress',), 'in-progress': ('resolved',), 'resolved': ('in-progress',)}
 LIMITS = {'subject': 120, 'description': 1000, 'note': 1000, 'text': 1000}
 FIELDS = {'create': ('subject', 'description'), 'assign': ('assignee',), 'status': ('state',),
-          'link': ('related',), 'note': ('note',), 'compose': ('text',), 'send': ('message', 'password')}
-GRANTS = {action: 'message' if action in ('compose', 'send') else 'manage' for action in FIELDS}
+          'link': ('related',), 'note': ('note',), 'compose': ('text',), 'reply': ('text',),
+          'revoke': (), 'send': ('message', 'password')}
+GRANTS = {action: 'message' if action in ('compose', 'reply', 'send') else 'manage' for action in FIELDS}
 
 
 def matches(pattern, value):
@@ -54,6 +57,12 @@ class Case:
     related: set = field(default_factory=set)
     messages: dict = field(default_factory=dict)
     history: list = field(default_factory=list)
+    capability_hash: str = ''
+    expires: int = 0
+    posts: dict = field(default_factory=dict)
+
+    def accessible(self, now):
+        return bool(self.capability_hash) and now < self.expires
 
 
 class SupportCases:
@@ -95,11 +104,17 @@ class SupportCases:
     def _apply(cases, key, action, event, revision):
         data, outcome = event['data'], event['outcome']
         _require(outcome == 'success' or (action == 'delivery' and outcome == 'failed'))
-        expected = {'compose': ('text', 'destination'), 'attempt': ('message',), 'delivery': ('message',)}
+        intake = ('subject', 'description', 'capability_hash', 'expires')
+        expected = {'compose': ('text', 'destination'), 'reply': ('text', 'destination'),
+                    'intake': intake, 'contact': intake, 'post': ('request', 'text'),
+                    'attempt': ('message',), 'delivery': ('message',)}
         fields = expected.get(action, FIELDS.get(action))
         _require(action != 'send' and fields is not None and data.keys() == set(fields)
                  and all(valid_text(value, LIMITS[name]) for name, value in data.items() if name in LIMITS))
-        if action == 'create':
+        if action in ('create', 'contact', 'intake'):
+            if action != 'create':
+                _require(matches(DIGEST, data['capability_hash']) and type(data['expires']) is int
+                         and data['expires'] > int(_instant(event['time']).timestamp()))
             _require(key not in cases and data['subject'].isprintable())
             cases[key] = Case(**data)
         _require(key in cases)
@@ -114,9 +129,16 @@ class SupportCases:
             related = data['related']
             _require(matches(CASE_ID, related) and related in cases and related != key and related not in case.related)
             case.related.add(related)
-        elif action == 'compose':
+        elif action == 'revoke':
+            _require(bool(case.capability_hash))
+            case.capability_hash = ''
+        elif action == 'post':
+            _require(matches(CASE_ID, data['request']) and data['request'] not in case.posts
+                     and case.state != 'resolved' and case.accessible(_instant(event['time']).timestamp()))
+            case.posts[data['request']] = data['text']
+        elif action in ('compose', 'reply'):
             _require(matches(DESTINATION_ID, data['destination']))
-            case.messages[revision] = {**data, 'state': 'draft'}
+            case.messages[revision] = {**data, 'state': 'draft', 'requester': action == 'reply'}
         elif action in ('attempt', 'delivery'):
             ident = data['message']
             _require(matches(MESSAGE_ID, ident) and ident in case.messages)
@@ -128,6 +150,14 @@ class SupportCases:
             message['state'] = 'accepted' if action == 'delivery' and outcome == 'success' else 'unconfirmed'
         case.history.append((action, event))
         case.revision = revision
+
+    def _record(self, events, cases, key, actor, action, data, *, outcome='success', now=None):
+        instant = datetime.now(timezone.utc) if now is None else datetime.fromtimestamp(now, timezone.utc)
+        event = dict(scope=self.scope, actor=actor, time=instant.strftime('%Y-%m-%dT%H:%M:%SZ'),
+                     action=f'support.{action}:{key}', data=data, outcome=outcome)
+        self._apply(cases, key, action, event, str(len(events) + 1))
+        events.append(event)
+        write_snapshot(self.journal, events)
 
     def mutate(self, actor, key, action, revision, data):
         with locked_directory(self.journal.parent):
@@ -147,20 +177,21 @@ class SupportCases:
             if action == 'link' and (data['related'] == key or data['related'] not in cases
                                      or data['related'] in case.related):
                 return 'invalid_link', key
-            if action == 'compose':
+            if action == 'revoke' and not case.capability_hash:
+                return 'changed', key
+            if action == 'reply' and (not case.accessible(time.time()) or case.state == 'resolved'):
+                return 'conversation_closed', key
+            if action in ('compose', 'reply'):
                 data = {**data, 'destination': self.destination}
 
             def record(action, data, outcome='success'):
-                event = dict(scope=self.scope, actor=actor, time=datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
-                             action=f'support.{action}:{key}', data=data, outcome=outcome)
-                self._apply(cases, key, action, event, str(len(events) + 1))
-                events.append(event)
-                write_snapshot(self.journal, events)
+                self._record(events, cases, key, actor, action, data, outcome=outcome)
 
             if action == 'send':
                 ident = data['message']
                 message = case.messages.get(ident)
                 if (message is None or message['state'] == 'accepted'
+                        or (message['requester'] and (case.state == 'resolved' or not case.accessible(time.time())))
                         or message['destination'] != self.destination):
                     return 'invalid_message', key
                 record('attempt', data)

@@ -1,10 +1,13 @@
 import base64
+import hmac
 import json
 import shutil
 import sqlite3
 import tempfile
 import threading
+import time
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing, contextmanager
 from html.parser import HTMLParser
 from io import BytesIO
@@ -18,9 +21,11 @@ from messaging import deliver_local
 from support_case_receiver import Receiver
 from support_case_register import create_app
 from support_cases import SupportCases
+from support_intake import create_app as intake_app
 
 ROOT = Path(__file__).resolve().parents[1]
 PASSWORD = 'exercise-only'
+TEST_KEY = bytes(range(32))
 
 
 class Forms(HTMLParser):
@@ -63,6 +68,23 @@ class SupportCaseTests(unittest.TestCase):
                 shutil.copyfile(ROOT / 'examples' / solution / name, root / name)
             self.config[solution] = root / 'support-cases.json'
             self.apps[solution] = create_app(self.config[solution])
+
+    def api(self, path, data=None, *, solution='workshop', lang='en', token='', sign=False,
+            now=None, status=200, **headers):
+        body = json.dumps(data).encode() if data is not None else b''
+        env = {'wsgi.input': BytesIO(body), 'CONTENT_TYPE': 'application/json', 'CONTENT_LENGTH': str(len(body)),
+               'REQUEST_METHOD': 'POST' if data is not None else 'GET', 'PATH_INFO': path,
+               'QUERY_STRING': 'lang=' + lang, 'HTTP_AUTHORIZATION': 'Bearer ' + token}
+        if sign:
+            env['HTTP_X_INTAKE_SIGNATURE'] = hmac.digest(TEST_KEY, f'intake:{solution}:'.encode() + body, 'sha256').hex()
+        env.update(headers)
+        app = intake_app(self.config[solution], TEST_KEY, clock=time.time if now is None else lambda: now)
+        response = []
+        result = json.loads(b''.join(app(env, lambda s, h: response.extend((int(s[:3]), dict(h))))))
+        self.assertIn(response[0], status if isinstance(status, tuple) else (status,), result)
+        self.assertEqual(response[1]['Content-Language'], lang)
+        self.assertEqual(response[1]['Cache-Control'], 'no-store')
+        return result
 
     def request(self, route='/', *, solution='workshop', role='operator', lang='en', user=None,
                 form=None, method=None, app=None):
@@ -236,6 +258,108 @@ class SupportCaseTests(unittest.TestCase):
         self.assertEqual(code, 200)
         self.assertNotIn('Fictief privébericht', body)
         self.assertEqual({row['outcome'] for row in json.loads(body)}, {'success', 'failed'})
+
+    def test_signed_intake_authenticates_scope_and_deduplicates_concurrent_retries(self):
+        data = dict(request='1' * 64, subject='Synthetic intake', description='A local exercise')
+        signature = hmac.digest(TEST_KEY, b'intake:workshop:' + json.dumps(data).encode(), 'sha256').hex()
+        self.api('/intake', data, status=403, REMOTE_USER='workshop-operator')
+        self.api('/intake', {**data, 'description': 'Changed'}, HTTP_X_INTAKE_SIGNATURE=signature, status=403)
+        self.api('/intake', data, solution='library', HTTP_X_INTAKE_SIGNATURE=signature, status=403)
+        workflow = SupportCases(self.config['workshop'])
+        self.assertEqual(workflow.load(), ([], {}))
+        with ThreadPoolExecutor(2) as pool:
+            replies = list(pool.map(lambda _: self.api('/intake', data, sign=True, status=(200, 201)), range(2)))
+        self.assertEqual(replies[0], replies[1])
+        self.api('/intake', {**data, 'subject': 'Other'}, sign=True, status=409)
+        self.assertEqual(len(workflow.load()[0]), 1)
+        for secret in (signature, data['request'], replies[0]['token']):
+            self.assertNotIn(secret, workflow.journal.read_text())
+
+    def test_contact_budget_survives_restart_and_counts_bad_input_and_replays(self):
+        data = dict(request='2' * 64, subject='Contact', description='Test')
+        first = self.api('/contact', data, status=201, now=100)
+        self.api('/contact', {**data, 'note': 'not permitted'}, status=400, now=110)
+        self.assertEqual(first, self.api('/contact', data, now=120))
+        second = {**data, 'request': '3' * 64}
+        denied = self.api('/contact', second, status=429, now=159, lang='nl', HTTP_X_FORWARDED_FOR='synthetic')
+        self.assertIn('Te veel contactpogingen', denied['message'])
+        self.api('/contact', second, solution='library', status=201, now=159)
+        self.assertEqual(len(SupportCases(self.config['workshop']).load()[1]), 1)
+        self.api('/contact', second, status=201, now=160)
+
+    def test_token_is_case_scoped_expires_and_cannot_restore_revoked_access(self):
+        data = dict(request='4' * 64, subject='Scoped', description='Private example')
+        receipt = self.api('/intake', data, sign=True, status=201)
+        other = self.api('/intake', {**data, 'request': '5' * 64}, sign=True, status=201)
+        route = '/conversation/' + receipt['case']
+        msg = dict(request='a' * 32, text='Example')
+        for submission in (None, msg):
+            denied = self.api(route, submission, token=other['token'], status=403)
+            self.assertEqual(denied, self.api(route, submission, token=receipt['token'], solution='library', status=403))
+            self.assertEqual(denied, self.api(route, submission, status=403))
+            self.assertEqual(denied, self.api(route, submission, token=receipt['token'], now=receipt['expires'], status=403))
+        self.assertEqual(self.api(route, token=receipt['token'], now=receipt['expires'] - 1)['subject'], 'Scoped')
+        self.api('/intake', data, sign=True, now=receipt['expires'], status=403)
+        detail = '/cases/' + receipt['case']
+        self.api(detail, token=receipt['token'], status=404)
+        self.assertEqual(self.request(detail, user='requester')[0], 403)
+        self.submit(detail, 'revoke', {}, form=self.forms(detail)['revoke'], role='sender', status=403)
+        self.submit(detail, 'revoke', {}, role='handler')
+        self.api(route, token=receipt['token'], status=403)
+        self.api(route, msg, token=receipt['token'], status=403)
+        self.api('/intake', data, sign=True, status=403)
+        self.assertEqual(self.api('/conversation/' + other['case'], token=other['token'])['messages'], [])
+
+    def test_requester_conversation_is_allowlisted_in_both_languages(self):
+        for solution, lang, received, posted, closed, unmeasured, failed, accepted in (
+                ('workshop', 'en', 'Request received', 'Message added', 'Resolved', 'No delivery observed',
+                 'Acceptance unconfirmed', 'Accepted by local receiver'),
+                ('library', 'nl', 'Verzoek ontvangen', 'Bericht toegevoegd', 'Opgelost', 'Geen bezorging waargenomen',
+                 'Ontvangst niet bevestigd', 'Ontvangen door de lokale ontvanger')):
+            with self.subTest(solution=solution):
+                opts = dict(solution=solution, lang=lang)
+                workflow = SupportCases(self.config[solution])
+                with self.receiver(workflow):
+                    self.assertIn(unmeasured, self.request(**opts)[2])
+                receipt = self.api('/contact', dict(request='6' * 64, subject='Test', description='Intake'),
+                                   status=201, **opts)
+                self.assertIn(received, receipt['message'])
+                route = '/conversation/' + receipt['case']
+                access = dict(token=receipt['token'], **opts)
+                detail = '/cases/' + receipt['case']
+                msg = dict(request='a' * 32, text='Question?')
+                self.assertIn(posted, self.api(route, msg, status=201, **access)['message'])
+                self.api(route, msg, **access)
+                self.api(route, {**msg, 'text': 'Different'}, status=409, **access)
+                self.api(route, {**msg, 'state': 'resolved'}, status=400, **access)
+                self.assertIn('Question?', self.request(detail, **opts)[2])
+                self.submit(detail, 'note', {'note': 'Private note'}, **opts)
+                self.submit(detail, 'compose', {'text': 'Receiver only'}, **opts)
+                with self.receiver(workflow):
+                    self.submit(detail, 'send', {'password': PASSWORD}, **opts)
+                self.submit(detail, 'reply', {'text': 'Answer'}, **opts)
+                self.submit(detail, 'send', {'password': PASSWORD}, **opts)
+                self.assertIn(failed, self.request(**opts)[2])
+                baseline = dict(subject='Test', description='Intake', read_only=False, state='Open',
+                                messages=[dict(sender='requester', text='Question?')])
+                self.assertEqual(self.api(route, **access), baseline)
+                with self.receiver(workflow, LostAcknowledgment):
+                    self.submit(detail, 'send', {'password': PASSWORD}, **opts)
+                self.assertEqual(self.api(route, **access), baseline)
+                with self.receiver(workflow):
+                    self.submit(detail, 'send', {'password': PASSWORD}, **opts)
+                with closing(sqlite3.connect(workflow.outbox)) as db:
+                    self.assertEqual(db.execute('SELECT COUNT(*) FROM messages').fetchone(), (2,))
+                self.assertIn(accepted, self.request(**opts)[2])
+                baseline['messages'].append(dict(sender='support', text='Answer'))
+                self.assertEqual(self.api(route, **access), baseline)
+                self.submit(detail, 'reply', {'text': 'Unsent'}, **opts)
+                for state in ('in-progress', 'resolved'):
+                    self.submit(detail, 'status', {'state': state}, **opts)
+                self.api(route, {**msg, 'request': 'b' * 32}, status=409, **access)
+                for action in ('reply', 'send'):
+                    self.assertNotIn(action, self.forms(detail, **opts))
+                self.assertEqual(self.api(route, **access), {**baseline, 'read_only': True, 'state': closed})
 
 
 if __name__ == '__main__':
