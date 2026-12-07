@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "name": "Workshop",
+  "journal": "work-request-journal.json",
+  "readers": [],
+  "mode": "synthetic-test-only",
+  "scope": "workshop",
+  "operators": {}
+}
