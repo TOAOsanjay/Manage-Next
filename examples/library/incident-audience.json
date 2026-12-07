@@ -1,0 +1,6 @@
+{
+  "mode": "synthetic-test-only",
+  "scope": "library",
+  "observed_at": "2026-07-01T10:00:00Z",
+  "incidents": {"sample-export": ["synthetic-readers", "synthetic-archives"]}
+}

@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "name": "Workshop",
+  "mode": "synthetic-test-only",
+  "scope": "workshop",
+  "readers": ["workshop-reader", "workshop-responder", "workshop-reviewer", "workshop-sender", "workshop-operator"],
+  "operators": {
+    "workshop-responder": ["respond"],
+    "workshop-reviewer": ["review"],
+    "workshop-sender": ["send"],
+    "workshop-operator": ["respond", "review", "send"]
+  },
+  "events": "incident-events.json",
+  "audience": "incident-audience.json",
+  "max_age_hours": 24,
+  "parties": {
+    "synthetic-studio": {"lang": "en", "socket": "studio.sock"},
+    "synthetic-makers": {"lang": "nl", "socket": "makers.sock"}
+  }
+}

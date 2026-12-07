@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="$lang">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>$title · $name</title>
+  <style>
+    :root { color-scheme: light dark; font: 100%/1.5 system-ui, sans-serif; }
+    body { max-inline-size: 70ch; margin: auto; padding: clamp(1rem, 4vw, 3rem); overflow-wrap: anywhere; }
+    h1 { font-size: 1.75rem; line-height: 1.25; }
+    h2 { font-size: 1.35rem; }
+    h4, p { margin-block: .5rem; }
+    section, footer { margin-block-start: 1.5rem; border-block-start: 1px solid GrayText; }
+    footer { padding-block-start: .5rem; }
+    fieldset { margin-block: 1rem; min-inline-size: 0; }
+    legend { font-weight: 650; }
+    label { display: block; margin-block: .5rem .25rem; }
+    input, textarea, button { font: inherit; max-inline-size: 100%; box-sizing: border-box; }
+    input, textarea { inline-size: min(100%, 55ch); min-block-size: 3rem; padding: .5rem; }
+    textarea { display: block; resize: vertical; }
+    button { display: block; min-block-size: 3rem; margin-block-start: .75rem; padding: .5rem 1rem; }
+    li + li { margin-block-start: .5rem; }
+    .prose { white-space: pre-wrap; }
+    time { font-variant-numeric: tabular-nums; }
+    a { text-underline-offset: .2em; }
+    :focus-visible { outline: 2px solid Highlight; outline-offset: 3px; }
+  </style>
+</head>
+<body>
+  <main>
+    <header><h1>$title · $name</h1><p>$boundary</p></header>
+    $content
+  </main>
+  <footer><a href="$other_href" lang="$other" hreflang="$other">$other_name</a></footer>
+</body>
+</html>

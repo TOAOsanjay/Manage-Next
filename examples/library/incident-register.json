@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "name": "Library",
+  "mode": "synthetic-test-only",
+  "scope": "library",
+  "readers": ["library-reader", "library-responder", "library-reviewer", "library-sender", "library-operator"],
+  "operators": {
+    "library-responder": ["respond"],
+    "library-reviewer": ["review"],
+    "library-sender": ["send"],
+    "library-operator": ["respond", "review", "send"]
+  },
+  "events": "incident-events.json",
+  "audience": "incident-audience.json",
+  "max_age_hours": 12,
+  "parties": {
+    "synthetic-readers": {"lang": "nl", "socket": "readers.sock"},
+    "synthetic-archives": {"lang": "en", "socket": "archives.sock"}
+  }
+}
