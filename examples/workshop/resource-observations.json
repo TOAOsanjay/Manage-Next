@@ -1,0 +1,12 @@
+{
+  "workshop-queue": {
+    "kind": "service",
+    "lifecycle": "active",
+    "health": "degraded",
+    "diagnostics": ["probe_failed", "capacity_low", "restart_observed", "ready"]
+  },
+  "workshop-archive": {
+    "kind": "storage",
+    "lifecycle": "active"
+  }
+}

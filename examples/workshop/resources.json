@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "name": "Workshop",
+  "readers": ["workshop-reader"],
+  "adapter": "synthetic-json",
+  "inventory": "resource-observations.json",
+  "resource_ids": ["workshop-queue", "workshop-archive"]
+}
