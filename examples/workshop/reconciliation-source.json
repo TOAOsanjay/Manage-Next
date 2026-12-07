@@ -1,0 +1,27 @@
+{
+  "mode": "synthetic-test-only",
+  "source": "local-export",
+  "solution": "Workshop",
+  "jurisdiction": "TEST-WORKSHOP",
+  "currency": "EUR",
+  "records": [
+    {
+      "id": "example-sales",
+      "entry": "sample-start",
+      "time": "2026-07-06T00:00:00Z",
+      "category": "sales",
+      "amount_minor": 10000,
+      "supplier": null,
+      "document": "Synthetic workshop sales receipt\n"
+    },
+    {
+      "id": "example-parts",
+      "entry": "sample-material",
+      "time": "2026-07-06T12:00:00Z",
+      "category": "materials",
+      "amount_minor": 2500,
+      "supplier": "practice-supplier",
+      "document": "Synthetic workshop parts invoice\n"
+    }
+  ]
+}

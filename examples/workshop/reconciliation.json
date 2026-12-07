@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "name": "Workshop",
+  "finance": "finance.json",
+  "readers": ["workshop-reader"],
+  "importers": ["workshop-reader"],
+  "correctors": ["workshop-reader"],
+  "document_readers": ["workshop-reader"],
+  "sources": {"local-export": "reconciliation-source.json"},
+  "suppliers": {"practice-supplier": ["workshop-reader"]},
+  "journal": "reconciliation-events.json"
+}

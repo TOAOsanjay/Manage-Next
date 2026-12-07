@@ -44,6 +44,8 @@ Use [operational reports and trends](docs/operational-reports.md) to review clos
 
 Use the [financial reports and tax-preparation records](docs/financial-reports.md) to review synthetic figures for a closed period, record internal review and export scoped totals.
 
+Use [financial reconciliation](docs/financial-reconciliation.md) to compare synthetic records with the ledger, import supporting documents and void incorrect imports without losing their history.
+
 Use the [supplier register](docs/supplier-register.md) to check contract expiry, trace linked risk and cost evidence, and record operational review decisions.
 
 Use the [risk register](docs/risk-register.md) to review synthetic risks and evidence, reassess risks, and record time-limited acceptance.

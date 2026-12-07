@@ -1,0 +1,18 @@
+{
+  "mode": "synthetic-test-only",
+  "source": "local-export",
+  "solution": "Library",
+  "jurisdiction": "TEST-LIBRARY",
+  "currency": "USD",
+  "records": [
+    {
+      "id": "example-parts",
+      "entry": "sample-supplies",
+      "time": "2026-07-19T23:59:59Z",
+      "category": "supplies",
+      "amount_minor": 1500,
+      "supplier": "practice-supplier",
+      "document": "Fictieve bibliotheekfactuur\n"
+    }
+  ]
+}

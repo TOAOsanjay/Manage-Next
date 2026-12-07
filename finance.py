@@ -57,17 +57,17 @@ def _json(path):
         return json.load(file, object_pairs_hook=unique_keys)
 
 
-def _records(config, source, scope, categories, start, end):
-    try:
-        snapshot = _object(_json(solution_path(source, config)), *scope, "mode",
-                           "coverage_start", "coverage_end", "entries")
-        if snapshot["mode"] != TEST_MODE or any(snapshot[key] != value for key, value in scope.items()):
-            raise ValueError("Source does not match the solution scope")
-        first, last = _instant(snapshot["coverage_start"]), _instant(snapshot["coverage_end"])
-        if first >= last or not isinstance(snapshot["entries"], list):
-            raise ValueError("Invalid coverage or entries")
+def _ledger(config, source, scope, categories):
+    snapshot = _object(_json(solution_path(source, config)), *scope, "mode",
+                       "coverage_start", "coverage_end", "entries")
+    if snapshot["mode"] != TEST_MODE or any(snapshot[key] != value for key, value in scope.items()):
+        raise ValueError("Source does not match the solution scope")
+    first, last = _instant(snapshot["coverage_start"]), _instant(snapshot["coverage_end"])
+    if first >= last or not isinstance(snapshot["entries"], list):
+        raise ValueError("Invalid coverage or entries")
+
+    def entries():
         seen = set()
-        selected = {}
         for entry in snapshot["entries"]:
             _object(entry, "id", "time", "category", "amount_minor")
             key, category, amount = entry["id"], entry["category"], entry["amount_minor"]
@@ -77,8 +77,15 @@ def _records(config, source, scope, categories, start, end):
                     or type(amount) is not int or amount < 0):
                 raise ValueError("Invalid financial entry")
             seen.add(key)
-            if start <= observed < end:
-                selected[key] = (entry["time"], category, amount)
+            yield key, observed, (entry["time"], category, amount)
+
+    return first, last, entries()
+
+
+def _records(config, source, scope, categories, start, end):
+    try:
+        first, last, entries = _ledger(config, source, scope, categories)
+        selected = {key: values for key, observed, values in entries if start <= observed < end}
         if first <= start and end <= last:
             return "available", selected
         return "incomplete", None

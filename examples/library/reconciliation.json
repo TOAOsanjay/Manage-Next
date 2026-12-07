@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "name": "Library",
+  "finance": "finance.json",
+  "readers": ["library-reader"],
+  "importers": ["library-reader"],
+  "correctors": ["library-reader"],
+  "document_readers": ["library-reader"],
+  "sources": {"local-export": "reconciliation-source.json"},
+  "suppliers": {"practice-supplier": ["library-reader"]},
+  "journal": "reconciliation-events.json"
+}
