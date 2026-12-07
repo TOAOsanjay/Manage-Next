@@ -46,6 +46,8 @@ Use the [financial reports and tax-preparation records](docs/financial-reports.m
 
 Use the [supplier register](docs/supplier-register.md) to check contract expiry, trace linked risk and cost evidence, and record operational review decisions.
 
+Use the [risk register](docs/risk-register.md) to review synthetic risks and evidence, reassess risks, and record time-limited acceptance.
+
 Use the [alert register](docs/alert-register.md) to inspect a monitoring snapshot and follow related incident links without changing either system.
 
 Use the [platform resource inspection block](docs/platform-resources.md) to browse a solution's sample inventory, details, health and diagnostics without connecting to a live platform.

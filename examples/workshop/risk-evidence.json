@@ -1,0 +1,10 @@
+{
+  "mode": "synthetic-test-only",
+  "scope": "synthetic-workshop",
+  "records": {
+    "delivery-trial": {
+      "label": "Practice shipment observation",
+      "url": "https://workshop.example.invalid/observations/delivery-trial"
+    }
+  }
+}

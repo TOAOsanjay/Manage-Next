@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "name": "Library",
+  "mode": "synthetic-test-only",
+  "scope": "synthetic-library",
+  "readers": ["library-reader"],
+  "editors": [],
+  "acceptors": {},
+  "max_acceptance_days": 7,
+  "events": "risk-events.json",
+  "sources": {"oefenverslagen": "risk-evidence.json"}
+}

@@ -2,21 +2,19 @@
 
 import argparse
 import fcntl
-import getpass
 import json
 import os
 import pwd
 import stat
 import sys
-import warnings
 from datetime import datetime, timezone
-from hashlib import scrypt, sha256
-from hmac import compare_digest
+from hashlib import sha256
 from pathlib import Path
 from re import fullmatch
 from tempfile import NamedTemporaryFile
 
 from auditlog import load_solution, unique_keys
+from local_auth import confirm_and_authenticate, valid_verifier
 from reporting import _instant, report_date, solution_path
 
 MODE = "synthetic-test-only"
@@ -155,24 +153,6 @@ def _record(config, register, journal, scope, event, expected):
     return True
 
 
-def _authorize_review(messages, credential):
-    try:
-        with open("/dev/tty", encoding="utf-8") as terminal:
-            print(messages["confirm_prompt"], end=" ", file=sys.stderr, flush=True)
-            if terminal.readline(256).rstrip("\r\n") != messages["confirm_word"]:
-                return "not_confirmed"
-        with warnings.catch_warnings():
-            warnings.simplefilter("error", getpass.GetPassWarning)
-            secret = getpass.getpass(messages["password"])
-    except (OSError, EOFError, KeyboardInterrupt, getpass.GetPassWarning):
-        return "terminal_required"
-    if not secret or len(secret) > 1024:
-        return "auth_failed"
-    actual = scrypt(secret.encode("utf-8"), salt=bytes.fromhex(credential["salt"]), n=2**15, r=8, p=1,
-                    maxmem=64 * 1024**2)
-    return None if compare_digest(actual, bytes.fromhex(credential["verifier"])) else "auth_failed"
-
-
 def _show(messages, suppliers, latest, risks, costs, today):
     for key, row in suppliers.items():
         print(messages["supplier"].format(name=row["name"], id=key))
@@ -219,9 +199,7 @@ def _run(args, messages):
         if mode != MODE or not _identifier(scope) or not _text(name) or not isinstance(reviewers, dict):
             raise ValueError("Invalid solution scope or reviewers")
         for user, credential in reviewers.items():
-            _object(credential, "salt", "verifier")
-            if (user not in readers or not _matches(credential["salt"], r"[a-f0-9]{32}")
-                    or not _matches(credential["verifier"], r"[a-f0-9]{128}")):
+            if user not in readers or not valid_verifier(credential):
                 raise ValueError("Invalid reviewer credential")
         if args.review and actor not in reviewers:
             return _error(messages, "denied")
@@ -256,7 +234,7 @@ def _run(args, messages):
         if kind == "contract":
             print(messages["expired" if today > report_date(row["expires"]) else "expiry"].format(date=row["expires"]))
         print(messages["reason"].format(reason=args.reason), flush=True)
-        failure = _authorize_review(messages, reviewers[actor])
+        failure = confirm_and_authenticate(messages, reviewers[actor])
         if failure is not None:
             return _error(messages, failure)
         try:

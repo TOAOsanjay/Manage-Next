@@ -1,0 +1,17 @@
+[
+  {
+    "scope": "synthetic-workshop",
+    "time": "2026-07-01T10:00:00Z",
+    "actor": "synthetic-workshop-recorder",
+    "action": "risks.registered",
+    "outcome": "success",
+    "risk": "delivery",
+    "data": {
+      "title": "Practice parts arrive late",
+      "description": "A delayed practice shipment could postpone a fictional training session.",
+      "links": ["observations:delivery-trial"],
+      "level": "medium",
+      "review_on": "2026-07-15"
+    }
+  }
+]
