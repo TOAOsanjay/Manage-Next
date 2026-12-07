@@ -1,0 +1,17 @@
+{
+  "usage": "Usage: {program} [-h] [--prepare]",
+  "description": "Start a local Manage-Next development session.",
+  "options": "Options:",
+  "help": "Show this help and exit.",
+  "prepare": "Prepare the development environment without starting an agent.",
+  "invalid_arguments": "Invalid arguments: {arguments}",
+  "checkout": "This Manage-Next checkout",
+  "wrong_revision": "Unexpected development environment revision; nothing will be overwritten.",
+  "wrong_checkout": "The development environment points to a different checkout; nothing will be overwritten.",
+  "invalid_state_directory": "Choose an XDG_STATE_HOME outside the project directory.",
+  "missing_agent": "Install and configure Oh My Pi (omp) first, or use --prepare.",
+  "invalid_mode": "Unexpected project mode: {mode}; check data/projects.md in {home}.",
+  "status": "Project: {root}\nMode: {mode}",
+  "command_failed": "Command failed (status {code}): {command}",
+  "system_error": "Operating system error {code}: {detail}"
+}
