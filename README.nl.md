@@ -40,6 +40,8 @@ Migreer per gebruikershandeling, niet per map. Breng voor elke handeling de inte
 **Eerste bouwsteen: [mislukte pogingen terugvinden in het auditlog](docs/audit-log.nl.md).**
 Start een van de twee voorbeeldoplossingen lokaal met Python 3; een externe dienst is niet nodig.
 
+Gebruik voor de vroege meting van de eerste waarde het [proefprotocol en lokale bewijs](docs/first-value.nl.md). Onafhankelijke observatie op een geïnstalleerd platform staat nog open.
+
 ## Beoogde onboarding
 
 De beheerder kiest een provider, regio en servergrootte. De onboarding toont welke middelen en rechten nodig zijn en vraagt akkoord voordat er kosten ontstaan. Na uitrol controleert het platform of de beheerder veilig kan inloggen. Bij een onderbreking moet duidelijk zijn wat al is aangemaakt en hoe de beheerder kan hervatten of opruimen.
