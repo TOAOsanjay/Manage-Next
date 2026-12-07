@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "name": "Library",
+  "mode": "synthetic-test-only",
+  "scope": "synthetic-library",
+  "readers": ["catalog-reader"],
+  "reviewers": {},
+  "suppliers": "supplier-register.json",
+  "risks": "supplier-risks.json",
+  "costs": "supplier-costs.json",
+  "review_events": "supplier-review-events.json"
+}

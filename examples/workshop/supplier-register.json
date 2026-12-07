@@ -1,0 +1,22 @@
+{
+  "mode": "synthetic-test-only",
+  "scope": "synthetic-workshop",
+  "records": {
+    "practice-supplier": {
+      "name": "Example Workshop Parts",
+      "contract": "workshop-parts-v1",
+      "expires": "2026-07-06",
+      "processing": "workshop-processing-v1",
+      "risk": "delivery",
+      "cost": "quarterly-parts"
+    },
+    "bench-supplier": {
+      "name": "Example Bench Service",
+      "contract": "bench-service-v1",
+      "expires": "2027-07-06",
+      "processing": "bench-processing-v1",
+      "risk": "maintenance",
+      "cost": "quarterly-bench"
+    }
+  }
+}

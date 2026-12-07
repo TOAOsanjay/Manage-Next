@@ -1,0 +1,14 @@
+{
+  "mode": "synthetic-test-only",
+  "scope": "synthetic-library",
+  "records": {
+    "practice-supplier": {
+      "name": "Example Library Supplies",
+      "contract": "library-supplies-v1",
+      "expires": "2027-07-06",
+      "processing": "library-processing-v1",
+      "risk": "delivery",
+      "cost": "quarterly-parts"
+    }
+  }
+}
