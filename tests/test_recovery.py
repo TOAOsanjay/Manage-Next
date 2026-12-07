@@ -110,10 +110,9 @@ class RecoveryOperation(unittest.TestCase):
             self.assertIn('Protected: 0 of 3', html)
             self.assertIn('It does not run or verify a backup or restore.', html)
             self.assertIn('scope=sample&amp;format=text', html)
-            links = Links()
-            links.feed(html)
-            self.assertEqual(links.targets, [evidence, '/?lang=nl'])
-            status, dutch, _ = request(links.targets[1])
+            links = Links(html).targets
+            self.assertEqual(links['Open restore evidence'], evidence)
+            status, dutch, _ = request(links['Nederlands'])
             self.assertEqual(status, 200)
             self.assertIn('<html lang="nl">', dutch)
             self.assertIn('Open herstelbewijs', dutch)

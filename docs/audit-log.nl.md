@@ -1,8 +1,12 @@
-# Mislukte pogingen terugvinden in een auditlog
+# Een auditlog bekijken
 
 [English](audit-log.md)
 
-Kies **Toon mislukte pogingen** om te zien wie welke handeling probeerde en wanneer. **Toon alle gebeurtenissen** wist de selectie. Kies **English** om de taal te veranderen zonder de selectie te verliezen. Namen en handelingen zijn gegevens, geen interfacetekst; ze blijven ongewijzigd.
+Kies **Toon mislukte pogingen** of **Toon geslaagde pogingen** om op uitkomst te filteren. **Toon alle gebeurtenissen** wist het uitkomstfilter. Volg een handeling in de tabel om binnen het huidige filter alleen gebeurtenissen voor die handeling te zien. **Terug naar de gebeurtenissenlijst** behoudt het uitkomstfilter en wist de gekozen handeling.
+
+Het **Gefilterd overzicht** omvat alle gebeurtenissen die aan de selectie voldoen, niet alleen de huidige pagina. Het toont het exacte aantal in de momentopname, uitgesplitst naar uitkomst. Bij een steekproef staat het geschatte aantal in de bron er apart bij. Een steekproef zonder treffers bewijst niet dat er geen passende gebeurtenissen waren.
+
+Blader met **Vorige pagina** en **Volgende pagina** door maximaal 20 gebeurtenissen per pagina, nieuwste eerst. Gebeurtenissen met hetzelfde tijdstip behouden de volgorde uit de momentopname. Wijzigt de momentopname tijdens het bladeren, open dan de gebeurtenissenlijst opnieuw: oude pagina- en handelingslinks tonen niet stilzwijgend andere gegevens. Kies **English** om de taal te veranderen zonder de selectie te verliezen. Namen en handelingen zijn gegevens, geen interfacetekst; ze blijven ongewijzigd.
 
 ## Een van de oplossingen starten
 
@@ -21,9 +25,9 @@ Engels is de standaardtaal van de starter en de pagina. Vraag Nederlandstalige h
 
 | Onderdeel | Bestaande beheerhandeling | Herbruikbare afspraak |
 | --- | --- | --- |
-| Interface | Selecteer mislukte pogingen in de lijst; wis de selectie om terug te keren. | Eén toegankelijke tabel, nieuwste eerst. Als niets voldoet, meldt de pagina dat er geen mislukte pogingen zijn gevonden. |
-| API | De lijstaanvraag geeft het filter door; de server selecteert de bijbehorende regels. | `GET /api/events` geeft een JSON-lijst. Voeg `?outcome=failed` toe voor alleen mislukte pogingen. Pagina en API gebruiken dezelfde selectie. |
-| Gegevens | Het log levert tijdstip, actor en handeling. De bron herkent fouten aan toepassingsspecifieke actienamen. | Elke oplossing levert een gebeurtenissenbestand. Elke regel bevat `time` in UTC (`YYYY-MM-DDTHH:MM:SSZ`), `actor`, `action` en een expliciet `outcome` (`failed` of `success`). Alleen deze velden komen in het antwoord. |
+| Interface | Selecteer mislukte pogingen in de lijst; wis de selectie om terug te keren. | Filter op uitkomst, open een handelingsgroep, blader door de resultaten en bekijk een overzicht van de volledige selectie. |
+| API | De lijstaanvraag geeft het filter door; de server selecteert de bijbehorende regels. | `GET /api/events` geeft nog steeds een vlakke JSON-lijst van vastgelegde gebeurtenissen. Voeg `?outcome=failed` toe voor alleen mislukte pogingen. Paginering, handelingsgroepen en overzichten staan op de pagina. |
+| Gegevens | Het log levert tijdstip, actor en handeling. De bron herkent fouten aan toepassingsspecifieke actienamen. | Elke oplossing levert een momentopname. Elke regel bevat `time` in UTC (`YYYY-MM-DDTHH:MM:SSZ`), `actor`, `action` en een expliciet `outcome` (`failed` of `success`). Alleen deze gebeurtenisvelden komen in het antwoord. |
 | Autorisatie | De server vereist een aangemelde beheerder om het platformlog te lezen. | Beide routes controleren de aangemelde identiteit tegen de `readers` van de oplossing vóór het openen van het bestand. Dat geeft alleen leesrecht. Een aangemelde gebruiker zonder dat recht krijgt `403`. |
 
 ## Contract voor de auditbouwsteen (versie 1)
@@ -39,7 +43,9 @@ Zet het UTF-8-bestand `solution.json` en de momentopname van elke oplossing in e
 
 Onbekende en dubbele configuratiesleutels worden geweigerd. `auditlog.create_app(config_path)` valideert de configuratie voordat het een WSGI-applicatie teruggeeft. De lokale starter stopt bij een ongeldige of incompatibele configuratie met afsluitcode `2`, voordat hij om inloggegevens vraagt of gaat luisteren. De applicatie wijzigt geen bestanden en herlaadt de configuratie niet tijdens gebruik. Valideer bij wijzigingen aan lezers of opslag een nieuwe applicatie voordat je de draaiende instantie vervangt.
 
-De eigenaar van de oplossing levert en actualiseert de momentopname. Geef de applicatie alleen leesrechten op het bestandssysteem, laat alleen vertrouwde beheerders de configuratie en map wijzigen, en deel geen bestanden of mappen tussen oplossingen. De padcontrole is geen afscherming tegen lokale gebruikers die het bestandssysteem kunnen wijzigen. De bouwsteen opent de momentopname pas na de toegangscontrole, leest per aanvraag één kleine JSON-lijst en verzamelt, schrijft of exporteert geen gebeurtenissen. Een ontbrekende of ongeldige momentopname geeft een bevoegde lezer `503`, geen leeg resultaat.
+De eigenaar van de oplossing levert en actualiseert de momentopname. Geef de applicatie alleen leesrechten op het bestandssysteem, laat alleen vertrouwde beheerders de configuratie en map wijzigen, en deel geen bestanden of mappen tussen oplossingen. De padcontrole is geen afscherming tegen lokale gebruikers die het bestandssysteem kunnen wijzigen. De bouwsteen opent de momentopname pas na de toegangscontrole, leest per aanvraag één klein JSON-document en verzamelt, schrijft of exporteert geen gebeurtenissen. Een ontbrekende of ongeldige momentopname geeft een bevoegde lezer `503`, geen leeg resultaat.
+
+Gebruik een JSON-lijst voor een volledige momentopname. Trekt de bron een steekproef met voor elke gebeurtenis dezelfde opnamekans `1/N`, gebruik dan een object met precies `events` (de lijst met vastgelegde gebeurtenissen) en `sample_every` (het gehele getal `N`, van 2 tot en met 1.000.000). Het geschatte aantal treffers in de bron is het aantal vastgelegde treffers vermenigvuldigd met `N`. Gebruik dit formaat niet voor een afgekapt log of een steekproef waarvan de opnamekans afhangt van uitkomst of handeling. De bestaande API geeft in beide gevallen alleen vastgelegde regels terug.
 
 De host moet TLS en authenticatie regelen en zelf WSGI `REMOTE_USER` instellen. Vertrouw nooit een door de browser opgegeven identiteitsheader. Beide routes vereisen een exacte overeenkomst met `readers` en geven anders `403`; een bevoegde lezer kan alleen `GET` gebruiken.
 
@@ -49,4 +55,4 @@ De host moet TLS en authenticatie regelen en zelf WSGI `REMOTE_USER` instellen. 
 python3 -m unittest discover -s tests -p test_auditlog.py -v
 ```
 
-De tests draaien beide oplossingen tegelijk, volgen de links voor filteren, taalkeuze en herstel van de selectie, en controleren dat de API-gegevens verschillen en dat lezers van de andere oplossing worden geweigerd. Ze toetsen ook dat een ongeldige of incompatibele configuratie een draaiende instantie en haar gegevens ongemoeid laat, en dat de starter in beide talen foutmeldingen geeft. Een broninstallatie, netwerkaccount of installatie van Python-pakketten is niet nodig.
+De tests volgen links voor filters, taalkeuze, paginering en handelingen in twee onafhankelijke oplossingen met fictieve gebeurtenissen. Ze toetsen stabiele volgorde, tellingen over meerdere pagina’s, de aanduiding van schattingen, weigering tussen oplossingen, verouderde links, ongeldige momentopnamen en de bestaande API. Ze controleren ook dat een ongeldige of incompatibele configuratie een draaiende instantie ongemoeid laat en dat de starter in beide talen foutmeldingen geeft. Een netwerkaccount of installatie van Python-pakketten is niet nodig.

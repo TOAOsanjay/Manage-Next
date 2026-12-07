@@ -151,7 +151,7 @@ def create_app(config_path, *, clock=partial(datetime.now, timezone.utc)):
         other = "en" if lang == "nl" else "nl"
         html = template.substitute(lang=lang, name=name, title=messages["title"], disclaimer=messages["disclaimer"],
                                    checks="\n".join(_render_check(check, row, messages) for check, row in status.items()),
-                                   other=other, other_href=page_link(other, False),
+                                   other=other, other_href=page_link(other),
                                    other_label=MESSAGES[other]["language_name"])
         return reply(start, http_status, html, "text/html")
 

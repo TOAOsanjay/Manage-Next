@@ -10,6 +10,7 @@ from contextlib import ExitStack, contextmanager
 from html.parser import HTMLParser
 from http.client import HTTPConnection
 from pathlib import Path
+from re import findall
 from string import Formatter
 from wsgiref.simple_server import make_server, WSGIRequestHandler
 
@@ -22,13 +23,25 @@ CATALOGS = {lang: json.loads((ROOT / 'locales' / f'{lang}.json').read_text(encod
 
 
 class Links(HTMLParser):
-    def __init__(self):
+    def __init__(self, html):
         super().__init__()
-        self.targets = []
+        self.targets = {}
+        self.link = None
+        self.feed(html)
 
     def handle_starttag(self, tag, attrs):
         if tag == 'a':
-            self.targets.append(dict(attrs)['href'])
+            self.link = (dict(attrs)['href'], [])
+
+    def handle_data(self, data):
+        if self.link:
+            self.link[1].append(data)
+
+    def handle_endtag(self, tag):
+        if tag == 'a' and self.link:
+            href, text = self.link
+            self.targets[''.join(text)] = href
+            self.link = None
 
 
 class QuietHandler(WSGIRequestHandler):
@@ -81,9 +94,7 @@ class AuditOperation(unittest.TestCase):
         self.assertNotIn(foreign, before)
         self.assertIn('<html lang="en">', before)
         self.assertIn('Show failed attempts', before)
-        links = Links()
-        links.feed(before)
-        status, selected = get(links.targets[0])
+        status, selected = get(Links(before).targets['Show failed attempts'])
         self.assertEqual(status, 200)
         self.assertIn(failed, selected)
         self.assertNotIn(success, selected)
@@ -91,19 +102,17 @@ class AuditOperation(unittest.TestCase):
         status, api = get('/api/events?outcome=failed')
         self.assertEqual(status, 200)
         self.assertEqual([(r['action'], r['outcome']) for r in json.loads(api)], [(failed, 'failed')])
-        links = Links()
-        links.feed(selected)
-        self.assertEqual(get(links.targets[0]), (200, before))
-        status, dutch = get(links.targets[1])
+        links = Links(selected).targets
+        self.assertEqual(get(links['Show all events']), (200, before))
+        status, dutch = get(links['Nederlands'])
         self.assertEqual(status, 200)
         self.assertIn('<html lang="nl">', dutch)
         self.assertIn(CATALOGS['nl']['failed_attempts'], dutch)
         self.assertIn(failed, dutch)
         self.assertNotIn(success, dutch)
-        links = Links()
-        links.feed(dutch)
-        self.assertEqual(get(links.targets[1]), (200, selected))
-        status, cleared = get(links.targets[0])
+        links = Links(dutch).targets
+        self.assertEqual(get(links['English']), (200, selected))
+        status, cleared = get(links['Toon alle gebeurtenissen'])
         self.assertEqual(status, 200)
         self.assertIn(CATALOGS['nl']['all_events'], cleared)
         self.assertIn(success, cleared)
@@ -146,6 +155,121 @@ class AuditOperation(unittest.TestCase):
                 self.assertEqual(get('/')[0], 503)
                 data.unlink()
                 self.assertEqual(get('/api/events')[0], 503)
+
+
+class AuditInspection(unittest.TestCase):
+    def test_paged_group_and_summary_in_two_solutions(self):
+        with tempfile.TemporaryDirectory() as temp, ExitStack() as stack:
+            solutions = []
+            for name, interval in [('Workshop', None), ('Library', 4)]:
+                root = Path(temp, name)
+                root.mkdir()
+                config, snapshot = root / 'solution.json', root / 'events.json'
+                reader, action = f'{name}-reader', f'Review <{name}>'
+                config.write_text(json.dumps({
+                    'version': 1, 'name': name, 'events': snapshot.name, 'readers': [reader],
+                }))
+                event = {'action': action, 'outcome': 'failed', 'time': '2026-03-01T12:00:00Z'}
+                events = [dict(event, actor=f'{name}-{i:02}') for i in range(22)]
+                events += [
+                    dict(event, actor=f'{name}-newest', time='2026-03-01T13:00:00Z'),
+                    dict(event, actor=f'{name}-other', action='Separate action'),
+                    dict(event, actor=f'{name}-ok', outcome='success'),
+                    dict(event, actor=f'{name}-other-ok', action='Separate action', outcome='success'),
+                    dict(event, actor=f'{name}-only-ok', action='Success only', outcome='success'),
+                ]
+                data = events if interval is None else {'sample_every': interval, 'events': events}
+                snapshot.write_text(json.dumps(data))
+                get = stack.enter_context(running(config, reader))
+                solutions.append((name, interval, config, snapshot, reader, action, events, get))
+
+            for index, (name, interval, config, snapshot, reader, action, events, get) in enumerate(solutions):
+                with self.subTest(solution=name):
+                    foreign, _, _, _, outsider, _, _, other_get = solutions[1 - index]
+                    status, home = get('/')
+                    self.assertEqual(status, 200)
+                    failed_path = Links(home).targets['Show failed attempts']
+                    status, first = get(failed_path)
+                    self.assertEqual(status, 200)
+                    self.assertNotIn(foreign, first)
+                    self.assertIn('Exact snapshot count: 24 (failed: 24; succeeded: 0).', first)
+                    if interval:
+                        self.assertIn('Estimated source count: 96.', first)
+                    else:
+                        self.assertNotIn('Estimated source count', first)
+                    actors = [f'{name}-newest', *(f'{name}-{i:02}' for i in range(22)), f'{name}-other']
+                    next_path = Links(first).targets['Next page']
+                    status, second = get(next_path)
+                    self.assertEqual(status, 200)
+                    self.assertEqual(findall(rf'<td>({name}-[^<]+)</td>', first), actors[:20])
+                    self.assertEqual(findall(rf'<td>({name}-[^<]+)</td>', second), actors[20:])
+                    self.assertIn('Exact snapshot count: 24', second)
+                    previous = Links(second).targets['Previous page']
+                    self.assertEqual(get(previous), (200, first))
+                    status, dutch = get(Links(second).targets['Nederlands'])
+                    self.assertEqual(status, 200)
+                    self.assertIn('Pagina 2 van 2', dutch)
+                    self.assertEqual(findall(rf'<td>({name}-[^<]+)</td>', dutch), actors[20:])
+                    if interval:
+                        self.assertIn('Geschat aantal in de bron: 96.', dutch)
+
+                    group_path = Links(second).targets[action]
+                    status, group = get(group_path)
+                    self.assertEqual(status, 200)
+                    self.assertIn(f'Review &lt;{name}&gt; · Failed attempts', group)
+                    self.assertIn('Exact snapshot count: 23 (failed: 23; succeeded: 0).', group)
+                    self.assertNotIn('Separate action', group)
+                    group_links = Links(group).targets
+                    status, group_second = get(group_links['Next page'])
+                    self.assertEqual(status, 200)
+                    self.assertEqual(findall(rf'<td>({name}-[^<]+)</td>', group_second), actors[20:-1])
+                    status, success = get(group_links['Show successful attempts'])
+                    self.assertEqual(status, 200)
+                    self.assertIn(f'<td>{name}-ok</td>', success)
+                    self.assertNotIn(f'{name}-other-ok', success)
+                    self.assertIn('Exact snapshot count: 1 (failed: 0; succeeded: 1).', success)
+                    if interval:
+                        self.assertIn('Estimated source count: 4.', success)
+                    status, cleared = get(group_links['Show all events'])
+                    self.assertEqual(status, 200)
+                    self.assertIn('Exact snapshot count: 24 (failed: 23; succeeded: 1).', cleared)
+                    self.assertEqual(get(group_links['Back to event list']), (200, first))
+                    _, successes = get(Links(home).targets['Show successful attempts'])
+                    _, success_only = get(Links(successes).targets['Success only'])
+                    status, empty = get(Links(success_only).targets['Show failed attempts'])
+                    self.assertEqual(status, 200)
+                    self.assertIn('No events match this selection.', empty)
+                    self.assertIn('Exact snapshot count: 0', empty)
+                    if interval:
+                        self.assertIn('Estimated source count: 0.', empty)
+                        self.assertIn('not that none occurred', empty)
+
+                    # The old API still returns a flat, unpaged array of recorded matches.
+                    status, api = get('/api/events?outcome=failed')
+                    self.assertEqual(status, 200)
+                    self.assertEqual([row['actor'] for row in json.loads(api)], actors)
+                    with running(config, outsider) as denied:
+                        for path in (failed_path, next_path, group_path):
+                            self.assertEqual(denied(path)[0], 403)
+                            self.assertEqual(denied(path, authenticated=False)[0], 401)
+                            self.assertEqual(get(path, method='POST')[0], 405)
+                    with self.subTest(foreign_link=foreign):
+                        self.assertEqual(other_get(group_path)[0], 409)
+
+                    for query in ('page=0', 'page=1&page=2', 'page=1000000000', 'group=bad', 'snapshot='):
+                        self.assertEqual(get('/?' + query)[0], 400)
+                    self.assertEqual(get('/?page=99&lang=nl'), (404, CATALOGS['nl']['page_not_found']))
+                    self.assertEqual(get('/?group=' + '0' * 64), (404, CATALOGS['en']['group_not_found']))
+                    original = snapshot.read_bytes()
+                    try:
+                        snapshot.write_text(json.dumps({'events': events, 'sample_every': True}))
+                        self.assertEqual(get(group_path)[0], 503)
+                        self.assertEqual(get('/api/events')[0], 503)
+                        snapshot.write_text(json.dumps(events[1:]))
+                        self.assertEqual(get(next_path), (409, CATALOGS['en']['snapshot_changed']))
+                        self.assertEqual(get(group_path), (409, CATALOGS['en']['snapshot_changed']))
+                    finally:
+                        snapshot.write_bytes(original)
 
 
 class SolutionContract(unittest.TestCase):
