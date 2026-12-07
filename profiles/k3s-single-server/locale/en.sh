@@ -21,6 +21,7 @@ After reviewing the expansion guide and approving this topology and its cost:
 bad_seed='Run on the original, version-matched embedded-etcd profile as root.'
 bad_endpoint='The API endpoint must be independent of all three nodes, TLS-verified and ready in the same cluster.'
 bad_backup='Recovery check failed. Verify the private snapshot, matching token and isolated restore receipt.'
+bad_restore_token='Cannot stage the saved server token. Check the private backup token, the clean data directory and any existing token; do not overwrite it.'
 bad_members='Unexpected or unhealthy etcd membership or node identity. Do not initialize a new cluster.'
 bad_claim='Expansion plan conflicts with an existing claim, node or concurrent operation.'
 bad_capacity='Each new server needs at least 2 vCPUs and 2 GiB RAM, plus workload capacity.'

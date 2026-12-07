@@ -14,7 +14,16 @@ Use the existing profile, not three installations of `install`. The original ser
 ## Prepare a recoverable backup
 
 1. On the seed run `k3s etcd-snapshot save --name before-expansion` and identify the resulting **uncompressed** snapshot with `k3s etcd-snapshot ls`. Put an off-node private copy of that exact file and `/var/lib/rancher/k3s/server/token` in a `0700` directory as `snapshot` and `token` (both `0600`). Also back up K3s configuration and your **application volume bytes** with the application's consistency procedure; an etcd snapshot only holds Kubernetes state.
-2. Rehearse on a clean disposable machine isolated from all live nodes, clients and external app services. Use the same verified K3s binary. As root in the backup directory run `k3s server --cluster-reset --cluster-reset-restore-path="$PWD/snapshot" --token-file="$PWD/token" --secrets-encryption --disable=traefik,servicelb`. After it exits, start `k3s server --token-file="$PWD/token" --secrets-encryption --disable=traefik,servicelb` there, **without reset**. Restore volume backups separately. Check the original application objects, decrypt/read a known Secret and read known data. Do **not** run either restore command on the source cluster.
+2. Rehearse as root on a **clean, isolated recovery machine**, never on the source cluster. Stage the complete profile there at `/root/manage-next-k3s` and use the same verified K3s binary. From the private backup directory, stage its saved server token **before** reset. K3s `v1.37.3+k3s1` checks `server/token` under its data directory even with `--token-file`. The helper creates a private (`0600`) copy or accepts an identical private token. If it refuses, stop; do not remove or replace an existing token. Use a trusted root-controlled data directory. The profile uses the default below; if using another path for this isolated rehearsal, use that same absolute path for staging, reset and restart.
+
+```sh
+data_dir=/var/lib/rancher/k3s
+/root/manage-next-k3s/stage-restore-token "$PWD/token" "$data_dir" &&
+    k3s server --data-dir="$data_dir" --cluster-reset --cluster-reset-restore-path="$PWD/snapshot" --token-file="$PWD/token" --secrets-encryption --disable=traefik,servicelb
+```
+
+Only if that command succeeds, start `k3s server --data-dir="$data_dir" --token-file="$PWD/token" --secrets-encryption --disable=traefik,servicelb` there from the same shell, **without reset**. Restore volume backups separately. Check the original application objects, decrypt/read a known Secret and read known data.
+
 3. Only after those checks, record the receipt from a second shell **on the restored machine**, in the private backup directory. This is operator evidence, not an independently signed attestation:
 
 ```sh

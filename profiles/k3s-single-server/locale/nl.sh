@@ -21,6 +21,7 @@ Na het lezen van de uitbreidingshandleiding en goedkeuring van de topologie en k
 bad_seed='Voer dit als root uit op het oorspronkelijke embedded-etcd-profiel met de juiste versie.'
 bad_endpoint='Het API-eindpunt moet onafhankelijk zijn van alle drie de nodes, via TLS gecontroleerd en gereed in hetzelfde cluster.'
 bad_backup='Herstelcontrole mislukt. Controleer het afgeschermde snapshot, het bijbehorende token en het bewijs van geïsoleerd herstel.'
+bad_restore_token='Het opgeslagen servertoken kan niet worden klaargezet. Controleer het afgeschermde back-uptoken, de schone datamap en een eventueel bestaand token; overschrijf het niet.'
 bad_members='Onverwacht of ongezond etcd-lidmaatschap of afwijkende node-identiteit. Initialiseer geen nieuw cluster.'
 bad_claim='Het uitbreidingsplan botst met een bestaande claim, node of gelijktijdige bewerking.'
 bad_capacity='Elke nieuwe server heeft minstens 2 vCPU en 2 GiB RAM nodig, plus capaciteit voor workloads.'

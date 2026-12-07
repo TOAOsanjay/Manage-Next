@@ -14,7 +14,16 @@ Gebruik het bestaande profiel; voer `install` niet driemaal uit. De eerste serve
 ## Een herstelbare back-up voorbereiden
 
 1. Voer op de eerste server `k3s etcd-snapshot save --name before-expansion` uit en zoek het **ongecomprimeerde** snapshot met `k3s etcd-snapshot ls`. Bewaar een afgeschermde kopie van dat exacte bestand en `/var/lib/rancher/k3s/server/token` buiten de node, in een map met modus `0700`, als `snapshot` en `token` (beide `0600`). Maak ook een back-up van de K3s-configuratie en de **inhoud van applicatievolumes** volgens de consistentieprocedure van de applicatie; een etcd-snapshot bevat alleen Kubernetes-status.
-2. Oefen herstel op een schone wegwerpmachine, geïsoleerd van alle actieve nodes, clients en externe applicatiediensten. Gebruik dezelfde geverifieerde K3s-binary. Voer als root vanuit de back-upmap `k3s server --cluster-reset --cluster-reset-restore-path="$PWD/snapshot" --token-file="$PWD/token" --secrets-encryption --disable=traefik,servicelb` uit. Start na afloop daar `k3s server --token-file="$PWD/token" --secrets-encryption --disable=traefik,servicelb`, **zonder reset**. Herstel de volumeback-ups afzonderlijk. Controleer de oorspronkelijke applicatieobjecten, ontsleutel en lees een bekende Secret en lees bekende gegevens. Voer de herstelcommando’s **niet** op het broncluster uit.
+2. Oefen als root op een **schone, geïsoleerde herstelmachine**, nooit op het broncluster. Zet het hele profiel daar in `/root/manage-next-k3s` en gebruik dezelfde geverifieerde K3s-binary. Zet vanuit de afgeschermde back-upmap het opgeslagen servertoken **vóór de reset** klaar. K3s `v1.37.3+k3s1` controleert `server/token` onder de datamap, ook met `--token-file`. Het hulpprogramma maakt een afgeschermde kopie (`0600`) of accepteert een identiek afgeschermd token. Stopt het met een fout, ga dan niet verder; verwijder of vervang geen bestaand token. Gebruik een vertrouwde datamap onder beheer van root. Het profiel gebruikt het standaardpad hieronder; gebruik je bij deze geïsoleerde oefening een ander pad, gebruik dan hetzelfde absolute pad voor het klaarzetten, de reset en de herstart.
+
+```sh
+data_dir=/var/lib/rancher/k3s
+MANAGE_NEXT_LANG=nl /root/manage-next-k3s/stage-restore-token "$PWD/token" "$data_dir" &&
+    k3s server --data-dir="$data_dir" --cluster-reset --cluster-reset-restore-path="$PWD/snapshot" --token-file="$PWD/token" --secrets-encryption --disable=traefik,servicelb
+```
+
+Start daar alleen als die opdracht slaagt vanuit dezelfde shell `k3s server --data-dir="$data_dir" --token-file="$PWD/token" --secrets-encryption --disable=traefik,servicelb`, **zonder reset**. Herstel de volumeback-ups afzonderlijk. Controleer de oorspronkelijke applicatieobjecten, ontsleutel en lees een bekende Secret en lees bekende gegevens.
+
 3. Leg pas na die controles het bewijs vast in een tweede shell **op de herstelde machine**, vanuit de afgeschermde back-upmap. Dit is bewijs van de beheerder, geen onafhankelijk ondertekende verklaring:
 
 ```sh
