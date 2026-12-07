@@ -1,0 +1,11 @@
+{
+  "mode": "synthetic-test-only",
+  "scope": "synthetic-library",
+  "releases": {
+    "shelf-v2": {
+      "artifact": "release-note-artifact.txt",
+      "commit": "2222222222222222222222222222222222222222",
+      "sha256": "7df59a43bf93f9b941a739e16384017f35906e21d9e9e2bb29eef8ecc1b9e00e"
+    }
+  }
+}

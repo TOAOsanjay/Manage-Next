@@ -1,0 +1,11 @@
+{
+  "mode": "synthetic-test-only",
+  "scope": "synthetic-workshop",
+  "releases": {
+    "tools-v1": {
+      "artifact": "release-note-artifact.txt",
+      "commit": "1111111111111111111111111111111111111111",
+      "sha256": "c863d6338830d6ddf7f9defc55e588d7b5cc50d92645c593b196b44541c19f11"
+    }
+  }
+}

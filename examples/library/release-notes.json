@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "name": "Library",
+  "mode": "synthetic-test-only",
+  "scope": "synthetic-library",
+  "readers": [],
+  "operators": {},
+  "journal": "release-note-journal.json",
+  "evidence": "release-note-evidence.json"
+}
