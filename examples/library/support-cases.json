@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "name": "Library",
+  "mode": "synthetic-test-only",
+  "scope": "library",
+  "readers": ["library-reader", "library-handler", "library-sender", "library-operator"],
+  "operators": {
+    "library-handler": ["manage"],
+    "library-sender": ["message"],
+    "library-operator": ["manage", "message"]
+  },
+  "events": "support-case-events.json",
+  "destination": "synthetic-loans"
+}

@@ -21,11 +21,11 @@ def account_csrf():
     return token, valid
 
 
-def read_form(env, required, optional=()):
+def read_form(env, required, optional=(), *, max_bytes=2048):
     if env.get('CONTENT_TYPE', '').split(';', 1)[0].strip().lower() != 'application/x-www-form-urlencoded':
         raise ValueError('Expected form data')
     size = int(env.get('CONTENT_LENGTH') or 0)
-    if not 0 < size <= 2048:
+    if not 0 < size <= max_bytes:
         raise ValueError('Invalid form length')
     raw = env['wsgi.input'].read(size)
     if len(raw) != size:

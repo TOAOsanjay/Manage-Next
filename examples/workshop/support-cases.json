@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "name": "Workshop",
+  "mode": "synthetic-test-only",
+  "scope": "workshop",
+  "readers": ["workshop-reader", "workshop-handler", "workshop-sender", "workshop-operator"],
+  "operators": {
+    "workshop-handler": ["manage"],
+    "workshop-sender": ["message"],
+    "workshop-operator": ["manage", "message"]
+  },
+  "events": "support-case-events.json",
+  "destination": "synthetic-makers"
+}
