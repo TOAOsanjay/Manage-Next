@@ -1,0 +1,20 @@
+{
+  "mode": "synthetic-test-only",
+  "scope": "workshop",
+  "status": "available",
+  "observed_at": "2026-07-01T10:00:00Z",
+  "signals": [
+    {
+      "id": "sample-export",
+      "en": "Sample export is delayed",
+      "nl": "Voorbeeldexport is vertraagd",
+      "expires_at": "2026-07-01T12:00:00Z"
+    },
+    {
+      "id": "queue-exercise",
+      "en": "Practice queue reached its threshold",
+      "nl": "Oefenwachtrij heeft de drempel bereikt",
+      "expires_at": "2026-07-01T10:30:00Z"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "title": "Operationele signalen",
+  "boundary": "Alleen fictieve signalen. Met een erkenning leg je vast dat je een signaal hebt gezien. Je markeert geen notificatie als gelezen, lost geen incident op en wijzigt de monitoring niet.",
+  "source_fresh": "De signaalbron is actueel.",
+  "source_unknown": "De status van de signaalbron is onbekend. Erkennen is niet mogelijk.",
+  "source_stale": "De signaalbron is verouderd. De laatst gemelde signalen zijn alleen ter inzage.",
+  "source_unavailable": "De signaalbron is niet beschikbaar. Probeer het opnieuw zodra de bron is hersteld.",
+  "journal_unavailable": "Het erkenningslogboek is niet beschikbaar. Er is geen handeling bevestigd. Laad het register opnieuw zodra het logboek is hersteld.",
+  "observed_at": "Laatst waargenomen: {time}",
+  "expires_at": "Verloopt: {time}",
+  "expired": "Dit signaal is verlopen en kan niet meer worden erkend.",
+  "empty": "De actuele momentopname bevat geen signalen.",
+  "pending": "Niet erkend",
+  "acknowledged": "Dit signaal is al erkend.",
+  "receipt": "Erkend door {actor} op {time}.",
+  "submit": "Erken signaal",
+  "signal_changed": "Het signaal is gewijzigd of verwijderd. Laad het register opnieuw voordat je het weer probeert.",
+  "reload": "Laad het signaalregister opnieuw",
+  "invalid_form": "Het verzoek om erkenning is ongeldig. Laad het register opnieuw voordat je het weer probeert.",
+  "invalid_method": "Deze handeling is hier niet toegestaan.",
+  "cli_help": "Gebruik: python3 signal_register.py CONFIG --user USER [--port PORT]\nOpen een lokaal register voor uitsluitend fictieve operationele signalen.\n"
+}
