@@ -50,6 +50,8 @@ Use the [risk register](docs/risk-register.md) to review synthetic risks and evi
 
 Use the [alert register](docs/alert-register.md) to inspect a monitoring snapshot and follow related incident links without changing either system.
 
+Use the [incident register](docs/incident-register.md) to record synthetic responses, flag potential breaches and approve notices for local delivery to affected parties.
+
 Use the [platform resource inspection block](docs/platform-resources.md) to browse a solution's sample inventory, details, health and diagnostics without connecting to a live platform.
 
 Use the [service catalog](docs/service-catalog.md) to check a service's reported health or confirm access to its approved management destination.

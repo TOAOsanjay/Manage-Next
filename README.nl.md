@@ -52,6 +52,8 @@ Gebruik het [risicoregister](docs/risk-register.nl.md) om fictieve risico's en b
 
 Gebruik het [alarmregister](docs/alert-register.nl.md) om een momentopname van de monitoring te bekijken en links naar incidenten te volgen zonder een van beide systemen te wijzigen.
 
+Gebruik het [incidentenregister](docs/incident-register.nl.md) om fictieve incidenten af te handelen, mogelijke datalekken te markeren en berichten voor lokale bezorging aan betrokkenen goed te keuren.
+
 Gebruik de [bouwsteen voor platformmiddelen](docs/platform-resources.nl.md) om fictieve middelen, details, gezondheid en diagnostiek van een oplossing te bekijken zonder verbinding met een actief platform.
 
 Gebruik de [dienstencatalogus](docs/service-catalog.nl.md) om de gemelde gezondheid van een dienst te bekijken of toegang tot de goedgekeurde beheerbestemming te bevestigen.
