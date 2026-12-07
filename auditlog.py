@@ -9,8 +9,10 @@ import sys
 import warnings
 from datetime import datetime
 from getpass import GetPassWarning, getpass
+from hashlib import sha256
 from html import escape
 from pathlib import Path
+from re import fullmatch
 from string import Template
 from urllib.parse import parse_qs, urlencode
 from wsgiref.simple_server import make_server
@@ -23,25 +25,34 @@ MESSAGES = {
 FIELDS = ("time", "actor", "action", "outcome")
 CONTRACT_VERSION = 1
 CONFIG_FIELDS = {"version", "name", "events", "readers"}
+OUTCOMES = ("failed", "success")
+PAGE_SIZE = 20
 
 
-def read_events(path, failed_only):
-    with path.open(encoding="utf-8") as source:
-        data = json.load(source)
+def _read_snapshot(path):
+    raw = path.read_bytes()
+    data = json.loads(raw.decode("utf-8"))
+    sample_every = None
+    if isinstance(data, dict) and data.keys() == {"events", "sample_every"}:
+        sample_every = data["sample_every"]
+        if type(sample_every) is not int or not 2 <= sample_every <= 1_000_000:
+            raise ValueError("Invalid sample interval")
+        data = data["events"]
     if not isinstance(data, list):
         raise ValueError("Expected an array of events")
     rows = []
     for event in data:
         if not isinstance(event, dict) or not all(isinstance(event.get(k), str) and event[k] for k in FIELDS):
             raise ValueError("Invalid event")
-        if event["outcome"] not in ("failed", "success"):
+        if event["outcome"] not in OUTCOMES:
             raise ValueError("Unknown outcome")
         timestamp = datetime.strptime(event["time"], "%Y-%m-%dT%H:%M:%SZ")
         if timestamp.isoformat(timespec="seconds") + "Z" != event["time"]:
             raise ValueError("Expected canonical UTC timestamp")
-        if not failed_only or event["outcome"] == "failed":
-            rows.append({k: event[k] for k in FIELDS})
-    return sorted(rows, key=lambda row: row["time"], reverse=True)
+        event["actor"].encode("utf-8")
+        event["action"].encode("utf-8")
+        rows.append({k: event[k] for k in FIELDS})
+    return rows, sample_every, raw
 
 
 def reply(start, status, body, mime="text/plain", headers=()):
@@ -52,13 +63,78 @@ def reply(start, status, body, mime="text/plain", headers=()):
     return [content]
 
 
-def page_link(language, failed_only):
-    params = {}
-    if language == "nl":
-        params["lang"] = language
-    if failed_only:
-        params["outcome"] = "failed"
+def _page_link(language, **selection):
+    params = {} if language == "en" else {"lang": language}
+    params.update({key: value for key, value in selection.items() if value is not None})
     return "/?" + escape(urlencode(params)) if params else "/"
+
+
+def _action_key(revision, action):
+    return sha256(f"{revision}:{action}".encode("utf-8")).hexdigest()
+
+
+def _render_inspection(template, name, lang, rows, sample_every, revision, outcome, group, action, page):
+    messages = MESSAGES[lang]
+    pages = max(1, (len(rows) + PAGE_SIZE - 1) // PAGE_SIZE)
+    if page > pages:
+        return None
+
+    def link(label, **selection):
+        return f'<a href="{_page_link(lang, **selection)}">{label}</a>'
+
+    start = (page - 1) * PAGE_SIZE
+    visible = rows[start:start + PAGE_SIZE]
+    selection = messages[{None: "all_events", "failed": "failed_attempts", "success": "successful_attempts"}[outcome]]
+    if group:
+        selection = messages["group_selection"].format(action=escape(action), selection=selection)
+
+    filters = []
+    for value, key in ((None, "show_all"), ("failed", "show_failed"), ("success", "show_success")):
+        if value != outcome:
+            filters.append(link(messages[key], outcome=value, group=group, snapshot=revision if group else None))
+    if group:
+        filters.insert(0, link(messages["back_to_events"], outcome=outcome, snapshot=revision))
+
+    failures = sum(row["outcome"] == "failed" for row in rows)
+    exact = messages["exact_summary"].format(total=len(rows), failed=failures, success=len(rows) - failures)
+    summary = f"<p>{exact}</p>"
+    if sample_every is not None:
+        estimate = messages["estimated_summary"].format(total=len(rows) * sample_every, interval=sample_every)
+        summary += f"<p>{estimate}</p>"
+
+    if visible:
+        cells = []
+        for row in visible:
+            action_text = escape(row["action"])
+            if not group:
+                action_text = link(action_text, outcome=outcome,
+                                   group=_action_key(revision, row["action"]), snapshot=revision)
+            cells.append(f'<tr><td>{row["time"].replace("T", " ")[:-1]}</td><td>{escape(row["actor"])}</td>'
+                         f'<td>{action_text}</td><td>{messages[row["outcome"]]}</td></tr>')
+        headers = "".join(f'<th scope="col">{messages[key]}</th>' for key in FIELDS)
+        result = ('<div class="scroll" tabindex="0" role="region" aria-labelledby="selection"><table>'
+                  f'<thead><tr>{headers}</tr></thead><tbody>{"".join(cells)}</tbody></table></div>')
+    else:
+        empty_key = "no_failures" if outcome == "failed" and not group else "no_matches" if outcome or group else "no_events"
+        result = f"<p>{messages[empty_key]}</p>"
+
+    pagination = ""
+    if pages > 1:
+        controls = []
+        if page > 1:
+            controls.append(link(messages["previous_page"], outcome=outcome, group=group, page=page - 1, snapshot=revision))
+        controls.append(messages["page_position"].format(page=page, pages=pages))
+        if page < pages:
+            controls.append(link(messages["next_page"], outcome=outcome, group=group, page=page + 1, snapshot=revision))
+        pagination = f'<nav aria-label="{messages["pagination"]}">{" ".join(controls)}</nav>'
+
+    other = "en" if lang == "nl" else "nl"
+    return template.substitute(name=name, lang=lang, title=messages["audit_log"], selection=selection,
+                               filters_label=messages["filters"], filters=" ".join(filters),
+                               summary_label=messages["summary"], summary=summary, result=result, pagination=pagination,
+                               other=other, other_label=MESSAGES[other]["language_name"],
+                               other_href=_page_link(other, outcome=outcome, group=group, page=page if page > 1 else None,
+                                                     snapshot=revision if group or pages > 1 else None))
 
 
 def _unique_config_keys(pairs):
@@ -124,32 +200,48 @@ def create_app(config_path):
             return reply(start, "403 Forbidden", messages["forbidden"])
         if env["REQUEST_METHOD"] != "GET":
             return reply(start, "405 Method Not Allowed", messages["read_only"], headers=[("Allow", "GET")])
-        failed_only = query == {"outcome": ["failed"]}
-        if language not in (["en"], ["nl"]) or (query and not failed_only):
+        if language not in (["en"], ["nl"]) or any(len(values) != 1 for values in query.values()):
+            return reply(start, "400 Bad Request", messages["invalid_selection"])
+        selection = {key: values[0] for key, values in query.items()}
+        outcome = selection.pop("outcome", None)
+        allowed_outcomes = ("failed",) if route == "/api/events" else OUTCOMES
+        if outcome is not None and outcome not in allowed_outcomes:
+            return reply(start, "400 Bad Request", messages["invalid_selection"])
+        group = snapshot = None
+        page = "1"
+        if route == "/":
+            group = selection.pop("group", None)
+            snapshot = selection.pop("snapshot", None)
+            page = selection.pop("page", "1")
+        if (selection or not fullmatch(r"[1-9][0-9]{0,8}", page)
+                or any(not fullmatch(r"[0-9a-f]{64}", key) for key in (group, snapshot) if key is not None)):
             return reply(start, "400 Bad Request", messages["invalid_selection"])
         try:
-            rows = read_events(source, failed_only)
+            rows, sample_every, raw = _read_snapshot(source)
         except (OSError, ValueError):
             return reply(start, "503 Service Unavailable", messages["unavailable"])
+
+        action = None
+        if route == "/":
+            revision = sha256(raw).hexdigest()
+            if snapshot is not None and snapshot != revision:
+                return reply(start, "409 Conflict", messages["snapshot_changed"])
+            if group:
+                actions = {row["action"] for row in rows}
+                action = next((value for value in actions if _action_key(revision, value) == group), None)
+                if action is None:
+                    return reply(start, "404 Not Found", messages["group_not_found"])
+
+        if outcome or action:
+            rows = [row for row in rows if (not outcome or row["outcome"] == outcome)
+                    and (not action or row["action"] == action)]
+        # Stable sort preserves snapshot order for equal timestamps, including across page boundaries.
+        rows.sort(key=lambda row: row["time"], reverse=True)
         if route == "/api/events":
             return reply(start, "200 OK", json.dumps(rows, ensure_ascii=False), "application/json")
-
-        if rows:
-            cells = []
-            for row in rows:
-                values = (row["time"].replace("T", " ")[:-1], row["actor"], row["action"], messages[row["outcome"]])
-                cells.append("<tr>" + "".join(f"<td>{escape(v)}</td>" for v in values) + "</tr>")
-            headers = "".join(f'<th scope="col">{messages[key]}</th>' for key in FIELDS)
-            result = ('<div class="scroll" tabindex="0" role="region" aria-labelledby="selection"><table>'
-                      f'<thead><tr>{headers}</tr></thead><tbody>{"".join(cells)}</tbody></table></div>')
-        else:
-            result = "<p>" + messages["no_failures" if failed_only else "no_events"] + "</p>"
-        other = "en" if lang == "nl" else "nl"
-        html = template.substitute(name=name, lang=lang, title=messages["audit_log"], other=other,
-                                   other_label=MESSAGES[other]["language_name"], other_href=page_link(other, failed_only),
-                                   selection=messages["failed_attempts" if failed_only else "all_events"],
-                                   href=page_link(lang, not failed_only),
-                                   label=messages["show_all" if failed_only else "show_failed"], result=result)
+        html = _render_inspection(template, name, lang, rows, sample_every, revision, outcome, group, action, int(page))
+        if html is None:
+            return reply(start, "404 Not Found", messages["page_not_found"])
         return reply(start, "200 OK", html, "text/html")
 
     return application
@@ -218,7 +310,7 @@ def main():
             print(messages["cli_bind"], file=sys.stderr)
             return 1
         with server:
-            url = f"http://127.0.0.1:{server.server_port}" + page_link(lang, False)
+            url = f"http://127.0.0.1:{server.server_port}" + _page_link(lang)
             print(messages["cli_ready"].format(url=url), flush=True)
             server.serve_forever()
     except (GetPassWarning, EOFError):
