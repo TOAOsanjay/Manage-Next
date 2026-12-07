@@ -1,0 +1,4 @@
+{
+  "backup_coverage": {"observed_at": "2026-03-04T12:00:00Z", "protected": 3, "expected": 3},
+  "recovery_test": {"observed_at": "2026-03-04T09:00:00Z", "result": "failed"}
+}
