@@ -1,0 +1,22 @@
+{
+  "title": "Operational signals",
+  "boundary": "Synthetic signals only. Acknowledgment records that you saw a signal. It does not mark a notification as read, resolve an incident, or change monitoring.",
+  "source_fresh": "Signal source is current.",
+  "source_unknown": "Signal source status is unknown. Acknowledgment is unavailable.",
+  "source_stale": "Signal source is stale. Last reported signals are shown for reference only.",
+  "source_unavailable": "Signal source is unavailable. Try again when the source has recovered.",
+  "journal_unavailable": "The acknowledgment journal is unavailable. No action was confirmed. Reload after the journal is restored.",
+  "observed_at": "Last observed: {time}",
+  "expires_at": "Expires: {time}",
+  "expired": "This signal has expired and cannot be acknowledged.",
+  "empty": "The current snapshot contains no signals.",
+  "pending": "Not acknowledged",
+  "acknowledged": "This signal has already been acknowledged.",
+  "receipt": "Acknowledged by {actor} at {time}.",
+  "submit": "Acknowledge signal",
+  "signal_changed": "The signal changed or was removed. Reload the register before trying again.",
+  "reload": "Reload the signal register",
+  "invalid_form": "The acknowledgment request is invalid. Reload the register before trying again.",
+  "invalid_method": "This operation is not allowed here.",
+  "cli_help": "Usage: python3 signal_register.py CONFIG --user USER [--port PORT]\nOpen a local register for synthetic operational signals only.\n"
+}

@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "name": "Workshop",
+  "mode": "synthetic-test-only",
+  "scope": "workshop",
+  "readers": ["workshop-reader", "workshop-operator", "workshop-supervisor"],
+  "operators": {
+    "workshop-operator": ["acknowledge"],
+    "workshop-supervisor": ["acknowledge"]
+  },
+  "events": "signal-events.json",
+  "source": "signal-source.json",
+  "max_age_hours": 4
+}

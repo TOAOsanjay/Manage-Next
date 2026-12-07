@@ -1,0 +1,14 @@
+{
+  "mode": "synthetic-test-only",
+  "scope": "library",
+  "status": "available",
+  "observed_at": "2026-07-01T10:00:00Z",
+  "signals": [
+    {
+      "id": "sample-export",
+      "en": "Practice catalog export needs review",
+      "nl": "Voorbeeldexport van de catalogus vraagt om controle",
+      "expires_at": "2026-07-01T13:00:00Z"
+    }
+  ]
+}

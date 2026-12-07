@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "name": "Library",
+  "mode": "synthetic-test-only",
+  "scope": "library",
+  "readers": ["library-reader", "library-operator"],
+  "operators": {"library-operator": ["acknowledge"]},
+  "events": "signal-events.json",
+  "source": "signal-source.json",
+  "max_age_hours": 12
+}
