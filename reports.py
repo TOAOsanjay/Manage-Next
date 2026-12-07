@@ -4,25 +4,13 @@ import argparse
 import json
 import os
 import pwd
-import socket
 import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from auditlog import load_solution
-from reporting import operation_counts, report_date, solution_path
-
-
-def _deliver(config, endpoint, report):
-    path = solution_path(config.parent / endpoint, config)
-    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as client:
-        client.settimeout(3)
-        client.connect(os.fspath(path))
-        client.sendall((json.dumps(report) + "\n").encode("utf-8"))
-        client.shutdown(socket.SHUT_WR)
-        with client.makefile("rb") as response:
-            if response.readline(4) != b"OK\n":
-                raise ValueError("Receiver did not acknowledge the report")
+from messaging import deliver_local
+from reporting import operation_counts, report_date
 
 
 def _run(args, messages, parser):
@@ -78,7 +66,7 @@ def _run(args, messages, parser):
                   "period_end": f"{end}T00:00:00Z", "source": source_name, "state": state,
                   "total_operations": total, "failed_operations": failed}
         try:
-            _deliver(config, endpoint, report)
+            deliver_local(config, endpoint, report)
             delivery = "accepted"
         except (OSError, RuntimeError, ValueError):
             delivery = "delivery_failed"

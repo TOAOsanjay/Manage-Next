@@ -56,6 +56,8 @@ Use the [local service status workflow](docs/service-status.md) to review both t
 
 Use the [personal profile and activity view](docs/personal-profile.md) to change your display name and review your own recent activity.
 
+Use the [invitation register](docs/invitation-register.md) to review synthetic invitations and pause or resume scheduled reminders without sending to recipients.
+
 For the early first-value measurement, use the [trial protocol and local evidence](docs/first-value.md). Independent observation on an installed platform remains open.
 
 ## Planned onboarding
