@@ -68,6 +68,8 @@ Use the [feedback inbox](docs/feedback.md) to submit feedback, review proposals 
 
 Use the [local service status workflow](docs/service-status.md) to review both translations before publishing a notice, suppressing a proposal or withdrawing published copy.
 
+Use the [maintenance window register](docs/maintenance-windows.md) to reserve synthetic windows, record reported progress or cancel a reservation without approving a notice or authorizing maintenance.
+
 Use the [change-decision register](docs/change-decisions.md) to review synthetic proposals, reserve windows, record outcomes and decide separately whether rollback is warranted.
 
 Use the [local publication workflow](docs/publications.md) to draft bilingual copy, obtain an independent review, and schedule dispatch to a synthetic provider.

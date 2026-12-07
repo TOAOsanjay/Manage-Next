@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "name": "Workshop",
+  "events": "maintenance-window-events.json",
+  "readers": [],
+  "mode": "synthetic-test-only",
+  "scope": "synthetic-workshop",
+  "targets": ["bookings", "workshop-display"],
+  "operators": {}
+}

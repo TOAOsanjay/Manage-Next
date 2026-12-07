@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "name": "Library",
+  "events": "maintenance-window-events.json",
+  "readers": [],
+  "mode": "synthetic-test-only",
+  "scope": "synthetic-library",
+  "targets": ["catalog-search", "returns"],
+  "operators": {}
+}
