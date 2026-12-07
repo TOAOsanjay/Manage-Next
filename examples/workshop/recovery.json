@@ -3,5 +3,19 @@
   "name": "Workshop",
   "readers": ["workshop-reader"],
   "status": "recovery-status.json",
-  "max_age_hours": {"backup_coverage": 24, "recovery_test": 168}
+  "max_age_hours": {"backup_coverage": 24, "recovery_test": 168},
+  "scenarios": {
+    "scope": "workshop",
+    "source": "recovery-drills.json",
+    "definitions": {
+      "restore-records": {
+        "label": {"en": "Restore booking records", "nl": "Reserveringen herstellen"},
+        "objectives": {"rto_minutes": 30, "rpo_minutes": 5, "approval_ref": "SYNTHETIC-WORKSHOP-01"}
+      },
+      "restore-inventory": {
+        "label": {"en": "Restore workshop inventory", "nl": "Werkplaatsinventaris herstellen"},
+        "objectives": {"rto_minutes": 60, "rpo_minutes": 15, "approval_ref": "SYNTHETIC-WORKSHOP-02"}
+      }
+    }
+  }
 }

@@ -86,11 +86,49 @@ class RecoveryOperation(unittest.TestCase):
             self.assertNotIn('Library', w('/')[1])
             self.assertNotIn('Workshop', lib('/')[1])
             self.assertIn('No restore evidence linked.', w('/')[1])
-            for manifest, outsider, allowed in ((workshop, 'catalog-reader', 'workshop-reader'),
-                                                (library, 'workshop-reader', 'catalog-reader')):
+            w_scenarios, lib_scenarios = w_rows['scenarios'], lib_rows['scenarios']
+            workshop_drill = w_scenarios['restore-records']
+            library_drill = lib_scenarios['restore-records']
+            self.assertEqual((workshop_drill['state'], workshop_drill['missed_objectives']),
+                             ('missed', ['rto_minutes']))
+            self.assertEqual((library_drill['state'], library_drill['reason'], library_drill['objectives']),
+                             ('unknown', 'missing_objectives', None))
+            self.assertEqual(w_scenarios['restore-inventory']['reason'], 'untested')
+            self.assertEqual(lib_scenarios['restore-loans']['state'], 'expired')
+            self.assertNotIn('evidence_url', w_scenarios['restore-inventory'])
+            self.assertNotIn('report', workshop_drill)
+            w_url, lib_url = workshop_drill['evidence_url'], library_drill['evidence_url']
+            for request, own_url, foreign_url, expected in (
+                (w, w_url, lib_url, 'isolated booking dataset'),
+                (lib, lib_url, w_url, 'isolated catalog dataset'),
+            ):
+                code, report, headers = request(own_url)
+                self.assertEqual((code, headers['Cache-Control']), (200, 'no-store'))
+                self.assertIn(expected, report)
+                self.assertNotIn(expected, request('/')[1])
+                self.assertEqual(request(foreign_url)[0], 404)
+                self.assertEqual(request(own_url, method='POST')[0], 405)
+            w_links = Links(w('/')[1]).targets
+            self.assertEqual(w_links['Open drill evidence: Restore booking records'], w_url)
+            dutch = w(w_links['Nederlands'])[1]
+            self.assertIn('Hersteldoelen niet gehaald.', dutch)
+            self.assertIn('Onbekend — geen herstelproef vastgelegd.', dutch)
+            w_url_nl = Links(dutch).targets['Open herstelproefbewijs: Reserveringen herstellen']
+            dutch_report = w(w_url_nl)[1]
+            self.assertIn('geïsoleerde reserveringsgegevens', dutch_report)
+            self.assertEqual(Links(dutch_report).targets['English'], w_url)
+            self.assertEqual(Links(dutch_report).targets['Terug naar de herstelstatus'], '/?lang=nl')
+            library_nl = lib('/?lang=nl')[1]
+            self.assertIn('Onbekend — geen goedgekeurde hersteldoelen.', library_nl)
+            self.assertIn('Herstelproefbewijs verlopen.', library_nl)
+            self.assertEqual(lib(lib_scenarios['restore-loans']['evidence_url'])[0], 200)
+            for manifest, outsider, allowed, evidence_url in (
+                (workshop, 'catalog-reader', 'workshop-reader', w_url),
+                (library, 'workshop-reader', 'catalog-reader', lib_url),
+            ):
                 request = stack.enter_context(running(manifest, outsider))
                 forged = {'X-Remote-User': allowed, 'Remote-User': allowed}
-                for path in ('/', API):
+                for path in ('/', API, evidence_url):
                     self.assertEqual(request(path, authenticated=False, headers=forged)[0], 401)
                     code, body, _ = request(path, headers=forged)
                     self.assertEqual(code, 403)
@@ -182,6 +220,85 @@ class RecoveryOperation(unittest.TestCase):
             self.check_states(request, 'unavailable', 'unavailable', status=503)
         with self.assertRaises(ValueError):
             create_app(self.config)
+
+    def test_scoped_adapter_outages_and_drill_boundaries(self):
+        source = self.folder / 'drills.json'
+        config = {'scope': 'sample', 'source': source.name, 'definitions': {
+            'records': {'label': {'en': 'Records', 'nl': 'Gegevens'},
+                        'objectives': {'rto_minutes': 10, 'rpo_minutes': 0, 'approval_ref': 'synthetic-01'}},
+            'inventory': {'label': {'en': 'Inventory', 'nl': 'Inventaris'}},
+        }}
+        self.config.write_text(json.dumps(self.manifest | {'scenarios': config}))
+        self.write({COVERAGE: {'observed_at': TIME, 'protected': 1, 'expected': 1}})
+        record = {'id': 'drill-1', 'observed_at': TIME, 'restore_minutes': 10, 'data_loss_minutes': 0,
+                  'report': {'en': 'Observed <sample> records.', 'nl': 'Voorbeeldgegevens gecontroleerd.'}}
+        valid = {'scope': 'sample', 'drills': {'records': record}}
+        link = '/evidence/sample/records/drill-1'
+        with running(self.config) as request:
+            def rows():
+                return self.check_states(request, 'covered', 'absent')['scenarios']
+
+            for bad_data in (None, '{', json.dumps(valid | {'scope': 'other-solution'})):
+                with self.subTest(bad_data=bad_data):
+                    if bad_data is not None:
+                        source.write_text(bad_data)
+                    result = rows()
+                    self.assertEqual(result['records']['reason'], 'source_unavailable')
+                    self.assertEqual(result['inventory']['reason'], 'source_unavailable')
+                    self.assertNotIn('measurements', result['records'])
+                    self.assertNotIn('evidence_url', result['records'])
+                    self.assertEqual(request(link)[0], 503)
+                    self.assertIn('Bron van herstelproeven niet beschikbaar.', request('/?lang=nl')[1])
+            outside = self.folder.parent / 'outside.json'
+            outside.write_text(json.dumps(valid))
+            source.unlink()
+            source.symlink_to(outside)
+            self.assertEqual(rows()['records']['reason'], 'source_unavailable')
+            source.unlink()
+
+            for fields, state, reason, missed in (
+                ({}, 'met', 'objectives_met', []),
+                ({'data_loss_minutes': 1}, 'missed', 'objectives_missed', ['rpo_minutes']),
+                ({'observed_at': '2026-03-05T10:59:59Z'}, 'expired', 'evidence_expired', None),
+                ({'observed_at': '2026-03-05T12:00:01Z'}, 'unavailable', 'invalid_observation', None),
+                ({'restore_minutes': True}, 'unavailable', 'invalid_observation', None),
+            ):
+                with self.subTest(fields=fields):
+                    source.write_text(json.dumps(valid | {'drills': {'records': record | fields, 'foreign': record}}))
+                    result = rows()
+                    row = result['records']
+                    self.assertNotIn('foreign', result)
+                    self.assertEqual((row['state'], row['reason'], row.get('missed_objectives')),
+                                     (state, reason, missed))
+                    self.assertEqual((result['inventory']['state'], result['inventory']['reason']),
+                                     ('unknown', 'untested'))
+                    self.assertEqual(request('/evidence/sample/foreign/drill-1')[0], 404)
+                    if state == 'unavailable':
+                        self.assertNotIn('evidence_url', row)
+                        self.assertEqual(request(link)[0], 404)
+                    else:
+                        self.assertEqual(row['evidence_url'], link)
+                        status, html, _ = request(link)
+                        self.assertEqual(status, 200)
+                        self.assertIn('Observed &lt;sample&gt; records.', html)
+            source.write_text(json.dumps(valid | {'drills': {'records': record | {'id': 'drill-2'}}}))
+            self.assertEqual(request(link)[0], 404)
+            self.assertEqual(rows()['records']['evidence_url'], '/evidence/sample/records/drill-2')
+
+    def test_scenario_configuration_rejects_unscoped_or_unapproved_targets(self):
+        definition = {'label': {'en': 'Records', 'nl': 'Gegevens'}}
+        settings = {'scope': 'sample', 'source': 'drills.json', 'definitions': {'records': definition}}
+        for scenarios in (
+            settings | {'source': '../external.json'},
+            settings | {'scope': 'other/solution'},
+            settings | {'definitions': {'records': definition | {
+                'objectives': {'rto_minutes': 10, 'rpo_minutes': 0},
+            }}},
+        ):
+            with self.subTest(scenarios=scenarios):
+                self.config.write_text(json.dumps(self.manifest | {'scenarios': scenarios}))
+                with self.assertRaises(ValueError):
+                    create_app(self.config)
 
     def test_launcher_help_and_invalid_config_in_both_languages(self):
         program = ROOT / 'recovery.py'

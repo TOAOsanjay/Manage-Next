@@ -143,11 +143,12 @@ def unique_keys(pairs):
     return fields
 
 
-def load_solution(config_path, source_field, *options):
+def load_solution(config_path, source_field, *options, optional=()):
     path = Path(config_path)
     with path.open(encoding="utf-8") as config:
         solution = json.load(config, object_pairs_hook=unique_keys)
-    if not isinstance(solution, dict) or solution.keys() != {"version", "name", source_field, "readers", *options}:
+    required = {"version", "name", source_field, "readers", *options}
+    if not isinstance(solution, dict) or not required <= solution.keys() <= required.union(optional):
         raise ValueError("Invalid solution configuration fields")
     version = solution["version"]
     if type(version) is not int or version != CONTRACT_VERSION:
@@ -178,7 +179,8 @@ def load_solution(config_path, source_field, *options):
         raise ValueError("Cannot resolve solution storage path") from error
     if source in (root, path) or not source.is_relative_to(root):
         raise ValueError("Snapshot must be separate from the configuration and inside its directory")
-    return (name, source, frozenset(readers), *(solution[option] for option in options))
+    return (name, source, frozenset(readers), *(solution[option] for option in options),
+            *(solution.get(option) for option in optional))
 
 
 def create_app(config_path):

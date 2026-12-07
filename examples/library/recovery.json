@@ -3,5 +3,18 @@
   "name": "Library",
   "readers": ["catalog-reader"],
   "status": "recovery-status.json",
-  "max_age_hours": {"backup_coverage": 12, "recovery_test": 336}
+  "max_age_hours": {"backup_coverage": 12, "recovery_test": 336},
+  "scenarios": {
+    "scope": "library",
+    "source": "recovery-drills.json",
+    "definitions": {
+      "restore-records": {
+        "label": {"en": "Restore catalog records", "nl": "Catalogusrecords herstellen"}
+      },
+      "restore-loans": {
+        "label": {"en": "Restore lending history", "nl": "Uitleengeschiedenis herstellen"},
+        "objectives": {"rto_minutes": 45, "rpo_minutes": 0, "approval_ref": "SYNTHETIC-LIBRARY-01"}
+      }
+    }
+  }
 }
