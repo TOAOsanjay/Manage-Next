@@ -1,0 +1,25 @@
+{
+  "scope": "library",
+  "drills": {
+    "restore-records": {
+      "id": "drill-01",
+      "observed_at": "2026-03-05T10:00:00Z",
+      "restore_minutes": 22,
+      "data_loss_minutes": 1,
+      "report": {
+        "en": "Synthetic drill: search returned the expected records from the isolated catalog dataset. No objectives were approved for this example.",
+        "nl": "Fictieve herstelproef: de zoekopdracht gaf de verwachte records uit de geïsoleerde catalogusgegevens. Voor dit voorbeeld zijn geen doelen goedgekeurd."
+      }
+    },
+    "restore-loans": {
+      "id": "drill-02",
+      "observed_at": "2026-02-01T10:00:00Z",
+      "restore_minutes": 40,
+      "data_loss_minutes": 0,
+      "report": {
+        "en": "Synthetic drill: the isolated lending dataset matched the fixture’s loan totals at the time of the exercise.",
+        "nl": "Fictieve herstelproef: de geïsoleerde uitleengegevens kwamen tijdens de proef overeen met de uitleentotalen in de voorbeeldset."
+      }
+    }
+  }
+}

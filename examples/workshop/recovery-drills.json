@@ -1,0 +1,15 @@
+{
+  "scope": "workshop",
+  "drills": {
+    "restore-records": {
+      "id": "drill-01",
+      "observed_at": "2026-03-05T11:00:00Z",
+      "restore_minutes": 35,
+      "data_loss_minutes": 4,
+      "report": {
+        "en": "Synthetic drill: the isolated booking dataset matched the sample record counts. Restoring the booking index delayed recovery.",
+        "nl": "Fictieve herstelproef: de geïsoleerde reserveringsgegevens kwamen overeen met de aantallen in de voorbeeldset. Het herstel van de reserveringsindex vertraagde het herstel."
+      }
+    }
+  }
+}
