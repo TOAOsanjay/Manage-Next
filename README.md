@@ -46,6 +46,8 @@ Use the [financial reports and tax-preparation records](docs/financial-reports.m
 
 Use the [synthetic ledger](docs/financial-ledger.md) to inspect journal history, record an opening balance, post manual or synchronized entries, reverse a posting and close a period.
 
+Use [promotional credits](docs/promotional-credits.md) to create and deactivate solution credits and review redemptions against synthetic transactions without posting to the ledger.
+
 Use [cost observations and budgets](docs/cost-observations.md) to compare synthetic measured costs and forecasts with a period budget, record budget changes and export scoped results.
 
 Use the [supplier register](docs/supplier-register.md) to check contract expiry, trace linked risk and cost evidence, and record operational review decisions.

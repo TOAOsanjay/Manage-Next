@@ -48,6 +48,8 @@ Gebruik de [financiële rapporten en gegevens voor belastingvoorbereiding](docs/
 
 Gebruik het [grootboek met fictieve gegevens](docs/financial-ledger.nl.md) om het journaal in te zien, een beginsaldo en handmatige of gesynchroniseerde boekingen vast te leggen, tegen te boeken en een periode af te sluiten.
 
+Gebruik [promotietegoeden](docs/promotional-credits.nl.md) om tegoeden per oplossing aan te maken en te deactiveren en inwisselingen bij fictieve transacties te bekijken zonder in het grootboek te boeken.
+
 Gebruik [kostenwaarnemingen en budgetten](docs/cost-observations.nl.md) om fictieve gemeten kosten en voorspellingen met een periodebudget te vergelijken, budgetwijzigingen vast te leggen en afgebakende resultaten te exporteren.
 
 Gebruik het [leveranciersregister](docs/supplier-register.nl.md) om contracteinddatums te controleren, gekoppelde risico- en kostengegevens te bekijken en operationele beoordelingsbesluiten vast te leggen.
