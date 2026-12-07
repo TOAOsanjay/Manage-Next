@@ -1,0 +1,13 @@
+{
+  "solution": "Workshop",
+  "anchor": "2026-07-06",
+  "period_days": 1,
+  "categories": {"sales": "income", "materials": "expense", "rent": "expense"},
+  "policy": {
+    "mode": "synthetic-test-only",
+    "id": "test-workshop-v1",
+    "jurisdiction": "TEST-WORKSHOP",
+    "currency": "EUR",
+    "basis_categories": ["sales", "materials"]
+  }
+}

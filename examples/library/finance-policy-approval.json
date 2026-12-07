@@ -1,0 +1,13 @@
+{
+  "solution": "Library",
+  "anchor": "2026-07-06",
+  "period_days": 7,
+  "categories": {"membership": "income", "supplies": "expense"},
+  "policy": {
+    "mode": "synthetic-test-only",
+    "id": "test-library-v1",
+    "jurisdiction": "TEST-LIBRARY",
+    "currency": "USD",
+    "basis_categories": ["membership", "supplies"]
+  }
+}

@@ -4,6 +4,8 @@
   "readers": ["workshop-reader"],
   "exporters": ["workshop-reader"],
   "reviewers": ["workshop-reader"],
+  "assertion_reporters": [],
+  "policy_approval": "finance-policy-approval.json",
   "ledger": "workshop-finance.json",
   "review_events": "finance-review-events.json",
   "anchor": "2026-07-06",
