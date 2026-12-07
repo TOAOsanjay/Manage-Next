@@ -1,0 +1,17 @@
+{
+  "usage": "Gebruik: {program} [-h] [--prepare]",
+  "description": "Start een lokale ontwikkelsessie voor Manage-Next.",
+  "options": "Opties:",
+  "help": "Toon deze uitleg en sluit af.",
+  "prepare": "Richt de ontwikkelomgeving in zonder een agent te starten.",
+  "invalid_arguments": "Ongeldige argumenten: {arguments}",
+  "checkout": "Deze Manage-Next-checkout",
+  "wrong_revision": "Onverwachte versie van de ontwikkelomgeving; de starter overschrijft niets.",
+  "wrong_checkout": "De ontwikkelomgeving verwijst niet naar deze checkout; de starter overschrijft niets.",
+  "invalid_state_directory": "Kies een XDG_STATE_HOME buiten de projectmap.",
+  "missing_agent": "Installeer en configureer eerst Oh My Pi (omp) of gebruik --prepare.",
+  "invalid_mode": "Onverwachte projectmodus: {mode}; controleer data/projects.md in {home}.",
+  "status": "Project: {root}\nModus: {mode}",
+  "command_failed": "Opdracht mislukt (afsluitcode {code}): {command}",
+  "system_error": "Besturingssysteemfout {code}: {detail}"
+}
