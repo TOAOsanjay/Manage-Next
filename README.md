@@ -46,6 +46,8 @@ Use the [alert register](docs/alert-register.md) to inspect a monitoring snapsho
 
 Use the [platform resource inspection block](docs/platform-resources.md) to browse a solution's sample inventory, details, health and diagnostics without connecting to a live platform.
 
+Use the [support knowledge catalog](docs/support-knowledge.md) to read published articles and reuse response templates, or edit and publish them with the editor grant.
+
 For the early first-value measurement, use the [trial protocol and local evidence](docs/first-value.md). Independent observation on an installed platform remains open.
 
 ## Planned onboarding

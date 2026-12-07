@@ -1,0 +1,30 @@
+{
+  "practice-return": {
+    "kind": "article", "audience": "customer", "status": "published",
+    "content": {
+      "en": {"title": "Return a practice book", "body": "Place the practice book in the return tray beside the demonstration desk."},
+      "nl": {"title": "Lever een oefenboek in", "body": "Leg het oefenboek in de inleverbak naast de demonstratiebalie."}
+    }
+  },
+  "return-confirmation": {
+    "kind": "template", "audience": "customer", "status": "published",
+    "content": {
+      "en": {"title": "Book return confirmation", "body": "We recorded the return of your practice book. Thank you for bringing it back."},
+      "nl": {"title": "Bevestiging van boekinlevering", "body": "We hebben de inlevering van je oefenboek geregistreerd. Bedankt voor het terugbrengen."}
+    }
+  },
+  "return-review": {
+    "kind": "template", "audience": "internal", "status": "published",
+    "content": {
+      "en": {"title": "Return tray handover", "body": "The tray has been checked. Practice items still to review are on the top shelf."},
+      "nl": {"title": "Overdracht van de inleverbak", "body": "De bak is gecontroleerd. De nog te beoordelen oefenitems liggen op de bovenste plank."}
+    }
+  },
+  "practice-renewal": {
+    "kind": "article", "audience": "internal", "status": "draft",
+    "content": {
+      "en": {"title": "Practice renewal checklist", "body": "Check the practice loan period before extending a loan in the demonstration catalog."},
+      "nl": {"title": "Checklist voor oefenverlengingen", "body": "Controleer de oefenuitleentermijn voordat je een uitlening in de demonstratiecatalogus verlengt."}
+    }
+  }
+}

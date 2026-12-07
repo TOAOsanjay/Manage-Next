@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "name": "Library",
+  "knowledge": "support-catalog.json",
+  "readers": ["catalog-customer", "catalog-support", "catalog-editor"],
+  "internal_readers": ["catalog-support", "catalog-editor"],
+  "editors": ["catalog-editor"]
+}
