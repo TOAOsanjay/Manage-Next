@@ -34,4 +34,19 @@ Kies in de terminal een tijdelijk wachtwoord en open het getoonde loopbackadres.
 - De lokale launcher luistert alleen op loopback. Een WSGI-gateway moet een vertrouwde `REMOTE_USER` en `manage_next.reauthenticate` leveren. Bij elke POST controleert het register de uitvoerder, handeling, zaak en versie voordat het iets opslaat. Herstart de launcher met de bijgewerkte configuratie na wijzigingen aan toegangsrechten of bestemmingen.
 - De zaakgeschiedenis en het auditcompatibele logboek leggen wijzigingen, bezorgpogingen en uitkomsten vast. Houd het logboek en postvak besloten: ze bevatten fictieve zaak- en berichtteksten. Externe ontvangers, productiegegevens en onbewaakte verzending worden niet ondersteund.
 
-Voer vanuit de hoofdmap van de repository de gerichte tests uit: `python3 -m unittest discover -s tests -p test_support_cases.py`.
+## Oefen verzoekerstoegang zonder luisterende server
+
+Gebruik de WSGI-adapter `support_intake.create_app(config_path, signing_key)` binnen hetzelfde proces met een tijdelijke privékopie van een oplossing. De adapter is niet op het zaakregister aangesloten. Maak met `secrets.token_bytes(32)` een integratiesleutel voor de test; gebruik nooit productiegegevens. Verzoeken gebruiken UTF-8 en `application/json`. Voeg `?lang=nl` toe voor Nederlandstalige antwoorden.
+
+| Verzoek | Werking |
+| --- | --- |
+| `POST /intake` | Stuur `subject`, `description` en een geheime eenmalige waarde `request` (`secrets.token_hex(32)`). Zet `X-Intake-Signature` op de hexadecimale HMAC-SHA256 van `b'intake:' + scope.encode() + b':' + raw_body` met de integratiesleutel. |
+| `POST /contact` | Dezelfde inhoud, zonder handtekening. De hele oplossing deelt drie pogingen per voortschrijdende minuut, inclusief ongeldige invoer en herhalingen. Het besloten bestand `.contact-window` naast het logboek bewaart de limiet bij een herstart. |
+| `GET /conversation/{case}` | Stuur het ontvangen token in `Authorization: Bearer …`, nooit in de URL. Lees het oorspronkelijke verzoek, de status en het gesprek, niet de wachtrij of de geschiedenis van de behandelaar. |
+| `POST /conversation/{case}` | Zelfde autorisatie; stuur `text` en een nieuw `request`-nummer (`secrets.token_hex(16)`). Gebruik bij een nieuwe poging hetzelfde nummer en dezelfde inhoud. |
+
+Houd de eenmalige waarde bij inname net zo geheim als het token. Ontvangstbewijs kwijt? Herhaal het verzoek bij dezelfde ingang met dezelfde waarde en inhoud. Zaak en vervaltijd blijven gelijk; afwijkende inhoud geeft een conflict. De toegang duurt 24 uur. Behandelaars met `manage` kunnen deze in de zaakdetails intrekken; het oorspronkelijke verzoek herhalen herstelt de toegang niet. Een opgeloste zaak blijft leesbaar maar accepteert geen nieuwe berichten.
+
+Maak een **Antwoord aan de verzoeker** en bevestig de lokale bezorging. Alleen na bevestigde ontvangst verschijnt dit antwoord in het gesprek. Gewone uitgaande berichten, ook na ontvangst, en interne notities blijven besloten. De wachtrij toont de ingestelde ontvanger apart van tijdstip en resultaat van de laatste lokale poging. Geen van beide is een livecontrole.
+
+Voer `python3 -m unittest discover -s tests -p test_support_cases.py` uit voor beide taalpaden, ondertekende inname, contactlimieten en de lokale bezorgoefening. Er is geen publieke server of externe bezorging bij betrokken.

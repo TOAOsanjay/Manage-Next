@@ -34,4 +34,19 @@ Choose a throwaway password in the terminal and open the printed loopback addres
 - The workstation launcher binds only to loopback. A WSGI gateway must supply trusted `REMOTE_USER` and `manage_next.reauthenticate`. The register checks the actor, action, case and revision of each POST before writing. Changing permissions or destinations requires restarting the launcher with updated configuration.
 - The operator history and audit-compatible event journal record state changes, attempts and outcomes. Keep the journal and outbox private: they contain synthetic case and message text. No external recipients, production records or unattended sending are supported.
 
-Run the focused checks from the repository root: `python3 -m unittest discover -s tests -p test_support_cases.py`.
+## Exercise requester access without a listener
+
+Use the in-process WSGI adapter `support_intake.create_app(config_path, signing_key)` with a private temporary copy of a solution. It is not mounted on the operator register. Generate a test integration key with `secrets.token_bytes(32)`; never use production credentials. Requests use UTF-8 `application/json`. Add `?lang=nl` for Dutch responses.
+
+| Request | Contract |
+| --- | --- |
+| `POST /intake` | Send `subject`, `description` and a private `request` nonce (`secrets.token_hex(32)`). Set `X-Intake-Signature` to the hex HMAC-SHA256 of `b'intake:' + scope.encode() + b':' + raw_body` using the integration key. |
+| `POST /contact` | Same body without a signature. The entire solution shares three attempts per rolling minute, including invalid bodies and retries. The private `.contact-window` file beside the journal preserves this limit across restarts. |
+| `GET /conversation/{case}` | Send the receipt's token in `Authorization: Bearer …`, never in the URL. Read the original request, status and conversation, not the queue or operator history. |
+| `POST /conversation/{case}` | Same authorization; send `text` and a new `request` ID (`secrets.token_hex(16)`). Retry with the same ID and content. |
+
+Keep the intake nonce as private as the token. If the receipt is lost, retry the same entry with the same nonce and content. The case and expiry do not change; different content conflicts. Access lasts 24 hours. Operators with `manage` can revoke it in case detail; retrying intake cannot restore access. A resolved case remains readable but accepts no new messages.
+
+To answer, draft a **Reply to the requester**, then confirm local delivery. Only an acknowledged requester reply appears in the conversation. Ordinary outbound messages, even when accepted, and internal notes stay private. The queue names the configured receiver separately from the timestamp and outcome of the last local attempt. Neither is a live health check.
+
+Run `python3 -m unittest discover -s tests -p test_support_cases.py` for both language paths, signed intake, contact throttling and the local delivery exercise. No public listener or external delivery is involved.
