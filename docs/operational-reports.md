@@ -52,6 +52,14 @@ The analytics manifest uses `operations`, `anchor` and `period_days` as above, b
 
 Deploy one instance per solution behind a trusted gateway that supplies `REMOTE_USER`; never trust identity headers from clients. Keep exports, configuration and unsuppressed reports inaccessible to analytics-only readers. The loopback launcher is for trusted local operators, not a production identity provider.
 
+### Review synthetic audience and visits
+
+The same selected UTC period also shows distinct audience members and external visits, separately from the operation-record trend. Local test exports supply one complete total per metric and period. The visit export also supplies the number of distinct contributors, so repeat visits cannot lift a small group above the threshold. Only a complete zero is shown as `0`; incomplete, expired, failed and withheld results have text instead. One unavailable metric does not hide another.
+
+Opt in with `synthetic_aggregates`: set `mode` to `synthetic-test-only`, `audience` and `visits` to separate solution-local files, and explicitly set `minimum_group_size` (at least 2) and `retention_days` (at least 1). Bind each file to the solution's unique `name` via `scope` and to its own `metric` (`audience` or `visits`). Its `periods` map is keyed by UTC start date and contains the exclusive `end` date, nonnegative `count`, and, for visits only, `contributors`. A whole period must fit within retention, measured from the current UTC date rather than the chosen date. This is a read limit, not file deletion; keep fixture files private.
+
+Workshop and Library have independent fixtures, calendars and limits. The dated fixtures eventually expire: the local analytics tests use a fixed clock to exercise positive, zero, withheld and expired results. No collection, live adapter or production privacy policy is included.
+
 ## Schedule and deliver
 
 Run `python3 /path/to/reports.py /path/to/report.json --scheduled` daily from an existing host scheduler, under a configured reader account. For example, on a UTC host, `15 0 * * *` runs at 00:15 UTC. Schedule it after the export is published. Only the day a period closes produces a report; other days print a skip message. Without `--scheduled` you can preview the latest closed period any day. Use `--as-of` with a historical closing date to rerun a missed period; the command does not catch up automatically.
