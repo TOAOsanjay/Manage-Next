@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "name": "Library",
+  "readers": ["catalog-reader"],
+  "adapter": "json-snapshot",
+  "alerts": "alerts.json",
+  "max_age_hours": 2,
+  "incidents": {"LIB-7": "https://incidents.example.invalid/library/LIB-7"}
+}
