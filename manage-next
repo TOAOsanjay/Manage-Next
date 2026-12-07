@@ -1,0 +1,83 @@
+#!/usr/bin/env python3
+"""Start een lokale Firstmate-ontwikkelsessie voor deze Manage-Next-checkout."""
+
+import argparse
+import fcntl
+import hashlib
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+
+UPSTREAM = "https://github.com/kunchenguid/firstmate.git"
+REVISION = "ac3e1a565c58ea5082fb3afb80733af482194bc7"
+PROJECT = "Manage-Next"
+
+
+def run(cwd, *args, capture=False, env=None):
+    return subprocess.run(args, cwd=cwd, check=True, text=True,
+                          stdout=subprocess.PIPE if capture else None, env=env).stdout
+
+
+def prepare(root, base):
+    # Elke checkout heeft eigen sessies, registry en workers, ook bij gelijke mapnamen.
+    key = hashlib.sha256(os.fsencode(root)).hexdigest()
+    private = base / "manage-next" / key
+    private.mkdir(parents=True, exist_ok=True)
+    home = private / "firstmate"
+    with (private / "setup.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        if not home.exists():
+            with tempfile.TemporaryDirectory(dir=private) as tmp:
+                stage = Path(tmp) / "firstmate"
+                stage.mkdir()
+                run(stage, "git", "init", "-q")
+                run(stage, "git", "remote", "add", "origin", UPSTREAM)
+                run(stage, "git", "fetch", "-q", "--no-tags", "--depth=1", "origin", REVISION)
+                run(stage, "git", "checkout", "-q", "--detach", REVISION)
+                (stage / "projects").mkdir(exist_ok=True)
+                (stage / "projects" / PROJECT).symlink_to(root, target_is_directory=True)
+                (stage / "data").mkdir(exist_ok=True)
+                (stage / "data/projects.md").write_text(
+                    f"- {PROJECT} [local-only] - Deze Manage-Next-checkout\n", encoding="utf-8")
+                stage.rename(home)
+    if run(home, "git", "rev-parse", "HEAD", capture=True).strip() != REVISION:
+        sys.exit(f"Onverwachte Firstmate-versie in {home}; de starter overschrijft niets.")
+    run(home, "git", "diff", "--quiet", "HEAD", "--")
+    link = home / "projects" / PROJECT
+    if not link.is_symlink() or link.resolve() != root:
+        sys.exit(f"Onjuiste projectkoppeling: {link}; de starter overschrijft niets.")
+    return home
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--prepare", action="store_true", help="richt Firstmate in zonder een agent te starten")
+    args = parser.parse_args()
+    os.umask(0o077)
+    root = Path(__file__).resolve().parent
+    base = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state").resolve()
+    if base == root or root in base.parents:
+        sys.exit("Kies een XDG_STATE_HOME buiten de projectmap.")
+    if not args.prepare and not shutil.which("omp"):
+        sys.exit("Installeer en configureer eerst Oh My Pi (omp) of gebruik --prepare.")
+    home = prepare(root, base)
+    # Neem geen project-, data- of workerroutering over van een andere Firstmate-sessie.
+    env = {k: v for k, v in os.environ.items() if not k.startswith("FM_")}
+    env.update(FM_HOME=str(home), FM_OMP_HARNESS="omp")
+    posture = run(home, "bin/fm-project-mode.sh", PROJECT, capture=True, env=env).strip()
+    if posture != "local-only off":
+        sys.exit(f"Onverwachte projectmodus: {posture}; verwacht local-only zonder automerge.")
+    print(f"Project: {root}\nFirstmate: {home}\nModus: {posture}", flush=True)
+    if not args.prepare:
+        os.chdir(home)
+        os.execvpe("omp", ["omp"], env)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (OSError, subprocess.CalledProcessError) as error:
+        sys.exit(str(error))
