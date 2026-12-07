@@ -76,6 +76,8 @@ Use the [local media review queue](docs/media-review.md) to open protected previ
 
 Use [local release notes](docs/release-notes.md) to review, publish and withdraw bilingual synthetic notes linked to artifact evidence, without deploying anything.
 
+Use the [local work request register](docs/work-requests.md) to submit, inspect and cancel project requests separately from approval to run a synthetic check.
+
 Use the [personal profile and activity view](docs/personal-profile.md) to change your display name and review your own recent activity.
 
 Use [account preferences](docs/account-preferences.md) to choose your interface language and optional notifications without changing your device appearance.

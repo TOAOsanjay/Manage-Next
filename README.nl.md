@@ -78,6 +78,8 @@ Gebruik de [lokale wachtrij voor mediabeoordeling](docs/media-review.nl.md) om b
 
 Gebruik [lokale releasenotities](docs/release-notes.nl.md) om fictieve tweetalige notities met artefactbewijs te beoordelen, te publiceren en in te trekken, zonder iets uit te rollen.
 
+Gebruik het [lokale opdrachtenregister](docs/work-requests.nl.md) om projectopdrachten in te dienen, te bekijken en te annuleren, los van goedkeuring om een fictieve controle uit te voeren.
+
 Gebruik het [persoonlijke profiel en activiteitenoverzicht](docs/personal-profile.nl.md) om je weergavenaam te wijzigen en je eigen recente activiteiten te bekijken.
 
 Gebruik [accountvoorkeuren](docs/account-preferences.nl.md) om je interfacetaal en optionele meldingen te kiezen zonder de weergave van je apparaat te wijzigen.
