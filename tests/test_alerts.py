@@ -103,11 +103,11 @@ class AlertRegister(unittest.TestCase):
             FIRING | {'incident_url': LINK}, {'name': FIRING['name'], 'state': 'silenced'}])
         for query in ('', '?lang=nl'):
             _, html, _ = request('/' + query)
-            links = Links()
-            links.feed(html)
-            self.assertEqual(links.targets, [LINK, '/' if query else '/?lang=nl'])
+            self.assertEqual(Links(html).targets, {
+                'Open incident WS-14': LINK,
+                **({'English': '/'} if query else {'Nederlands': '/?lang=nl'}),
+            })
             self.assertIn('&lt;Queue delay&gt;', html)
-            self.assertIn('Open incident WS-14', html)
         before = self.source.read_bytes()
         for route in ('/', API):
             for method in ('POST', 'PATCH', 'DELETE'):

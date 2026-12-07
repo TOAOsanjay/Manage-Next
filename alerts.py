@@ -137,7 +137,7 @@ def create_app(config_path, *, clock=partial(datetime.now, timezone.utc)):
         html = template.substitute(lang=lang, name=name, title=messages["title"], disclaimer=messages["disclaimer"],
                                    source=messages["source"], state=messages[state], evidence=evidence,
                                    alerts=_render_alerts(status["alerts"], messages), other=other,
-                                   other_href=page_link(other, False), other_label=MESSAGES[other]["language_name"])
+                                   other_href=page_link(other), other_label=MESSAGES[other]["language_name"])
         return reply(start, http_status, html, "text/html")
 
     return application

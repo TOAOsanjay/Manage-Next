@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "name": "Library",
+  "readers": ["catalog-reader"],
+  "adapter": "synthetic-json",
+  "inventory": "resource-observations.json",
+  "resource_ids": ["library-index", "library-media"]
+}
