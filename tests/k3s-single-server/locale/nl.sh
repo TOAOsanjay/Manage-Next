@@ -1,0 +1,7 @@
+usage='Gebruik: tests/k3s-single-server/run /pad/naar/noble-server-cloudimg-amd64.img'
+unexpected_image='Onverwachte VM-image; zie README.'
+booting_guest='Start een verse Ubuntu-VM (%s), zonder doorgestuurde hostpoorten.'
+guest_exit='Afsluitcode gast: %s'
+ready_replicas='Beschikbare replica’s: %s %s; antwoord via de Service: %s'
+survivor_result='Verwijderd: %s; overlevende HTTP-backend: %s; geslaagde metingen tijdens verwijdering: %s'
+passed='GESLAAGD mn-k3s-podtest'

@@ -1,0 +1,50 @@
+#!/bin/bash
+# Start a fresh local VM. No kubectl, SSH keys, cluster contexts or forwarded ports on the host.
+set -euo pipefail
+here=$(cd "$(dirname "$0")" && pwd -P)
+profile=$here/../../profiles/k3s-single-server
+. "$profile/messages"
+. "$here/locale/$language.sh"
+[[ $# == 1 ]] || { printf '%s\n' "$usage" >&2; exit 1; }
+base=$1
+base=$(realpath "$base")
+sha=04e8f2461a16a44e78a370284471f29616cdd9baf1893df25807b71f985b6c94
+printf '%s  %s\n' "$sha" "$base" | sha256sum --check --status || { printf '%s\n' "$unexpected_image" >&2; exit 1; }
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+qemu-img create -q -f qcow2 -F qcow2 -b "$base" "$work/disk" 16G
+printf 'instance-id: mn-k3s-podtest\nlocal-hostname: mn-k3s-podtest\n' > "$work/meta-data"
+printf '%s\n' "$language" > "$work/language"
+cat > "$work/user-data" <<'GUEST'
+#!/bin/bash
+set -eu
+exec >/dev/ttyS1 2>&1
+trap 'systemctl --no-block poweroff' EXIT
+mkdir -p /mnt/test-seed
+mount -o ro /dev/disk/by-label/cidata /mnt/test-seed
+export MANAGE_NEXT_LANG
+MANAGE_NEXT_LANG=$(cat /mnt/test-seed/language)
+profile=/root/profile
+cp -R /mnt/test-seed/profile "$profile"
+. "$profile/messages"
+. "/mnt/test-seed/locale/$language.sh"
+trap 'rc=$?; printf "$guest_exit\n" "$rc"; systemctl --no-block poweroff' EXIT
+"$profile/install" --accept-single-node
+bash /mnt/test-seed/probe
+printf '%s\n' "$passed"
+GUEST
+xorrisofs -quiet -o "$work/seed.iso" -V cidata -J -r -graft-points \
+    "meta-data=$work/meta-data" "user-data=$work/user-data" "language=$work/language" \
+    "profile=$profile" "locale=$here/locale" "probe=$here/probe" "workload.yaml=$here/workload.yaml"
+# In software emulation, advance guest time by instructions executed. Wall-clock
+# scheduling stalls on the host must not consume etcd's startup deadlines.
+accel=tcg cpu=max timing=(-icount shift=0,sleep=on)
+if [[ -r /dev/kvm && -w /dev/kvm ]]; then accel=kvm cpu=host timing=(); fi
+printf "$booting_guest\n" "$accel"
+# Serial 1 carries only the acceptance transcript, not the cloud-init payload.
+# Limit the lifetime even if the guest cannot boot or power itself off.
+timeout --kill-after=10s 35m qemu-system-x86_64 -accel "$accel" "${timing[@]}" -smp 2 -m 4096 -cpu "$cpu" \
+    -display none -vga none -monitor none -no-reboot -serial "file:$work/boot.log" -serial stdio \
+    -drive "file=$work/disk,format=qcow2,if=virtio" -drive "file=$work/seed.iso,format=raw,media=cdrom,readonly=on" \
+    -netdev user,id=net -device virtio-net-pci,netdev=net,romfile= | tee "$work/result"
+tr -d '\r' < "$work/result" | grep -Fxq "$passed"

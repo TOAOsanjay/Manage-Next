@@ -1,0 +1,48 @@
+#!/bin/sh
+set -eu
+
+profile=$(dirname "$0")
+. "$profile/messages"
+fail() { format=$1; shift; printf "$format\n" "$@" >&2; exit 1; }
+[ "$#" = 1 ] && [ "$1" = --accept-single-node ] || {
+    printf '%s\n' "$plan_text" >&2
+    fail "$consent_required"
+}
+[ "$(id -u)" = 0 ] || fail "$root_required"
+[ -d /run/systemd/system ] || fail "$systemd_required"
+version='v1.37.3+k3s1'
+case $(uname -m) in
+    x86_64) asset=k3s; sha=08ff1663d3e1aa392785c3d8928a33b296ccb6753037e00b490ce35a9810ec3c ;;
+    aarch64) asset=k3s-arm64; sha=7bbdc4f00188922273a26ab6309a9faa5ae197bd9665a2c30f9449a51693af84 ;;
+    *) fail "$unsupported_arch" ;;
+esac
+
+# Claim only a clean machine; retain the claim across interrupted installs.
+state=/var/lib/manage-next/k3s-single-server
+if [ ! -d "$state" ]; then
+    for path in /etc/rancher/k3s /var/lib/rancher/k3s /etc/kubernetes /var/lib/kubelet /usr/local/bin/k3s /etc/systemd/system/k3s*.service; do
+        [ ! -e "$path" ] || fail "$existing_install" "$path"
+    done
+    install -d -m 0700 "$state"
+fi
+bin=/usr/local/bin/k3s
+if [ ! -f "$state/installed" ]; then
+    tmp=$(mktemp -d)
+    trap 'rm -rf "$tmp"' EXIT
+    fetch() { curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --connect-timeout 15 --max-time 300 "$1" -o "$2"; }
+    fetch "https://github.com/k3s-io/k3s/releases/download/$version/$asset" "$tmp/k3s"
+    fetch "https://raw.githubusercontent.com/k3s-io/k3s/$version/install.sh" "$tmp/installer"
+    (cd "$tmp" && printf '%s  %s\n' "$sha" k3s ed01f89fd977bf20ac1516bbebf8370bf3ddbaa55dac8aba610956a4c78cc00b installer | sha256sum --check --status) || fail "$checksum_error"
+    install -m 0755 "$tmp/k3s" "$bin.new"
+    mv -f "$bin.new" "$bin"
+    # The upstream systemd installer persists these server flags for reboot.
+    env -i PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin INSTALL_K3S_SKIP_DOWNLOAD=true sh "$tmp/installer" server --cluster-init --write-kubeconfig-mode=0600 --secrets-encryption --disable=traefik,servicelb
+    touch "$state/installed"
+else
+    systemctl start k3s
+fi
+
+# Never inherit the caller's context. Success means this node accepts workloads.
+node=$(hostname | tr '[:upper:]' '[:lower:]')
+"$bin" kubectl --kubeconfig=/etc/rancher/k3s/k3s.yaml wait --for=create "node/$node" --timeout=180s
+"$bin" kubectl --kubeconfig=/etc/rancher/k3s/k3s.yaml wait --for=condition=Ready "node/$node" --timeout=180s

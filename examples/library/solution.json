@@ -1,0 +1,5 @@
+{
+  "name": "Library",
+  "events": "register.json",
+  "readers": ["catalog-reader"]
+}
