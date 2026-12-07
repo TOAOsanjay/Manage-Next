@@ -12,6 +12,17 @@ Je hebt Linux of macOS, Python 3, Git en een geconfigureerde `omp` nodig. Gebrui
 
 De agent werkt met je bestaande checkout. Alleen zijn werkomgeving en sessiegegevens staan onder `${XDG_STATE_HOME:-$HOME/.local/state}/manage-next/`. Een volgende start hergebruikt die gegevens. Nieuwe installaties starten met `[local-only]`: geen pull request of automatische merge. Kies je in de bestaande regel voor `Manage-Next` in het lokale `data/projects.md` expliciet `[direct-PR]`, dan opent de worker een pull request. Alleen `[direct-PR +yolo]` geeft Firstmate ook toestemming om groen, passend werk samen te voegen. De starter verandert je keuze niet. Dit is geen sandbox: start als gewone ontwikkelgebruiker, zonder productiecredentials.
 
+## Bijdragen
+
+1. Zoek eerst in [Issues](https://github.com/TOAOsanjay/Manage-Next/issues) of het onderwerp al bestaat. Vermeld bij een bug de versie, de stappen om hem te reproduceren en wat je verwachtte en zag. Beschrijf bij een voorstel voor wie het probleem speelt en waaraan je kunt zien dat het is opgelost.
+2. Voeg de issue via **Projects** toe aan de [Manage-Next-roadmap](https://github.com/users/TOAOsanjay/projects/2) en houd daar de status bij. Werk op een aparte branch.
+3. Bouw en test lokaal vóór elke push. Kies controles die de wijziging toetsen; gebruik geen GitHub Actions, ook niet met een eigen runner. Koppel de issue aan de pull request (`Closes #nummer` als de wijziging de issue afrondt). Noteer de geteste commit, de commando’s, de resultaten en wat niet is getest. Werk dit na elke nieuwe push bij.
+4. Laat GitHub de werkbranch na de merge automatisch verwijderen. Is een pull request zonder merge gesloten, controleer dan eerst op uniek werk en andere open pull requests die de branch gebruiken. Verwijder geen branch alleen omdat hij oud is.
+
+### Releasebestanden publiceren
+
+Bouw de bedoelde bestanden lokaal vanuit een schone checkout van de releasetag. Controleer inhoud en werking; toets een installeerbare release ook op een schone installatie en herstel uit een back-up. Upload alleen de geverifieerde bestanden naar [Releases](https://github.com/TOAOsanjay/Manage-Next/releases) bij diezelfde tag. Vermeld in de releasenotities wat is gecontroleerd en welke beperkingen bekend zijn.
+
 ## Projectskills
 
 Gebruik de volledige BMAD Creative Intelligence Suite voor brainstormen en beslissingen. De brainstorming-coach gebruikt `bmad-brainstorming`; kies voor ontwerpdenken, probleemoplossing, innovatie en storytelling de bijbehorende CIS-workflow. Zie [projectskills en lokale installatie](SKILLS.md) voor de meegeleverde pakketten, licenties, afhankelijkheden en optionele downloads.
