@@ -21,6 +21,7 @@ SCOPE_ID = r'[a-z][a-z0-9-]{0,47}'
 DESTINATION_ID = r'synthetic-[a-z0-9][a-z0-9-]{0,37}'
 MESSAGE_ID = r'[1-9][0-9]{0,19}'
 DIGEST = r'[0-9a-f]{64}'
+RETENTION_LIMIT = 100
 NEXT = {'open': ('in-progress',), 'in-progress': ('resolved',), 'resolved': ('in-progress',)}
 LIMITS = {'subject': 120, 'description': 1000, 'note': 1000, 'text': 1000}
 FIELDS = {'create': ('subject', 'description'), 'assign': ('assignee',), 'status': ('state',),
@@ -69,11 +70,12 @@ class SupportCases:
     def __init__(self, path):
         self.config = Path(path).resolve(strict=True)
         (self.name, self.journal, self.readers, mode, self.scope, self.operators,
-         self.destination) = load_solution(self.config, 'events', 'mode', 'scope', 'operators', 'destination')
+         self.destination, self.retention) = load_solution(
+             self.config, 'events', 'mode', 'scope', 'operators', 'destination', optional=('retention',))
         _require(mode == MODE and matches(SCOPE_ID, self.scope) and matches(DESTINATION_ID, self.destination))
         _require(all(_identity(user) for user in self.readers) and isinstance(self.operators, dict) and all(
             user in self.readers and isinstance(grants, list)
-            and all(grant in ('manage', 'message') for grant in grants)
+            and all(grant in ('manage', 'message', 'retention') for grant in grants)
             for user, grants in self.operators.items()))
         self.assignees = sorted(user for user, grants in self.operators.items() if 'manage' in grants)
         self.endpoint = self.config.parent / (self.destination + '.sock')
@@ -89,6 +91,7 @@ class SupportCases:
             events = json.load(file, object_pairs_hook=unique_keys)
         _require(isinstance(events, list))
         cases = {}
+        retired = set()
         for index, event in enumerate(events, 1):
             _require(isinstance(event, dict) and event.keys() == {'scope', 'time', 'actor', 'action', 'outcome', 'data'}
                      and event['scope'] == self.scope and _identity(event['actor'])
@@ -97,11 +100,32 @@ class SupportCases:
             _instant(event['time'])
             action, _, key = event['action'].removeprefix('support.').partition(':')
             _require(matches(CASE_ID, key))
-            self._apply(cases, key, action, event, str(index))
+            if action == 'retired':
+                _require(not event['data'] and event['outcome'] == 'success' and key not in cases)
+                retired.add(key)
+            elif action in ('preview', 'purge', 'purged'):
+                data = event['data']
+                _require(event['outcome'] == 'success' and isinstance(data.get('cases'), list)
+                         and len(data['cases']) <= RETENTION_LIMIT
+                         and all(matches(CASE_ID, item) for item in data['cases'])
+                         and len(set(data['cases'])) == len(data['cases']))
+                if action == 'preview':
+                    _require(data.keys() == {'cases', 'limit', 'policy', 'days'} and matches(DIGEST, data['policy'])
+                             and type(data['days']) is int and data['days'] > 0
+                             and type(data['limit']) is int and len(data['cases']) <= data['limit']
+                             and 1 <= data['limit'] <= RETENTION_LIMIT)
+                elif action == 'purge':
+                    _require(data.keys() == {'cases', 'destinations'} and isinstance(data['destinations'], list)
+                             and all(matches(DESTINATION_ID, dest) for dest in data['destinations']))
+                else:
+                    _require(data.keys() == {'cases'})
+            else:
+                _require(key not in retired)
+                self._apply(cases, key, action, event, str(index), retired)
         return events, cases
 
     @staticmethod
-    def _apply(cases, key, action, event, revision):
+    def _apply(cases, key, action, event, revision, retired=()):
         data, outcome = event['data'], event['outcome']
         _require(outcome == 'success' or (action == 'delivery' and outcome == 'failed'))
         intake = ('subject', 'description', 'capability_hash', 'expires')
@@ -127,8 +151,10 @@ class SupportCases:
             case.state = data['state']
         elif action == 'link':
             related = data['related']
-            _require(matches(CASE_ID, related) and related in cases and related != key and related not in case.related)
-            case.related.add(related)
+            _require(matches(CASE_ID, related) and (related in cases or related in retired)
+                     and related != key and related not in case.related)
+            if related not in retired:
+                case.related.add(related)
         elif action == 'revoke':
             _require(bool(case.capability_hash))
             case.capability_hash = ''

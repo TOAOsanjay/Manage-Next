@@ -50,3 +50,22 @@ Keep the intake nonce as private as the token. If the receipt is lost, retry the
 To answer, draft a **Reply to the requester**, then confirm local delivery. Only an acknowledged requester reply appears in the conversation. Ordinary outbound messages, even when accepted, and internal notes stay private. The queue names the configured receiver separately from the timestamp and outcome of the last local attempt. Neither is a live health check.
 
 Run `python3 -m unittest discover -s tests -p test_support_cases.py` for both language paths, signed intake, contact throttling and the local delivery exercise. No public listener or external delivery is involved.
+
+## Preview and apply retention in a disposable copy
+
+The samples have **no retention policy or retention operator**. For a test, have the fixture owner explicitly choose the term for that service. In the private copy only, add `retention` to the authorized test operator's grants and a top-level `retention` object to the solution configuration:
+
+| Field | Required value |
+| --- | --- |
+| `scope` | This solution's exact scope. |
+| `approval` | `synthetic-test-only`: permission for this fixture, not a production approval. |
+| `days` | A positive integer chosen for this test. Count full 24-hour periods from the **last transition to Resolved**, not creation. |
+| `holds` | Array of case IDs under legal hold; explicitly `[]` if none. |
+
+Use the unmounted `support_retention.create_app(config_path)` in-process. Supply the authenticated operator through trusted `REMOTE_USER`, not through the JSON body. Update configuration while the fixture is idle. Stop its local receivers and leave them stopped through confirmation. Both calls take `application/json`; use `?lang=nl` for Dutch.
+
+1. `POST /preview` with `{"limit": 1}` (allowed range: 1–100). Review the UTC `as_of`, test term `days`, and selected `cases`, oldest closure first. The journal records who previewed which IDs; case content and outboxes do not change. Open, in-progress, held and too-recent cases are excluded.
+2. To remove **only** those cases, the same operator sends `POST /apply` with `{"confirm": "<preview ID>"}`, using the returned `preview`. A new preview, an intervening case edit or a changed policy requires a fresh review. Repeating a completed confirmation never selects the next batch.
+3. If cleanup is interrupted after confirmation, the cases are already inaccessible. Keep the receiver offline, restore the fixture outbox if unavailable and repeat the **same confirmation** to finish it; another preview cannot start while cleanup is pending. Only a completed response means the selected receiver rows were removed.
+
+Case text, posts, message drafts, receiver copies and requester credentials are removed from the current fixture stores. Content-free journal markers preserve other cases' message IDs and prevent an old intake receipt from recreating access. The audit retains case and batch IDs, actor, time and result. This is logical cleanup, not secure disk or backup erasure. No scheduler, public route or production deletion is provided.
