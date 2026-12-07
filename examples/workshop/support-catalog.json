@@ -1,0 +1,30 @@
+{
+  "bench-booking": {
+    "kind": "article", "audience": "customer", "status": "published",
+    "content": {
+      "en": {"title": "Book a workbench", "body": "Choose a time in the practice schedule. Check the bench number on your reservation."},
+      "nl": {"title": "Reserveer een werkbank", "body": "Kies een tijd in het oefenrooster. Controleer het werkbanknummer op je reservering."}
+    }
+  },
+  "bench-confirmation": {
+    "kind": "template", "audience": "customer", "status": "published",
+    "content": {
+      "en": {"title": "Workbench reservation confirmation", "body": "Your workbench reservation is confirmed. Bring your practice materials to the welcome desk."},
+      "nl": {"title": "Bevestiging werkbankreservering", "body": "Je werkbankreservering is bevestigd. Neem je oefenmateriaal mee naar de ontvangstbalie."}
+    }
+  },
+  "bench-checklist": {
+    "kind": "article", "audience": "internal", "status": "published",
+    "content": {
+      "en": {"title": "Workbench closing checklist", "body": "Count the practice tools and record missing items in the sample log."},
+      "nl": {"title": "Afsluitchecklist voor werkbanken", "body": "Tel het oefengereedschap en noteer ontbrekende items in het voorbeeldlogboek."}
+    }
+  },
+  "bench-transfer": {
+    "kind": "template", "audience": "customer", "status": "draft",
+    "content": {
+      "en": {"title": "Workbench transfer reply", "body": "We are checking whether your practice booking can move to another bench."},
+      "nl": {"title": "Antwoord over een andere werkbank", "body": "We kijken of je oefenreservering naar een andere werkbank kan worden verplaatst."}
+    }
+  }
+}

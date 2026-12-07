@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="$lang">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>$title · $name</title>
+  <style>
+    :root { color-scheme: light dark; font: 100%/1.5 system-ui, sans-serif; }
+    body { max-width: 62rem; margin: auto; padding: clamp(1rem, 5vw, 4rem); overflow-wrap: anywhere; }
+    h1 { margin: 0; font-size: 1.75rem; line-height: 1.25; }
+    h2 { margin: 0 0 .5rem; font-size: 1.25rem; }
+    p, .entry-text, form { max-width: 70ch; }
+    section, article, footer { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid GrayText; }
+    li + li { margin-block-start: .5rem; }
+    a { text-underline-offset: .2em; }
+    :focus-visible { outline: 2px solid Highlight; outline-offset: 3px; }
+    .entry-text { white-space: pre-wrap; margin-block: 1.25rem; }
+    fieldset { margin: 0 0 1rem; min-inline-size: 0; }
+    legend { font-weight: 600; }
+    .option { display: inline-flex; align-items: center; gap: .35rem; min-block-size: 2.75rem; margin-inline-end: 1rem; }
+    .field { display: block; margin-block: .5rem .25rem; }
+    input, textarea, button { font: inherit; }
+    input[type="text"], textarea { box-sizing: border-box; inline-size: 100%; padding: .5rem; }
+    input[type="text"], button { min-block-size: 3rem; }
+    textarea { resize: vertical; }
+    button { padding-inline: 1rem; }
+    #form-error { font-weight: 600; }
+  </style>
+</head>
+<body>
+  <main>
+    <header><h1>$title · $name</h1></header>
+    $back
+    $content
+  </main>
+  <footer><a href="$other_url" lang="$other" hreflang="$other">$other_label</a></footer>
+</body>
+</html>

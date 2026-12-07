@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "name": "Workshop",
+  "knowledge": "support-catalog.json",
+  "readers": ["workshop-customer", "workshop-support", "workshop-editor", "workshop-review-editor"],
+  "internal_readers": ["workshop-support", "workshop-editor", "workshop-review-editor"],
+  "editors": ["workshop-editor", "workshop-review-editor"]
+}
