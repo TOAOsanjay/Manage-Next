@@ -5,6 +5,7 @@
 Dit lokale commando toont inkomsten, uitgaven en het nettobedrag voor de laatst afgesloten UTC-periode. Het toont ook interne gegevens voor belastingvoorbereiding op basis van een ingestelde selectie van categorieën. De bedragen komen **uitsluitend uit fictieve testgegevens**. Ze zijn geen verschuldigde belasting, aangifte of juridisch advies. Interne beoordeling is geen beleidsgoedkeuring. Productiegebruik vereist afzonderlijke goedkeuring van de eigenaar van het domeinbeleid voor het betreffende rechtsgebied en wordt door dit commando niet ondersteund.
 
 Gebruik [financiële afstemming](financial-reconciliation.nl.md) om fictieve brongegevens met het grootboek te vergelijken en bewijsstukken in te zien.
+Gebruik het [grootboek met fictieve gegevens](financial-ledger.nl.md) om boekingen vast te leggen en periodes af te sluiten in plaats van een externe financiële export aan te leveren.
 
 ## Probeer twee onafhankelijke oplossingen
 

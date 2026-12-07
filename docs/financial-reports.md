@@ -5,6 +5,7 @@ English | [Nederlands](financial-reports.nl.md)
 This local command reports income, expenses and net for the last closed UTC period. It also shows an internal tax-preparation record using a subset of categories configured for the solution. The figures come from **synthetic test data only**. They are not tax due, a filing or legal advice. Internal review is not policy approval. Production use requires separate approval from the domain-policy owner for the relevant jurisdiction and is not supported by this command.
 
 To compare synthetic source records with the ledger and review their supporting documents, use [financial reconciliation](financial-reconciliation.md).
+To record postings and close periods instead of supplying an external finance export, use the [synthetic ledger](financial-ledger.md).
 
 ## Try two independent solutions
 

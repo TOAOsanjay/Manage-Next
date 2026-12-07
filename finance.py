@@ -14,6 +14,7 @@ from re import fullmatch
 from tempfile import NamedTemporaryFile
 
 from auditlog import load_solution, unique_keys
+from ledger_history import History
 from reporting import _instant, report_date, solution_path
 
 TEST_MODE = "synthetic-test-only"
@@ -57,9 +58,14 @@ def _json(path):
         return json.load(file, object_pairs_hook=unique_keys)
 
 
-def _ledger(config, source, scope, categories):
-    snapshot = _object(_json(solution_path(source, config)), *scope, "mode",
-                       "coverage_start", "coverage_end", "entries")
+def _ledger(config, source, scope, categories, *, calendar=None):
+    snapshot = _json(solution_path(source, config))
+    if isinstance(snapshot, list):
+        history = History(snapshot, {**scope, "mode": TEST_MODE}, categories)
+        if calendar is not None and (history.anchor, history.days) != calendar:
+            raise ValueError("The configured calendar changed")
+        return history.closed_entries()
+    _object(snapshot, *scope, "mode", "coverage_start", "coverage_end", "entries")
     if snapshot["mode"] != TEST_MODE or any(snapshot[key] != value for key, value in scope.items()):
         raise ValueError("Source does not match the solution scope")
     first, last = _instant(snapshot["coverage_start"]), _instant(snapshot["coverage_end"])
@@ -82,9 +88,9 @@ def _ledger(config, source, scope, categories):
     return first, last, entries()
 
 
-def _records(config, source, scope, categories, start, end):
+def _records(config, source, scope, categories, start, end, calendar):
     try:
-        first, last, entries = _ledger(config, source, scope, categories)
+        first, last, entries = _ledger(config, source, scope, categories, calendar=calendar)
         selected = {key: values for key, observed, values in entries if start <= observed < end}
         if first <= start and end <= last:
             return "available", selected
@@ -218,7 +224,7 @@ def _run(args, messages):
     period = {"period_start": f"{start}T00:00:00Z", "period_end": f"{end}T00:00:00Z"}
     state, entries = _records(config, source, scope, categories,
                               datetime.combine(start, time.min, timezone.utc),
-                              datetime.combine(end, time.min, timezone.utc))
+                              datetime.combine(end, time.min, timezone.utc), (anchor, days))
     if not args.export:
         print(messages["title"].format(name=name))
         print(messages["boundary"].format(**policy))
