@@ -36,14 +36,51 @@ def _incident_url(value):
     return value
 
 
-def _read_json_snapshot(source, config, incidents, now, max_age):
+def _snapshot_alerts(snapshot):
+    if not isinstance(snapshot.get("alerts"), list):
+        raise ValueError("Expected an alert snapshot")
+    for record in snapshot["alerts"]:
+        if not isinstance(record, dict) or record.get("state") not in ("firing", "silenced"):
+            raise ValueError("Invalid alert")
+        incident_id = _text(record["incident_id"]) if "incident_id" in record else None
+        yield _text(record.get("name")), record["state"], incident_id
+
+
+def _monitoring_alerts(snapshot, source_id, approved_checks):
+    if (snapshot.get("source_id") != source_id or snapshot.get("status") != "available"
+            or not isinstance(snapshot.get("checks"), list)):
+        raise ValueError("Monitoring source unavailable or out of scope")
+
+    seen = set()
+    for check in snapshot["checks"]:
+        if not isinstance(check, dict):
+            raise ValueError("Invalid monitoring check")
+        check_id = _text(check.get("id"))
+        name = approved_checks.get(check_id)
+        if name is None:
+            continue
+        if check_id in seen:
+            raise ValueError("Duplicate approved check")
+        seen.add(check_id)
+        state = check.get("status")
+        if state == "ok":
+            continue
+        if state not in ("alerting", "muted"):
+            raise ValueError("Approved check unavailable or invalid")
+        incident_id = _text(check["incident_id"]) if "incident_id" in check else None
+        yield name, "firing" if state == "alerting" else "silenced", incident_id
+    if len(seen) != len(approved_checks):
+        raise ValueError("Approved checks missing from the observation")
+
+
+def _read_observation(source, config, incidents, now, max_age, read_alerts):
     path = source.resolve(strict=True)
     if path == config or not path.is_relative_to(config.parent) or not path.is_file():
         raise ValueError("Expected a separate file inside the solution directory")
     with path.open(encoding="utf-8") as file:
         snapshot = json.load(file, object_pairs_hook=unique_keys)
-    if not isinstance(snapshot, dict) or not isinstance(snapshot.get("alerts"), list):
-        raise ValueError("Expected an alert snapshot")
+    if not isinstance(snapshot, dict):
+        raise ValueError("Expected a monitoring observation")
     timestamp = _text(snapshot.get("observed_at"))
     observed = datetime.strptime(timestamp, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
     if observed.isoformat(timespec="seconds") != timestamp[:-1] + "+00:00" or observed > now:
@@ -51,18 +88,14 @@ def _read_json_snapshot(source, config, incidents, now, max_age):
 
     alerts = []
     state = "empty"
-    for record in snapshot["alerts"]:
-        if not isinstance(record, dict) or record.get("state") not in ("firing", "silenced"):
-            raise ValueError("Invalid alert")
-        row = {"name": _text(record.get("name")), "state": record["state"]}
-        if "incident_id" in record:
-            incident_id = _text(record["incident_id"])
-            if incident_id in incidents:
-                row.update(incident_id=incident_id, incident_url=incidents[incident_id])
+    for name, alert_state, incident_id in read_alerts(snapshot):
+        row = {"name": name, "state": alert_state}
+        incident_url = incidents.get(incident_id)
+        if incident_url is not None:
+            row.update(incident_id=incident_id, incident_url=incident_url)
         alerts.append(row)
-        if row["state"] == "firing" or state == "empty":
-            state = row["state"]
-
+        if alert_state == "firing" or state == "empty":
+            state = alert_state
     result = {"state": state, "observed_at": timestamp, "alerts": alerts}
     if (now - observed).total_seconds() > max_age * 3600:
         result.update(state="stale", last_result=state)
@@ -92,10 +125,20 @@ def create_app(config_path, *, clock=partial(datetime.now, timezone.utc)):
         config = Path(config_path).resolve(strict=True)
     except RuntimeError as error:
         raise ValueError("Cannot resolve solution configuration") from error
-    name, source, readers, adapter, max_age, incidents = load_solution(
-        config, "alerts", "adapter", "max_age_hours", "incidents")
-    if adapter != "json-snapshot":
-        raise ValueError("Unknown monitoring adapter")
+    name, source, readers, adapter, max_age, incidents, monitoring = load_solution(
+        config, "alerts", "adapter", "max_age_hours", "incidents", optional=("monitoring",))
+    if adapter == "json-snapshot" and monitoring is None:
+        read_alerts = _snapshot_alerts
+    elif adapter == "json-monitoring":
+        if not isinstance(monitoring, dict) or monitoring.keys() != {"source_id", "checks"}:
+            raise ValueError("Expected monitoring source identity and approved checks")
+        checks = monitoring["checks"]
+        if not isinstance(checks, dict) or not checks:
+            raise ValueError("Expected a mapping of approved checks to display names")
+        read_alerts = partial(_monitoring_alerts, source_id=_text(monitoring["source_id"]),
+                              approved_checks={_text(key): _text(value) for key, value in checks.items()})
+    else:
+        raise ValueError("Invalid monitoring adapter configuration")
     if type(max_age) is not int or max_age <= 0 or not isinstance(incidents, dict):
         raise ValueError("Expected a positive whole-hour freshness limit and an incident mapping")
     incidents = {_text(key): _incident_url(value) for key, value in incidents.items()}
@@ -118,7 +161,7 @@ def create_app(config_path, *, clock=partial(datetime.now, timezone.utc)):
             return reply(start, "400 Bad Request", messages["invalid_selection"])
 
         try:
-            status = _read_json_snapshot(source, config, incidents, clock(), max_age)
+            status = _read_observation(source, config, incidents, clock(), max_age, read_alerts)
         except (OSError, ValueError, RuntimeError):
             status = {"state": "unavailable", "alerts": []}
         http_status = "503 Service Unavailable" if status["state"] == "unavailable" else "200 OK"

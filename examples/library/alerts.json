@@ -1,6 +1,11 @@
 {
   "observed_at": "2026-03-05T11:15:00Z",
-  "alerts": [
-    {"name": "Library catalog refresh", "state": "silenced", "incident_id": "LIB-7"}
+  "source_id": "library-monitor",
+  "status": "available",
+  "checks": [
+    {"id": "primary", "status": "muted", "incident_id": "LIB-7",
+     "name": "PRIVATE-LIBRARY-NAME", "details": "PRIVATE-LIBRARY-DETAILS",
+     "incident_url": "https://private.example.invalid/library"},
+    {"id": "backup", "status": "ok", "incident_id": "WS-14"}
   ]
 }

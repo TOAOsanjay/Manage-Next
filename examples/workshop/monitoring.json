@@ -2,8 +2,12 @@
   "version": 1,
   "name": "Workshop",
   "readers": ["workshop-reader"],
-  "adapter": "json-snapshot",
+  "adapter": "json-monitoring",
   "alerts": "alerts.json",
   "max_age_hours": 2,
+  "monitoring": {
+    "source_id": "workshop-monitor",
+    "checks": {"primary": "Workshop queue delay", "backup": "Workshop backup window"}
+  },
   "incidents": {"WS-14": "https://incidents.example.invalid/workshop/WS-14"}
 }

@@ -13,7 +13,7 @@ python3 alerts.py examples/workshop/monitoring.json --user workshop-reader
 python3 alerts.py examples/library/monitoring.json --user catalog-reader --port 8081
 ```
 
-Choose a temporary password at the prompt and sign in at the displayed loopback address. Use Ctrl+C to stop the server. Use `--port 0` to choose a free port, or set `ALERTS_LANG=nl` for Dutch help, prompts and the start page. The page also has a language link. The launcher is for a trusted workstation only; do not expose it through a proxy or tunnel. The example alerts and incident links are fictional. Their timestamps are fixed, so the register normally shows them as stale.
+Choose a temporary password at the prompt and sign in at the displayed loopback address. Use Ctrl+C to stop the server. Use `--port 0` to choose a free port, or set `ALERTS_LANG=nl` for Dutch help, prompts and the start page. The page also has a language link. The launcher is for a trusted workstation only; do not expose it through a proxy or tunnel. Workshop and Library read separate synthetic monitoring feeds. Their incident links are fictional and their timestamps are fixed, so the register normally shows the observations as stale.
 
 ## Solution contract (version 1)
 
@@ -21,12 +21,17 @@ Each solution uses the [audit block's](audit-log.md#audit-block-contract-version
 
 | Field | Value |
 | --- | --- |
-| `adapter` | `json-snapshot`: read a monitoring export from disk. |
-| `alerts` | Relative path to a separate UTF-8 snapshot inside the solution directory. |
+| `adapter` | `json-monitoring`: read an approved monitoring observation from disk. `json-snapshot`: read an existing alert export from disk. |
+| `alerts` | Relative path to the separate UTF-8 data file inside the solution directory. |
 | `max_age_hours` | Positive whole-hour freshness limit, inclusive. |
 | `incidents` | Map of incident IDs to HTTPS detail links without embedded credentials. Use `{}` if there are no links. |
+| `monitoring` | For `json-monitoring` only: `source_id` identifies the approved feed and `checks` maps approved check IDs to display names safe for readers. |
 
-A snapshot contains `observed_at` (UTC in `YYYY-MM-DDTHH:MM:SSZ` format) and `alerts` (an array). Each alert has a `name`, `state` (`firing` or `silenced`), and optionally an `incident_id`. Only IDs present in the solution's manifest become links. The register does not fetch or verify the destination. Supply links intended for these readers; the incident system enforces access at the destination.
+Both formats use the source's `observed_at` (UTC in `YYYY-MM-DDTHH:MM:SSZ` format). The `json-monitoring` feed supplies `source_id`, `status` (`available` or `unavailable`) and `checks` (an array). Each check has an `id`, a `status` (`alerting`, `muted` or `ok`) and an optional `incident_id`. An available observation must include every approved check exactly once. A source mismatch, source failure, or missing, duplicate, or unreadable approved check makes the register unavailable. `alerting` becomes `firing`, `muted` becomes `silenced`, and `ok` adds no alert. Unapproved checks and raw metadata such as source names, diagnostics and URLs are not displayed or returned by the API.
+
+The existing `json-snapshot` format supplies an `alerts` array. Each alert has a `name`, `state` (`firing` or `silenced`) and optionally an `incident_id`.
+
+In both formats, an incident reference on a displayed alert becomes a link only if its ID is in the current solution's manifest. The register neither fetches nor verifies the destination. Supply links intended for these readers; the incident system enforces access at the destination.
 
 | Source state | Meaning |
 | --- | --- |
@@ -46,4 +51,4 @@ The API uses the state keys `firing`, `silenced`, `empty`, `stale` and `unavaila
 python3 -m unittest discover -s tests -p test_alerts.py -v
 ```
 
-The tests exercise two independent solutions, cross-solution denial, a related incident link, adapter failure and recovery, all five states, and English and Dutch rendering. They use no monitoring service or virtual machine.
+The tests cover two independent feeds, cross-solution denial and feed rejection, redaction, incident-link isolation, failure and recovery, all five states, and English and Dutch rendering. This verifies the local adapter and link handling, not live monitoring or production incident correlation. No monitoring service or virtual machine is required.
