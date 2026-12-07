@@ -1,8 +1,9 @@
-Issue: <!-- Closes #nummer als deze wijziging de issue afrondt; anders de issuelink. -->
+<!-- Dutch template: ../PULL_REQUEST_TEMPLATE.nl.md -->
+Issue: <!-- Closes #123 if this completes the issue; otherwise Refs #123 and describe what remains. -->
 
-Wijziging: <!-- Wat verandert er en waarom? -->
+Change: <!-- What changes and why? -->
 
-Lokaal gecontroleerde commit: <!-- SHA van de laatste gepushte commit. -->
+Locally verified commit: <!-- SHA of the latest pushed commit. -->
 
-- Commando → resultaat:
-- Niet getest / bekende beperkingen:
+- Command → result:
+- Not tested / known limitations:

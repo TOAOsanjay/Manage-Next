@@ -1,50 +1,49 @@
 # Manage-Next
 
-Manage-Next wordt een generiek beheerplatform waarmee je oplossingen samenstelt uit herbruikbare bouwstenen. Een installatie moet zelfstandig werken: zonder accounts, domeinen of diensten van de oorspronkelijke applicatie.
+English | [Nederlands](README.nl.md)
 
-**Status:** project gestart. Er is nog geen installeerbare release.
+Manage-Next is a management platform in development. Its goal is to let people assemble solutions from reusable components. Each installation must work without accounts, domains or services from the original application.
 
-## Ontwikkelsessie starten
+**Status:** No installable release yet.
 
-Start een lokale ontwikkelsessie met `./manage-next`. De eerste keer downloadt de starter de vastgepinde ontwikkelomgeving en opent hij Oh My Pi (`omp`). Typ bijvoorbeeld: **Onderzoek de structuur van Manage-Next zonder bestanden te wijzigen.** Deze omgeving is bedoeld voor je werkstation, niet voor een productie-VPS.
+## Start a development session
 
-Je hebt Linux of macOS, Python 3, Git en een geconfigureerde `omp` nodig. Gebruik `./manage-next --prepare` om de omgeving en de projectkoppeling klaar te zetten zonder een agent te starten. Voor Orca-workers: installeer de Orca-app en CLI, en zet `orca` in `config/backend` van de lokale ontwikkelomgeving. Daarvoor is geen tmux nodig.
+Run `./manage-next` on your workstation, not a production VPS. On first use, the launcher downloads the pinned development environment and starts Oh My Pi (`omp`). Try asking: **Explore the structure of Manage-Next without changing any files.**
 
-De agent werkt met je bestaande checkout. Alleen zijn werkomgeving en sessiegegevens staan onder `${XDG_STATE_HOME:-$HOME/.local/state}/manage-next/`. Een volgende start hergebruikt die gegevens. Nieuwe installaties starten met `[local-only]`: geen pull request of automatische merge. Kies je in de bestaande regel voor `Manage-Next` in het lokale `data/projects.md` expliciet `[direct-PR]`, dan opent de worker een pull request. Alleen `[direct-PR +yolo]` geeft Firstmate ook toestemming om groen, passend werk samen te voegen. De starter verandert je keuze niet. Dit is geen sandbox: start als gewone ontwikkelgebruiker, zonder productiecredentials.
+You need Linux or macOS, Python 3, Git and a configured `omp`. To prepare the environment and link the project without starting an agent, run `./manage-next --prepare`. For Orca workers, install the Orca app and CLI, then set `config/backend` in the local development environment to `orca`. No tmux required. Launcher messages are in English by default; use `MANAGE_NEXT_LANG=nl ./manage-next` for Dutch.
 
-## Bijdragen
+The agent works in your existing checkout. Its environment and session data live under `${XDG_STATE_HOME:-$HOME/.local/state}/manage-next/` and are reused on subsequent starts. New installations use `[local-only]`: no pull requests or automatic merges. To have workers open pull requests, change the existing `Manage-Next` entry in the local `data/projects.md` to `[direct-PR]`. Only `[direct-PR +yolo]` also allows Firstmate to merge work that passes checks and meets the task requirements. The launcher preserves your choice. This is not a sandbox: use an ordinary developer account without production credentials.
 
-1. Zoek eerst in [Issues](https://github.com/TOAOsanjay/Manage-Next/issues) of het onderwerp al bestaat. Vermeld bij een bug de versie, de stappen om hem te reproduceren en wat je verwachtte en zag. Beschrijf bij een voorstel voor wie het probleem speelt en waaraan je kunt zien dat het is opgelost.
-2. Voeg de issue via **Projects** toe aan de [Manage-Next-roadmap](https://github.com/users/TOAOsanjay/projects/2) en houd daar de status bij. Werk op een aparte branch.
-3. Bouw en test lokaal vóór elke push. Kies controles die de wijziging toetsen; gebruik geen GitHub Actions, ook niet met een eigen runner. Koppel de issue aan de pull request (`Closes #nummer` als de wijziging de issue afrondt). Noteer de geteste commit, de commando’s, de resultaten en wat niet is getest. Werk dit na elke nieuwe push bij.
-4. Laat GitHub de werkbranch na de merge automatisch verwijderen. Is een pull request zonder merge gesloten, controleer dan eerst op uniek werk en andere open pull requests die de branch gebruiken. Verwijder geen branch alleen omdat hij oud is.
+## Contribute
 
-### Releasebestanden publiceren
+Write first-party identifiers, comments, tests, flags and translation keys in English. Provide all project documentation and user-facing messages in both languages: English by default, Dutch by choice. Put launcher translations in `locales/en.json` and `locales/nl.json`, not in the implementation. A [Dutch pull request template](PULL_REQUEST_TEMPLATE.nl.md) is available.
 
-Bouw de bedoelde bestanden lokaal vanuit een schone checkout van de releasetag. Controleer inhoud en werking; toets een installeerbare release ook op een schone installatie en herstel uit een back-up. Upload alleen de geverifieerde bestanden naar [Releases](https://github.com/TOAOsanjay/Manage-Next/releases) bij diezelfde tag. Vermeld in de releasenotities wat is gecontroleerd en welke beperkingen bekend zijn.
+1. Search [Issues](https://github.com/TOAOsanjay/Manage-Next/issues) before opening one. For a bug, include the version, reproduction steps, expected result and actual result. For a proposal, explain who has the problem and how to tell when it is solved.
+2. Add the issue to the [Manage-Next roadmap](https://github.com/users/TOAOsanjay/projects/2) through **Projects**, track its status there and work on a separate branch.
+3. Build and test locally before each push. Choose checks that exercise the change; do not use GitHub Actions, even with a self-hosted runner. Link the issue in the pull request: `Closes #123` for completed work, `Refs #123` for partial work. Record the tested commit, commands, results and limitations. Update the evidence after each push.
+4. Let GitHub delete the working branch after merge. If a pull request closes without merging, check for unique work and other open pull requests using the branch before deleting it. Age alone is not a reason to delete a branch.
 
-## Projectskills
+### Publish release files
 
-Gebruik de volledige BMAD Creative Intelligence Suite voor brainstormen en beslissingen. De brainstorming-coach gebruikt `bmad-brainstorming`; kies voor ontwerpdenken, probleemoplossing, innovatie en storytelling de bijbehorende CIS-workflow. Zie [projectskills en lokale installatie](SKILLS.md) voor de meegeleverde pakketten, licenties, afhankelijkheden en optionele downloads.
+Build the intended files locally from a clean checkout of the release tag. Verify their contents and behavior. For an installable release, test both a clean installation and recovery from backup. Upload only the verified files to [Releases](https://github.com/TOAOsanjay/Manage-Next/releases) under the same tag. Record checks and known limitations in the release notes.
 
-## Van manage-app naar bouwstenen
+## Project skills
 
-Migreer per gebruikershandeling, niet per map. Breng voor elke handeling de interface, API, gegevens en benodigde rechten in kaart. Neem alleen de generieke delen over. Een bouwsteen is pas zelfstandig als een tweede oplossing hem kan gebruiken zonder wijzigingen in de platformkern. Publiceer geen productieconfiguratie, klantgegevens of Git-geschiedenis van de bronapplicatie.
+Use the full BMAD Creative Intelligence Suite for brainstorming and decisions. The brainstorming coach uses `bmad-brainstorming`; for design thinking, problem solving, innovation and storytelling, use the corresponding CIS workflow. See [project skills and local setup](SKILLS.md) for packages, licenses, dependencies and optional downloads.
 
-**First building block: [find failed attempts in an audit log](docs/audit-log.md).**
-Run either sample solution locally with Python 3; no external service is required.
-**Eerste bouwsteen: [mislukte pogingen terugvinden in het auditlog](docs/audit-log.nl.md).**
-Start een van de twee voorbeeldoplossingen lokaal met Python 3; een externe dienst is niet nodig.
+## Extract components from manage-app
 
-## Beoogde onboarding
+Migrate one user action at a time, not one directory at a time. Map the interface, API, data and permissions each action needs. Extract only the generic parts. A component is independent when a second solution can use it without changes to the platform core. Do not publish production configuration, customer data or the source application's Git history.
 
-De beheerder kiest een provider, regio en servergrootte. De onboarding toont welke middelen en rechten nodig zijn en vraagt akkoord voordat er kosten ontstaan. Na uitrol controleert het platform of de beheerder veilig kan inloggen. Bij een onderbreking moet duidelijk zijn wat al is aangemaakt en hoe de beheerder kan hervatten of opruimen.
+## Planned onboarding
 
-Doelproviders: Hetzner Cloud, TransIP OpenStack, Azure, AWS en Infomaniak. De stappen voor de beheerder blijven gelijk; authenticatie en provisioning worden per provider geïmplementeerd en getest.
+The administrator chooses a provider, region and server size. Before incurring charges, onboarding must show the resources and permissions required and ask for approval. After deployment, the platform verifies that the administrator can sign in securely. If interrupted, it must show what already exists and how to resume or clean up.
 
-## Ontwerpcriteria
+Target providers: Hetzner Cloud, TransIP OpenStack, Azure, AWS and Infomaniak. The administrator follows the same steps; authentication and provisioning are implemented and tested per provider.
 
-- Begin met een kleine installatie op één VPS. Extra diensten moeten een aantoonbare reden hebben.
-- Geef deployment en dagelijks beheer afzonderlijke, minimaal benodigde rechten. Bewaar geen providersleutels in de repository, browseropslag of logs.
-- Maak veilige instellingen de standaard: versleutelde verbindingen, sterke beheerdersauthenticatie en expliciete bevestiging bij onomkeerbare acties.
-- Toets een release op een schone installatie én op herstel uit een back-up. Een geslaagde build is geen bewijs dat een installatie herstelbaar is.
+## Design criteria
+
+- Start small on a single VPS. Each additional service needs a demonstrated purpose.
+- Give deployment and daily administration separate, least-privilege permissions. Keep provider keys out of the repository, browser storage and logs.
+- Default to encrypted connections, strong administrator authentication and explicit confirmation for irreversible actions.
+- Test clean installation and recovery from backup. A successful build does not prove that an installation can be restored.

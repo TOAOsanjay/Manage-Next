@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""Start een lokale ontwikkelsessie voor Manage-Next."""
+"""Start a local Manage-Next development session."""
 
 import argparse
+import errno
 import fcntl
 import hashlib
+import json
 import os
 from pathlib import Path
 import shutil
@@ -16,17 +18,30 @@ REVISION = "ac3e1a565c58ea5082fb3afb80733af482194bc7"
 PROJECT = "Manage-Next"
 
 
+class LauncherParser(argparse.ArgumentParser):
+    def format_help(self):
+        return (messages["usage"].format(program=self.prog) + "\n\n"
+                + messages["description"] + "\n\n" + messages["options"] + "\n"
+                + "  -h, --help  " + messages["help"] + "\n"
+                + "  --prepare   " + messages["prepare"] + "\n")
+
+    def error(self, message):
+        usage = messages["usage"].format(program=self.prog)
+        detail = messages["invalid_arguments"].format(arguments=" ".join(sys.argv[1:]))
+        self.exit(2, f"{usage}\n{detail}\n")
+
+
 def run(cwd, *args, capture=False, env=None):
     return subprocess.run(args, cwd=cwd, check=True, text=True,
                           stdout=subprocess.PIPE if capture else None, env=env).stdout
 
 
 def prepare(root, base):
-    # Elke checkout heeft eigen sessies, registry en workers, ook bij gelijke mapnamen.
+    # Each checkout has separate sessions, registry and workers, even with identical directory names.
     key = hashlib.sha256(os.fsencode(root)).hexdigest()
     private = base / "manage-next" / key
     private.mkdir(parents=True, exist_ok=True)
-    # Bestaande sessies kunnen absolute paden bevatten; verplaats ze niet.
+    # Existing sessions can contain absolute paths; keep them in place.
     legacy = private / "firstmate"
     home = legacy if legacy.exists() else private / "runtime"
     with (private / "setup.lock").open("a") as lock:
@@ -43,43 +58,49 @@ def prepare(root, base):
                 (stage / "projects" / PROJECT).symlink_to(root, target_is_directory=True)
                 (stage / "data").mkdir(exist_ok=True)
                 (stage / "data/projects.md").write_text(
-                    f"- {PROJECT} [local-only] - Deze Manage-Next-checkout\n", encoding="utf-8")
+                    f"- {PROJECT} [local-only] - {messages['checkout']}\n", encoding="utf-8")
                 stage.rename(home)
     if run(home, "git", "rev-parse", "HEAD", capture=True).strip() != REVISION:
-        sys.exit("Onverwachte versie van de ontwikkelomgeving; de starter overschrijft niets.")
+        sys.exit(messages["wrong_revision"])
     run(home, "git", "diff", "--quiet", "HEAD", "--")
     link = home / "projects" / PROJECT
     if not link.is_symlink() or link.resolve() != root:
-        sys.exit("De ontwikkelomgeving verwijst niet naar deze checkout; de starter overschrijft niets.")
+        sys.exit(messages["wrong_checkout"])
     return home
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--prepare", action="store_true", help="richt de ontwikkelomgeving in zonder een agent te starten")
+    parser = LauncherParser()
+    parser.add_argument("--prepare", action="store_true")
     args = parser.parse_args()
     os.umask(0o077)
     root = Path(__file__).resolve().parent
     base = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state").resolve()
     if base == root or root in base.parents:
-        sys.exit("Kies een XDG_STATE_HOME buiten de projectmap.")
+        sys.exit(messages["invalid_state_directory"])
     if not args.prepare and not shutil.which("omp"):
-        sys.exit("Installeer en configureer eerst Oh My Pi (omp) of gebruik --prepare.")
+        sys.exit(messages["missing_agent"])
     home = prepare(root, base)
-    # Neem geen project-, data- of workerroutering over van een andere sessie.
+    # Do not inherit project, data or worker routing from another session.
     env = {k: v for k, v in os.environ.items() if not k.startswith("FM_")}
     env.update(FM_HOME=str(home), FM_OMP_HARNESS="omp")
     posture = run(home, "bin/fm-project-mode.sh", PROJECT, capture=True, env=env).strip()
     if posture not in {"local-only off", "direct-PR off", "direct-PR on"}:
-        sys.exit(f"Onverwachte projectmodus: {posture}; controleer data/projects.md in {home}.")
-    print(f"Project: {root}\nModus: {posture}", flush=True)
+        sys.exit(messages["invalid_mode"].format(mode=posture, home=home))
+    print(messages["status"].format(root=root, mode=posture), flush=True)
     if not args.prepare:
         os.chdir(home)
         os.execvpe("omp", ["omp"], env)
 
 
 if __name__ == "__main__":
+    language = "nl" if os.environ.get("MANAGE_NEXT_LANG") == "nl" else "en"
+    catalog = Path(__file__).resolve().parent / "locales" / f"{language}.json"
+    messages = json.loads(catalog.read_text(encoding="utf-8"))
     try:
         main()
-    except (OSError, subprocess.CalledProcessError) as error:
-        sys.exit(str(error))
+    except subprocess.CalledProcessError as error:
+        sys.exit(messages["command_failed"].format(code=error.returncode, command=" ".join(error.cmd)))
+    except OSError as error:
+        detail = error.filename or sys.argv[0]
+        sys.exit(messages["system_error"].format(code=errno.errorcode.get(error.errno, error.errno), detail=detail))
