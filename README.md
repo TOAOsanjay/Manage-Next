@@ -58,6 +58,8 @@ Use the [platform resource inspection block](docs/platform-resources.md) to brow
 
 Use the [service catalog](docs/service-catalog.md) to check a service's reported health or confirm access to its approved management destination.
 
+Use [plans and limits](docs/plans-and-limits.md) to compare synthetic plans, preview the effect on current usage, and approve a change for one solution.
+
 Use the [support knowledge catalog](docs/support-knowledge.md) to read published articles and reuse response templates, or edit and publish them with the editor grant.
 
 Use the [feedback inbox](docs/feedback.md) to submit feedback, review proposals and distinguish a human decision from evidence of delivery.

@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "mode": "synthetic-test-only",
+  "plans": {
+    "small": {
+      "titles": {
+        "en": "Small",
+        "nl": "Klein"
+      },
+      "limits": {
+        "seats": 5,
+        "projects": 2
+      }
+    },
+    "team": {
+      "titles": {
+        "en": "Team",
+        "nl": "Team"
+      },
+      "limits": {
+        "seats": 12,
+        "projects": 6
+      }
+    },
+    "studio": {
+      "titles": {
+        "en": "Studio",
+        "nl": "Studio"
+      },
+      "limits": {
+        "seats": 24,
+        "projects": 10
+      }
+    }
+  }
+}
