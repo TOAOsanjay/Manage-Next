@@ -44,6 +44,8 @@ Gebruik de [bouwsteen voor back-up- en herstelstatus](docs/recovery-status.nl.md
 
 Gebruik het [alarmregister](docs/alert-register.nl.md) om een momentopname van de monitoring te bekijken en links naar incidenten te volgen zonder een van beide systemen te wijzigen.
 
+Gebruik de [operationele rapporten](docs/operational-reports.nl.md) om afgesloten rapportageperiodes te bekijken en ze desgewenst aan een lokale ontvanger te bezorgen.
+
 Gebruik voor de vroege meting van de eerste waarde het [proefprotocol en lokale bewijs](docs/first-value.nl.md). Onafhankelijke observatie op een geïnstalleerd platform staat nog open.
 
 ## Beoogde onboarding

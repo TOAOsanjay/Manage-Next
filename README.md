@@ -42,6 +42,8 @@ Use the [backup and recovery status block](docs/recovery-status.md) to inspect c
 
 Use the [alert register](docs/alert-register.md) to inspect a monitoring snapshot and follow related incident links without changing either system.
 
+Use the [operational reports](docs/operational-reports.md) to review closed reporting periods and optionally deliver them to a local receiver.
+
 For the early first-value measurement, use the [trial protocol and local evidence](docs/first-value.md). Independent observation on an installed platform remains open.
 
 ## Planned onboarding

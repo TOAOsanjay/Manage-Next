@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "name": "Workshop",
+  "readers": ["workshop-reader"],
+  "operations": "workshop-operations.json",
+  "anchor": "2026-07-06",
+  "period_days": 1,
+  "delivery": null
+}

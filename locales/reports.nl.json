@@ -1,0 +1,23 @@
+{
+  "usage": "Gebruik: python3 reports.py OPLOSSING [--as-of JJJJ-MM-DD] [--scheduled] [--deliver]",
+  "help": "Gebruik: python3 reports.py OPLOSSING [--as-of JJJJ-MM-DD] [--scheduled] [--deliver]\n\nToon het operationele rapport over de laatst afgesloten periode.\n\n  OPLOSSING  Pad naar de rapportconfiguratie van de oplossing.\n  --as-of    Gebruik deze UTC-datum in plaats van vandaag.\n  --scheduled  Voer het rapport alleen uit op een periodegrens.\n  --deliver  Stuur het rapport naar de ingestelde lokale ontvanger.\n  -h, --help  Toon deze hulptekst.",
+  "invalid_arguments": "Ongeldige argumenten. Zie --help voor opties.",
+  "invalid_solution": "Kan de rapportageoplossing niet laden. Controleer de configuratie en het lokale account.",
+  "denied": "Toegang geweigerd. Dit lokale account heeft geen leesrecht voor deze oplossing.",
+  "not_due": "Vandaag staat er geen rapport gepland voor {name}.",
+  "no_period": "Geen afgesloten rapportageperiode voor {name} op deze datum.",
+  "title": "Operationeel rapport: {name}",
+  "period": "Periode (UTC): vanaf {start} 00:00 tot {end} 00:00 (eindtijd telt niet mee)",
+  "source": "Berekeningsbron: {path} (export van handelingen)",
+  "total": "Totaal aantal handelingen (alle records in de periode): {count}",
+  "failed_operations": "Mislukte handelingen (records met outcome = failed): {count}",
+  "available": "Bronstatus: volledige dekking.",
+  "incomplete": "Bronstatus: gegevens ontbreken. De export dekt niet de hele periode; er zijn geen aantallen beschikbaar.",
+  "missing": "Bronstatus: gegevens ontbreken. De export bestaat niet; er zijn geen aantallen beschikbaar.",
+  "failed": "Bronstatus: bronfout. De export kon niet worden gelezen of gevalideerd; er zijn geen aantallen beschikbaar.",
+  "disabled": "Bezorging: uitgeschakeld. Er is geen ontvanger ingesteld.",
+  "preview": "Bezorging: alleen voorbeeldweergave. Niets verstuurd.",
+  "accepted": "Bezorging: geaccepteerd door de lokale ontvanger.",
+  "delivery_failed": "Bezorging: niet bevestigd door de lokale ontvanger.",
+  "invalid_date": "Ongeldige UTC-datum. Gebruik JJJJ-MM-DD."
+}

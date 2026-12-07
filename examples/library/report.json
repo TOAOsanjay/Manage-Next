@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "name": "Library",
+  "readers": ["catalog-reader"],
+  "operations": "catalog-operations.json",
+  "anchor": "2026-07-06",
+  "period_days": 7,
+  "delivery": null
+}
