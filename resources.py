@@ -23,7 +23,8 @@ LIFECYCLES = ("active", "inactive")
 HEALTH = ("healthy", "degraded", "unhealthy")
 DIAGNOSTICS = ("probe_failed", "capacity_low", "dependency_unavailable", "restart_observed", "ready")
 RESOURCE_LIMIT = 20
-DIAGNOSTIC_LIMIT = 3
+OBSERVATION_LIMIT = 3
+MAX_OBSERVATION_AGE = 300
 SNAPSHOT_LIMIT = 256 * 1024
 
 
@@ -65,17 +66,112 @@ def _observation(value, allowed):
     return {"state": "available", "value": value}
 
 
-def _diagnostics(value):
-    if value is None or value == []:
-        return {"state": "absent"}
-    if not isinstance(value, list) or any(code not in DIAGNOSTICS for code in value):
-        return {"state": "unavailable"}
-    codes = list(dict.fromkeys(value))
-    return {"state": "truncated" if len(codes) > DIAGNOSTIC_LIMIT else "available",
-            "codes": codes[:DIAGNOSTIC_LIMIT]}
+def _bounded_values(value, allowed):
+    if not isinstance(value, list):
+        raise ValueError("Invalid observation list")
+    items = {}
+    truncated = False
+    for item in value:
+        if not isinstance(item, str):
+            raise ValueError("Invalid observation list entry")
+        if not truncated and item in allowed and item not in items:
+            if len(items) == OBSERVATION_LIMIT:
+                truncated = True
+            else:
+                items[item] = None
+    return list(items) or None, truncated
 
 
-def _inspect(adapter, scope, resource_id):
+def _relationship(value, scope):
+    return _bounded_values(value, scope)
+
+
+def _diagnostic_codes(value, _scope):
+    return _bounded_values(value, DIAGNOSTICS)
+
+
+def _percentage(value, _scope):
+    if type(value) is not int or not 0 <= value <= 100:
+        raise ValueError("Invalid percentage")
+    return value, False
+
+
+def _policy_summary(value, _scope):
+    if value not in ("restricted", "not_restricted"):
+        raise ValueError("Invalid policy summary")
+    return value, False
+
+
+OBSERVATION_ADAPTERS = {
+    "relationships": ("synthetic-relationships", {"depends_on": _relationship}),
+    "diagnostics": ("synthetic-diagnostics", {"codes": _diagnostic_codes}),
+    "metrics": ("synthetic-metrics", {"cpu_percent": _percentage, "memory_percent": _percentage}),
+    "network_policy": ("synthetic-network-policy", {"ingress": _policy_summary, "egress": _policy_summary}),
+}
+
+
+class SyntheticObservationAdapter(SyntheticJsonAdapter):
+    """Project one resource through the adapter's explicitly approved fields."""
+
+    def __init__(self, source, config, fields):
+        super().__init__(source, config)
+        self.fields = fields
+
+    def observe(self, resource_id, scope):
+        try:
+            rows = self.read()
+            if resource_id not in rows:
+                return {"state": "absent"}
+            row = rows[resource_id]
+            if not isinstance(row, dict):
+                raise ValueError("Invalid resource observation")
+            projected = {}
+            truncated = False
+            for field, project in self.fields.items():
+                if field in row:
+                    value, partial = project(row[field], scope)
+                    if value is not None:
+                        projected[field] = value
+                        truncated |= partial
+            if not projected:
+                return {"state": "absent"}
+            age = row.get("age_seconds")
+            if type(age) is not int or age < 0:
+                raise ValueError("Invalid synthetic observation age")
+            if age > MAX_OBSERVATION_AGE:
+                return {"state": "stale"}
+            return {"state": "truncated" if truncated else "available", **projected}
+        except (OSError, ValueError, RuntimeError):
+            return {"state": "unavailable"}
+
+
+def _approved_observers(config, approvals):
+    if approvals is None:
+        return {}
+    if not isinstance(approvals, dict) or not approvals.keys() <= OBSERVATION_ADAPTERS.keys():
+        raise ValueError("Expected registered observation categories")
+    observers = {}
+    for category, grant in approvals.items():
+        if not isinstance(grant, dict) or grant.keys() != {"adapter", "source", "fields"}:
+            raise ValueError("Expected adapter, source and field approval")
+        name, schema = OBSERVATION_ADAPTERS[category]
+        fields = grant["fields"]
+        if (grant["adapter"] != name or not isinstance(fields, list) or not fields
+                or any(not isinstance(field, str) or field not in schema for field in fields)
+                or len(fields) != len(set(fields))):
+            raise ValueError("Unsupported observation adapter or field approval")
+        source = grant["source"]
+        if not isinstance(source, str) or not source.strip() or "\0" in source:
+            raise ValueError("Expected a relative observation source")
+        relative = Path(source)
+        if relative.is_absolute() or ".." in relative.parts or relative == Path("."):
+            raise ValueError("Observation source must stay inside the solution directory")
+        observers[category] = SyntheticObservationAdapter(
+            config.parent / relative, config, {field: schema[field] for field in fields})
+    return observers
+
+
+def _inspect(adapter, observers, scope, resource_id):
     # Reject out-of-scope detail requests before touching the adapter.
     if resource_id is not None and resource_id not in scope:
         return "404 Not Found", {"state": "absent"}
@@ -97,7 +193,7 @@ def _inspect(adapter, scope, resource_id):
             **_summary(resource_id, record),
             "lifecycle": _observation(record.get("lifecycle"), LIFECYCLES),
             "health": _observation(record.get("health"), HEALTH),
-            "diagnostics": _diagnostics(record.get("diagnostics")),
+            **{category: observer.observe(resource_id, scope) for category, observer in observers.items()},
         }}
     except (OSError, ValueError, RuntimeError):
         # Never disclose paths, adapter errors, raw configuration or diagnostic text.
@@ -126,16 +222,36 @@ def _render(result, resource_id, lang):
         return m[observation.get("value", observation["state"])]
 
     row = result["resource"]
-    diagnostics = row["diagnostics"]
-    codes = diagnostics.get("codes", ())
-    diagnostic_body = (f'<p>{m[diagnostics["state"]]}</p>' if diagnostics["state"] != "available" else "")
-    if codes:
-        diagnostic_body += "<ul>" + "".join(f'<li>{m[code]}</li>' for code in codes) + "</ul>"
+    observation_sections = []
+    for category in OBSERVATION_ADAPTERS:
+        if category not in row:
+            continue
+        observation = row[category]
+        state = observation["state"]
+        body = ""
+        if state != "available":
+            key = f"{category}_truncated" if state == "truncated" else state
+            body += f"<p>{m[key]}</p>"
+        if "codes" in observation:
+            body += "<ul>" + "".join(f"<li>{m[code]}</li>" for code in observation["codes"]) + "</ul>"
+        if "depends_on" in observation:
+            body += f'<p>{m["depends_on"]}</p><ul>' + "".join(
+                f"<li>{escape(target)}</li>" for target in observation["depends_on"]
+            ) + "</ul>"
+        pairs = []
+        for field in ("cpu_percent", "memory_percent", "ingress", "egress"):
+            if field in observation:
+                reading = observation[field]
+                text = f"{reading}%" if field.endswith("_percent") else m[reading]
+                pairs.append(f"<dt>{m[field]}</dt><dd>{text}</dd>")
+        if pairs:
+            body += "<dl>" + "".join(pairs) + "</dl>"
+        observation_sections.append(f"<section><h2>{m[category]}</h2>{body}</section>")
     return (back + f'<section><h2>{escape(row["id"])}</h2><dl>'
             f'<dt>{m["kind"]}</dt><dd>{m[row["kind"]]}</dd>'
             f'<dt>{m["lifecycle"]}</dt><dd>{value(row["lifecycle"])}</dd></dl></section>'
             f'<section><h2>{m["health"]}</h2><p>{value(row["health"])}</p></section>'
-            f'<section><h2>{m["diagnostics"]}</h2>{diagnostic_body}</section>')
+            + "".join(observation_sections))
 
 
 def create_app(config_path):
@@ -144,7 +260,8 @@ def create_app(config_path):
         config = Path(config_path).resolve(strict=True)
     except RuntimeError as error:
         raise ValueError("Cannot resolve solution configuration") from error
-    name, source, readers, adapter_name, ids = load_solution(config, "inventory", "adapter", "resource_ids")
+    name, source, readers, adapter_name, ids, approvals = load_solution(
+        config, "inventory", "adapter", "resource_ids", optional=("observations",))
     if not isinstance(adapter_name, str) or adapter_name not in ADAPTERS:
         raise ValueError("Unsupported inventory adapter")
     if not isinstance(ids, list) or any(not isinstance(key, str) or not RESOURCE_ID.fullmatch(key) for key in ids):
@@ -153,6 +270,7 @@ def create_app(config_path):
     if len(scope) != len(ids):
         raise ValueError("Duplicate resource ID in solution scope")
     adapter = ADAPTERS[adapter_name](source, config)
+    observers = _approved_observers(config, approvals)
     template = Template(Path(__file__).with_suffix(".html").read_text(encoding="utf-8"))
     name = escape(name)
 
@@ -173,14 +291,14 @@ def create_app(config_path):
                 or (selection is not None and (len(selection) != 1 or not RESOURCE_ID.fullmatch(selection[0])))):
             return reply(start, "400 Bad Request", messages["invalid_selection"])
         resource_id = selection[0] if selection is not None else None
-        status, result = _inspect(adapter, scope, resource_id)
+        status, result = _inspect(adapter, observers, scope, resource_id)
         if route == "/api/resources":
             return reply(start, status, json.dumps(result), "application/json")
 
         other = "en" if lang == "nl" else "nl"
         html = template.substitute(lang=lang, name=name, title=messages["title"], disclaimer=messages["disclaimer"],
                                    content=_render(result, resource_id, lang), other=other,
-                                   other_href=page_link(other, resource=resource_id),
+                                   other_href=page_link(other, resource=resource_id if result["state"] != "absent" else None),
                                    other_label=MESSAGES[other]["language_name"])
         return reply(start, status, html, "text/html")
 

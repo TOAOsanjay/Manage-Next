@@ -1,0 +1,3 @@
+{
+  "workshop-queue": {"age_seconds": 10, "ingress": "restricted", "egress": "not_restricted"}
+}

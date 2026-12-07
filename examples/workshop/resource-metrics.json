@@ -1,0 +1,4 @@
+{
+  "workshop-queue": {"age_seconds": 301, "cpu_percent": 67},
+  "workshop-archive": {"age_seconds": 23, "cpu_percent": 0, "memory_percent": 42}
+}

@@ -4,5 +4,11 @@
   "readers": ["workshop-reader"],
   "adapter": "synthetic-json",
   "inventory": "resource-observations.json",
-  "resource_ids": ["workshop-queue", "workshop-archive"]
+  "resource_ids": ["workshop-queue", "workshop-archive"],
+  "observations": {
+    "relationships": {"adapter": "synthetic-relationships", "source": "resource-relationships.json", "fields": ["depends_on"]},
+    "diagnostics": {"adapter": "synthetic-diagnostics", "source": "resource-diagnostics.json", "fields": ["codes"]},
+    "metrics": {"adapter": "synthetic-metrics", "source": "resource-metrics.json", "fields": ["cpu_percent"]},
+    "network_policy": {"adapter": "synthetic-network-policy", "source": "resource-network-policy.json", "fields": ["ingress", "egress"]}
+  }
 }

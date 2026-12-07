@@ -2,13 +2,11 @@
   "library-index": {
     "kind": "service",
     "lifecycle": "active",
-    "health": "healthy",
-    "diagnostics": ["ready"]
+    "health": "healthy"
   },
   "library-media": {
     "kind": "storage",
     "lifecycle": "inactive",
-    "health": "unhealthy",
-    "diagnostics": ["dependency_unavailable"]
+    "health": "unhealthy"
   }
 }

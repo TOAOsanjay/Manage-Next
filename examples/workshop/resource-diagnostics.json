@@ -1,0 +1,3 @@
+{
+  "workshop-queue": {"age_seconds": 30, "codes": ["probe_failed", "capacity_low", "restart_observed", "ready"]}
+}
