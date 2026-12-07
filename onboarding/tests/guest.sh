@@ -29,6 +29,18 @@ clean_guest
 msg guest_wrong_host
 "${cli[@]}" install --host-key "$host"
 "${ssh_audit[@]}" 'sudo -n test -f /var/lib/manage-next/k3s-single-server/installed && sudo -n k3s kubectl get nodes -o wide'
+# Verify the actual privileged invocation on the guest, not just translated client output.
+verify_handoff() {
+  "${ssh_audit[@]}" 'sudo -n journalctl _COMM=sudo --no-pager -o cat' |
+    grep -F "COMMAND=/usr/bin/env MANAGE_NEXT_LANG=$1 ./install --accept-single-node"
+}
+language=${MANAGE_NEXT_LANG:-en}
+verify_handoff "$language"
+other=nl
+[[ $language != nl ]] || other=en
+MANAGE_NEXT_LANG="$other" "${cli[@]}" install --host-key "$host"
+verify_handoff "$other"
+"${ssh_audit[@]}" 'sudo -n k3s kubectl wait --for=condition=Ready "node/$(hostname)" --timeout=30s'
 msg guest_ready
 "${cli[@]}" destroy <<< "$(msg approve_destroy name="$name")"
 [[ $(cat "$state/phase") == destroyed ]]
