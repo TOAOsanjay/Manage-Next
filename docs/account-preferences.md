@@ -30,7 +30,7 @@ The version-1 manifest specifies `name`, an exact `readers` grant, and `preferen
 
 Host `account_preferences.create_app(config_path)` at the origin root behind a trusted TLS and authentication gateway that sets WSGI `REMOTE_USER`. Keep the manifest and snapshot off public file routes, in a trusted, solution-owned directory writable by the component for atomic replacement. Writes require a token issued by the running app for that account and document revision. Reload after a stale form or server restart. If the store is unavailable, the page reports the error and does not present defaults as saved choices.
 
-The component uses the saved language on its own page and persists only the optional notification choice for use by a solution. It does not send notifications or change unrelated components.
+The account preferences form saves choices without sending messages. If the solution enables [device notifications](device-notifications.md), the separate **Manage device notifications** page can run synthetic local tests.
 
 ## Verify locally
 

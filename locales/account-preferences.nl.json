@@ -10,6 +10,7 @@
   "required_scope": "Je kunt meldingen over beveiliging en accounttoegang hier niet uitschakelen. Deze pagina slaat voorkeuren op, maar verstuurt geen meldingen.",
   "device_heading": "Alleen op dit apparaat",
   "device_scope": "De lichte of donkere weergave volgt de instelling van je apparaat of browser. Opslaan op deze pagina wijzigt of synchroniseert die instelling niet.",
+  "device_notifications_link": "Apparaatmeldingen beheren",
   "save": "Accountvoorkeuren opslaan",
   "saved": "Accountvoorkeuren opgeslagen.",
   "view_nl": "Bekijk in het Nederlands zonder op te slaan",

@@ -2,5 +2,12 @@
   "version": 1,
   "name": "Workshop",
   "preferences": "account-settings.json",
-  "readers": ["workshop-member", "workshop-guest"]
+  "readers": ["workshop-member", "workshop-guest"],
+  "device_notifications": {
+    "state": "device-settings.json",
+    "accounts": {
+      "workshop-member": ["workshop-phone", "workshop-tablet"],
+      "workshop-guest": ["guest-phone"]
+    }
+  }
 }
