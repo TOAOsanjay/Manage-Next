@@ -32,6 +32,9 @@ class ReconciliationTest(unittest.TestCase):
             self.update(name, "finance.json", readers=[USER])
             self.update(name, "reconciliation.json", readers=[USER], importers=[USER], correctors=[USER],
                         document_readers=[USER], suppliers={"practice-supplier": [USER]})
+        self.update("workshop", "finance.json", costs={"source": "workshop-costs.json",
+                                                       "budget_events": "cost-budget-events.json",
+                                                       "budget_editors": [USER], "max_age_days": 2})
 
     def read(self, name, file):
         return json.loads((self.root / name / file).read_text(encoding="utf-8"))

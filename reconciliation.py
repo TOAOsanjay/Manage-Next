@@ -13,7 +13,7 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 
 from auditlog import load_solution, unique_keys
-from finance import TEST_MODE, _grant, _json, _ledger, _matches, _object, _policy
+from finance import TEST_MODE, _grant, _json, _ledger, _load_finance_solution, _matches, _object, _policy
 from reporting import _instant, solution_path
 
 IMPORT = "finance.reconciliation.imported"
@@ -80,8 +80,7 @@ def _solution(path, actor, action):
     sources = {key: _local(config, value) for key, value in sources.items()}
     journal = _local(config, journal)
     _regular(finance)
-    finance_name, ledger, finance_readers, categories, policy, reviews, *_ = load_solution(
-        finance, "ledger", "categories", "policy", "review_events", "anchor", "period_days", "exporters", "reviewers")
+    finance_name, ledger, finance_readers, _, _, categories, policy, _, _, reviews, _ = _load_finance_solution(finance)
     if actor not in finance_readers:
         raise PermissionError
     if finance_name != name or not isinstance(categories, dict) or not categories or any(
