@@ -1,0 +1,46 @@
+# Sourced infrastructure is never inferred from KUBECONFIG. This script belongs only in the NoCloud test guest.
+set -euo pipefail
+[[ $(hostname) == mn-k3s-podtest && $(cat /var/lib/cloud/data/instance-id) == mn-k3s-podtest ]]
+profile=/root/profile
+. "$profile/messages"
+. "/mnt/test-seed/locale/$language.sh"
+k() { /usr/local/bin/k3s kubectl --kubeconfig=/etc/rancher/k3s/k3s.yaml --request-timeout=30s "$@"; }
+node=$(hostname)
+[[ $(k get nodes -o name) == node/"$node" ]]
+[[ $(k get nodes -l node-role.kubernetes.io/control-plane,node-role.kubernetes.io/etcd -o name) == node/"$node" ]]
+[[ $(stat -c %a /etc/rancher/k3s/k3s.yaml) == 600 ]]
+cluster=$(k get ns kube-system -o jsonpath='{.metadata.uid}')
+"$profile/install" --accept-single-node
+[[ $(k get ns kube-system -o jsonpath='{.metadata.uid}') == "$cluster" ]]
+k create namespace podtest
+p() { k -n podtest "$@"; }
+p apply -f /mnt/test-seed/workload.yaml
+p rollout status deployment/echo --timeout=8m
+mapfile -t pods < <(p get pods -l app=echo -o jsonpath='{range .items[*]}{.metadata.name}{"\n"}{end}')
+[[ ${#pods[@]} == 2 ]]
+ip=$(p get service echo -o jsonpath='{.spec.clusterIP}')
+probe() { curl --noproxy '*' -fsS --max-time 5 "http://$ip/hostname"; }
+answer=$(probe)
+[[ $answer == "${pods[0]}" || $answer == "${pods[1]}" ]]
+printf "$ready_replicas\n" "${pods[@]}" "$answer"
+
+# Hold the replacement Pending: it must not mask a dead Service. Existing pods keep running.
+k cordon "$node"
+(
+    while [[ ! -e /run/podtest-stop ]]; do
+        answer=$(probe) || exit 1
+        [[ $answer == "${pods[0]}" || $answer == "${pods[1]}" ]] || exit 1
+        echo "$answer" >> /run/podtest-samples
+        sleep 0.25
+    done
+) &
+sampler=$!
+p delete pod "${pods[0]}" --timeout=90s
+p wait --for=jsonpath='{.status.phase}'=Pending pod -l app=echo --field-selector=status.phase=Pending --timeout=60s
+for i in {1..5}; do [[ $(probe) == "${pods[1]}" ]]; done
+touch /run/podtest-stop
+wait "$sampler"
+printf "$survivor_result\n" "${pods[0]}" "${pods[1]}" "$(wc -l < /run/podtest-samples)"
+k uncordon "$node"
+p rollout status deployment/echo --timeout=3m
+p get pods -o wide

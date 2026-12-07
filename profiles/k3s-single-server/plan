@@ -1,0 +1,5 @@
+#!/bin/sh
+set -eu
+profile=$(dirname "$0")
+. "$profile/messages"
+printf '%s\n' "$plan_text"

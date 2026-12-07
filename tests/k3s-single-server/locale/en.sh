@@ -1,0 +1,7 @@
+usage='Usage: tests/k3s-single-server/run /path/to/noble-server-cloudimg-amd64.img'
+unexpected_image='Unexpected VM image; see README.'
+booting_guest='Booting fresh Ubuntu VM (%s), no host forwards.'
+guest_exit='Guest exit: %s'
+ready_replicas='Ready replicas: %s %s; Service answered: %s'
+survivor_result='Deleted: %s; surviving HTTP backend: %s; successful transition samples: %s'
+passed='PASS mn-k3s-podtest'

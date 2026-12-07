@@ -44,6 +44,8 @@ The administrator chooses a provider, region and server size. Before incurring c
 
 Target providers: Hetzner Cloud, TransIP OpenStack, Azure, AWS and Infomaniak. The administrator follows the same steps; authentication and provisioning are implemented and tested per provider.
 
+Before ordering a VPS, review the [single-server K3s plan, installation instructions and local pod-loss test](profiles/k3s-single-server/README.md).
+
 ## Design criteria
 
 - Start small on a single VPS. Each additional service needs a demonstrated purpose.

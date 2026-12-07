@@ -1,0 +1,6 @@
+# The caller sets profile to the path of the transferred profile directory.
+case ${MANAGE_NEXT_LANG:-en} in
+    nl) language=nl ;;
+    *) language=en ;;
+esac
+. "$profile/locale/$language.sh"

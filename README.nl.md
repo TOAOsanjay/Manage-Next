@@ -46,6 +46,8 @@ De beheerder kiest een provider, regio en servergrootte. De onboarding toont wel
 
 Doelproviders: Hetzner Cloud, TransIP OpenStack, Azure, AWS en Infomaniak. De stappen voor de beheerder blijven gelijk; authenticatie en provisioning worden per provider geïmplementeerd en getest.
 
+Lees vóór je een VPS bestelt het [K3s-plan voor één server, de installatie-instructies en de lokale poduitvaltest](profiles/k3s-single-server/README.nl.md).
+
 ## Ontwerpcriteria
 
 - Begin met een kleine installatie op één VPS. Extra diensten moeten een aantoonbare reden hebben.
