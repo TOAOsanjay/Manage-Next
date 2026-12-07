@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "name": "Workshop",
+  "journal": "feedback-journal.json",
+  "readers": [
+    "workshop-member",
+    "workshop-reviewer",
+    "workshop-steward"
+  ],
+  "reviewers": [
+    "workshop-reviewer",
+    "workshop-steward"
+  ],
+  "erasers": [
+    "workshop-steward"
+  ],
+  "public_intake": true
+}

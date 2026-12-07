@@ -274,7 +274,7 @@ def local_login(app, user, password, *, catalog=MESSAGES):
     return authenticated
 
 
-def serve_local(app_factory, catalog, language_variable):
+def serve_local(app_factory, catalog, language_variable, *, gateway=local_login):
     lang = os.environ.get(language_variable, "en")
     if lang not in catalog:
         print(catalog["en"]["cli_language"], catalog["nl"]["cli_language"], sep="\n", file=sys.stderr)
@@ -306,7 +306,7 @@ def serve_local(app_factory, catalog, language_variable):
             warnings.simplefilter("error", GetPassWarning)
             password = getpass(messages["cli_password"])
         try:
-            authenticated = local_login(app, args.user, password, catalog=catalog)
+            authenticated = gateway(app, args.user, password, catalog=catalog)
         except ValueError:
             print(messages["cli_credentials"], file=sys.stderr)
             return 2

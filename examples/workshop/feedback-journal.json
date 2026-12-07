@@ -1,0 +1,20 @@
+[
+  {
+    "time": "2026-01-01T10:00:00Z",
+    "actor": "workshop-fixture",
+    "action": "feedback.fixture:workshop-tray",
+    "outcome": "success",
+    "message": "Synthetic tray label is unclear. / Het fictieve baklabel is onduidelijk.",
+    "proposal": "Print the aisle number. / Druk het gangnummer af.",
+    "attachment_redacted": true
+  },
+  {
+    "time": "2026-01-02T10:00:00Z",
+    "actor": "workshop-reviewer",
+    "action": "feedback.decide:workshop-tray",
+    "outcome": "success",
+    "classification": "problem",
+    "decision": "accept",
+    "version": 2
+  }
+]

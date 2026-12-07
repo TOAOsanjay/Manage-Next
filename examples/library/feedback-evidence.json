@@ -1,0 +1,8 @@
+{
+  "library-index": {
+    "reference": "catalog-check-01",
+    "verifier": "catalog-verifier",
+    "review": "6476138906b3ed99ed43027c9aed67c6c1625aa0c61c6770f7b8fcb5cb46106b",
+    "result": "passed"
+  }
+}
