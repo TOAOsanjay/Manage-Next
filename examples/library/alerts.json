@@ -1,0 +1,6 @@
+{
+  "observed_at": "2026-03-05T11:15:00Z",
+  "alerts": [
+    {"name": "Library catalog refresh", "state": "silenced", "incident_id": "LIB-7"}
+  ]
+}
