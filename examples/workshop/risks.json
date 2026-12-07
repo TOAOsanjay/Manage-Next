@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "name": "Workshop",
+  "mode": "synthetic-test-only",
+  "scope": "synthetic-workshop",
+  "readers": ["workshop-reader"],
+  "editors": [],
+  "acceptors": {},
+  "max_acceptance_days": 14,
+  "events": "risk-events.json",
+  "sources": {"observations": "risk-evidence.json"}
+}

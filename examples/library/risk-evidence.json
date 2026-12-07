@@ -1,0 +1,10 @@
+{
+  "mode": "synthetic-test-only",
+  "scope": "synthetic-library",
+  "records": {
+    "levering": {
+      "label": "Verslag van de oefenlevering",
+      "url": "https://library.example.invalid/oefenverslagen/levering"
+    }
+  }
+}

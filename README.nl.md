@@ -48,6 +48,8 @@ Gebruik de [financiële rapporten en gegevens voor belastingvoorbereiding](docs/
 
 Gebruik het [leveranciersregister](docs/supplier-register.nl.md) om contracteinddatums te controleren, gekoppelde risico- en kostengegevens te bekijken en operationele beoordelingsbesluiten vast te leggen.
 
+Gebruik het [risicoregister](docs/risk-register.nl.md) om fictieve risico's en bewijs te bekijken, risico's te herbeoordelen en tijdelijke acceptatie vast te leggen.
+
 Gebruik het [alarmregister](docs/alert-register.nl.md) om een momentopname van de monitoring te bekijken en links naar incidenten te volgen zonder een van beide systemen te wijzigen.
 
 Gebruik de [bouwsteen voor platformmiddelen](docs/platform-resources.nl.md) om fictieve middelen, details, gezondheid en diagnostiek van een oplossing te bekijken zonder verbinding met een actief platform.

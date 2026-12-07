@@ -1,0 +1,17 @@
+[
+  {
+    "scope": "synthetic-library",
+    "time": "2026-07-02T10:00:00Z",
+    "actor": "synthetic-library-recorder",
+    "action": "risks.registered",
+    "outcome": "success",
+    "risk": "delivery",
+    "data": {
+      "title": "Oefenboeken worden te laat geleverd",
+      "description": "Een fictieve leesproef kan niet op tijd beginnen als oefenboeken ontbreken.",
+      "links": ["oefenverslagen:levering"],
+      "level": "low",
+      "review_on": "2026-07-20"
+    }
+  }
+]
