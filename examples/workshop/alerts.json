@@ -1,7 +1,12 @@
 {
   "observed_at": "2026-03-05T11:00:00Z",
-  "alerts": [
-    {"name": "Workshop queue delay", "state": "firing", "incident_id": "WS-14"},
-    {"name": "Workshop backup window", "state": "silenced"}
+  "source_id": "workshop-monitor",
+  "status": "available",
+  "checks": [
+    {"id": "primary", "status": "alerting", "incident_id": "WS-14",
+     "name": "PRIVATE-WORKSHOP-NAME", "details": "PRIVATE-WORKSHOP-DETAILS",
+     "incident_url": "https://private.example.invalid/workshop"},
+    {"id": "backup", "status": "muted", "incident_id": "LIB-7"},
+    {"id": "PRIVATE-UNAPPROVED-CHECK", "status": "alerting", "incident_id": "WS-14"}
   ]
 }
