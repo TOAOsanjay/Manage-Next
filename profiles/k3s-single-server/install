@@ -1,25 +1,28 @@
 #!/bin/sh
 set -eu
 
-fail() { printf '%s\n' "$*" >&2; exit 1; }
+fail() {
+    if [ "${MANAGE_NEXT_LANG:-en}" = nl ]; then printf '%s\n' "$2" >&2; else printf '%s\n' "$1" >&2; fi
+    exit 1
+}
 [ "$#" = 1 ] && [ "$1" = --accept-single-node ] || {
     "$(dirname "$0")/plan" >&2
-    fail 'Geen installatie. Gebruik na akkoord: ./install --accept-single-node'
+    fail 'Not installed. After approval, use: ./install --accept-single-node' 'Geen installatie. Gebruik na akkoord: ./install --accept-single-node'
 }
-[ "$(id -u)" = 0 ] || fail 'Voer de installatie uit als root op de doelnode.'
-[ -d /run/systemd/system ] || fail 'Een Linux-node met systemd is vereist.'
+[ "$(id -u)" = 0 ] || fail 'Run the installer as root on the target node.' 'Voer de installatie uit als root op de doelnode.'
+[ -d /run/systemd/system ] || fail 'A Linux node with systemd is required.' 'Een Linux-node met systemd is vereist.'
 version='v1.37.3+k3s1'
 case $(uname -m) in
     x86_64) asset=k3s; sha=08ff1663d3e1aa392785c3d8928a33b296ccb6753037e00b490ce35a9810ec3c ;;
     aarch64) asset=k3s-arm64; sha=7bbdc4f00188922273a26ab6309a9faa5ae197bd9665a2c30f9449a51693af84 ;;
-    *) fail 'Ondersteund: amd64 of arm64.' ;;
+    *) fail 'Supported architectures: amd64 and arm64.' 'Ondersteund: amd64 of arm64.' ;;
 esac
 
 # Claim only a clean machine; retain the claim across interrupted installs.
 state=/var/lib/manage-next/k3s-single-server
 if [ ! -d "$state" ]; then
     for path in /etc/rancher/k3s /var/lib/rancher/k3s /etc/kubernetes /var/lib/kubelet /usr/local/bin/k3s /etc/systemd/system/k3s*.service; do
-        [ ! -e "$path" ] || fail "Bestaande installatie aangetroffen ($path); niets gewijzigd."
+        [ ! -e "$path" ] || fail "Existing installation found ($path); nothing changed." "Bestaande installatie aangetroffen ($path); niets gewijzigd."
     done
     install -d -m 0700 "$state"
 fi
@@ -30,7 +33,7 @@ if [ ! -f "$state/installed" ]; then
     fetch() { curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --connect-timeout 15 --max-time 300 "$1" -o "$2"; }
     fetch "https://github.com/k3s-io/k3s/releases/download/$version/$asset" "$tmp/k3s"
     fetch "https://raw.githubusercontent.com/k3s-io/k3s/$version/install.sh" "$tmp/installer"
-    (cd "$tmp" && printf '%s  %s\n' "$sha" k3s ed01f89fd977bf20ac1516bbebf8370bf3ddbaa55dac8aba610956a4c78cc00b installer | sha256sum --check --status) || fail 'SHA-256 van K3s of install.sh wijkt af; installatie afgebroken.'
+    (cd "$tmp" && printf '%s  %s\n' "$sha" k3s ed01f89fd977bf20ac1516bbebf8370bf3ddbaa55dac8aba610956a4c78cc00b installer | sha256sum --check --status) || fail 'K3s or install.sh SHA-256 mismatch; installation stopped.' 'SHA-256 van K3s of install.sh wijkt af; installatie afgebroken.'
     install -m 0755 "$tmp/k3s" "$bin.new"
     mv -f "$bin.new" "$bin"
     # The upstream systemd installer persists these server flags for reboot.

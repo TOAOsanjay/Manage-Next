@@ -3,10 +3,10 @@
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd -P)
 profile=$here/../../profiles/k3s-single-server
-base=${1:?Gebruik: tests/k3s-single-server/run /pad/naar/noble-server-cloudimg-amd64.img}
+base=${1:?Usage: tests/k3s-single-server/run /path/to/noble-server-cloudimg-amd64.img}
 base=$(realpath "$base")
 sha=04e8f2461a16a44e78a370284471f29616cdd9baf1893df25807b71f985b6c94
-printf '%s  %s\n' "$sha" "$base" | sha256sum --check --status || { echo 'Onverwachte VM-image; zie README.' >&2; exit 1; }
+printf '%s  %s\n' "$sha" "$base" | sha256sum --check --status || { echo 'Unexpected VM image; see README.' >&2; exit 1; }
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 qemu-img create -q -f qcow2 -F qcow2 -b "$base" "$work/disk" 16G
@@ -28,12 +28,12 @@ GUEST
 xorrisofs -quiet -o "$work/seed.iso" -V cidata -J -r -graft-points \
     "meta-data=$work/meta-data" "user-data=$work/user-data" "install=$profile/install" \
     "plan=$profile/plan" "probe=$here/probe" "workload.yaml=$here/workload.yaml"
-accel=tcg
-[[ -r /dev/kvm && -w /dev/kvm ]] && accel=kvm
+accel=tcg cpu=max
+if [[ -r /dev/kvm && -w /dev/kvm ]]; then accel=kvm cpu=host; fi
 printf 'Booting fresh Ubuntu VM (%s), no host forwards.\n' "$accel"
 # Serial 1 carries only the acceptance transcript, not the cloud-init payload.
 # Limit the lifetime even if the guest cannot boot or power itself off.
-timeout --kill-after=10s 35m qemu-system-x86_64 -accel "$accel" -smp 4 -m 4096 -cpu max \
+timeout --kill-after=10s 35m qemu-system-x86_64 -accel "$accel" -smp 4 -m 4096 -cpu "$cpu" \
     -display none -vga none -monitor none -no-reboot -serial "file:$work/boot.log" -serial stdio \
     -drive "file=$work/disk,format=qcow2,if=virtio" -drive "file=$work/seed.iso,format=raw,media=cdrom,readonly=on" \
     -netdev user,id=net -device virtio-net-pci,netdev=net,romfile= | tee "$work/result"
