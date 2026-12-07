@@ -254,6 +254,9 @@ def local_login(app, user, password, *, catalog=MESSAGES):
         raise ValueError("Choose a username without a colon and a non-empty password.")
     expected = f"{user}:{password}".encode()
 
+    def reauthenticate(candidate):
+        return hmac.compare_digest(expected, f"{user}:{candidate}".encode())
+
     def authenticated(env, start):
         scheme, _, value = env.get("HTTP_AUTHORIZATION", "").partition(" ")
         try:
@@ -265,6 +268,7 @@ def local_login(app, user, password, *, catalog=MESSAGES):
             return reply(start, "401 Unauthorized", messages["sign_in"],
                          headers=[("WWW-Authenticate", f'Basic realm="{messages["realm"]}", charset="UTF-8"')])
         env["REMOTE_USER"] = user
+        env["manage_next.reauthenticate"] = reauthenticate
         return app(env, start)
 
     return authenticated

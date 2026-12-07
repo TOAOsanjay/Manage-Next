@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "name": "Library",
+  "proposals": "status-proposals.json",
+  "readers": [
+    "catalog-reader",
+    "catalog-publisher"
+  ],
+  "publishers": [
+    "catalog-publisher"
+  ]
+}

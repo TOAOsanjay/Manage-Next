@@ -1,0 +1,17 @@
+{
+  "catalog-search": {
+    "incident": "synthetic-catalog-01",
+    "reason": "internal-only-catalog",
+    "public": {
+      "kind": "notice",
+      "en": {
+        "title": "Catalogue search is delayed",
+        "body": "Catalogue searches may take longer than usual. Loans and returns remain available."
+      },
+      "nl": {
+        "title": "Zoeken in de catalogus duurt langer",
+        "body": "Zoeken in de catalogus kan langer duren dan normaal. Lenen en inleveren blijven mogelijk."
+      }
+    }
+  }
+}

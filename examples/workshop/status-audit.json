@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "name": "Workshop",
+  "events": "status-journal.json",
+  "readers": [
+    "workshop-auditor"
+  ]
+}

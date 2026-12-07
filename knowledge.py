@@ -11,10 +11,10 @@ from pathlib import Path
 from re import fullmatch
 from secrets import token_bytes, token_hex
 from string import Template
-from tempfile import NamedTemporaryFile
 from urllib.parse import parse_qs, urlencode
 
 from auditlog import MESSAGES as COMMON_MESSAGES, load_solution, reply, serve_local, unique_keys
+from snapshot import write_snapshot
 
 
 MESSAGES = {
@@ -69,19 +69,6 @@ def _read_catalog(source, *, with_revision):
                     raise ValueError('Invalid translated text')
                 value.encode('utf-8')
     return rows, sha256(raw).hexdigest() if with_revision else None
-
-
-def _save_catalog(source, rows):
-    # Readers observe either the previous complete file or the next complete file.
-    with NamedTemporaryFile(mode='w', encoding='utf-8', dir=source.parent, delete=False) as file:
-        temporary = Path(file.name)
-        try:
-            json.dump(rows, file, ensure_ascii=False, indent=2)
-            file.write('\n')
-            file.close()
-            temporary.replace(source)
-        finally:
-            temporary.unlink(missing_ok=True)
 
 
 def _link(path, lang, key=None):
@@ -270,7 +257,7 @@ def create_app(config_path, *, csrf_secret=None):
                         while key in rows:
                             key = token_hex(16)
                     rows[key] = {**row, 'content': content}
-                    _save_catalog(source, rows)
+                    write_snapshot(source, rows)
                 finally:
                     os.close(directory)
                 return reply(start, '303 See Other', '', headers=[('Location', _link('/', lang, key))])
