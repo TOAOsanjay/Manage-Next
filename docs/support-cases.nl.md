@@ -50,3 +50,22 @@ Houd de eenmalige waarde bij inname net zo geheim als het token. Ontvangstbewijs
 Maak een **Antwoord aan de verzoeker** en bevestig de lokale bezorging. Alleen na bevestigde ontvangst verschijnt dit antwoord in het gesprek. Gewone uitgaande berichten, ook na ontvangst, en interne notities blijven besloten. De wachtrij toont de ingestelde ontvanger apart van tijdstip en resultaat van de laatste lokale poging. Geen van beide is een livecontrole.
 
 Voer `python3 -m unittest discover -s tests -p test_support_cases.py` uit voor beide taalpaden, ondertekende inname, contactlimieten en de lokale bezorgoefening. Er is geen publieke server of externe bezorging bij betrokken.
+
+## Bewaarbeleid vooraf controleren en toepassen op een wegwerpkopie
+
+De voorbeelden bevatten **geen bewaarbeleid en geen behandelaar met verwijderrechten**. Laat de eigenaar van de testgegevens uitdrukkelijk een bewaartermijn voor deze dienst kiezen. Voeg alleen in de privékopie `retention` toe aan de rechten van de aangewezen behandelaar en een object `retention` op het hoogste niveau van de oplossingsconfiguratie:
+
+| Veld | Vereiste waarde |
+| --- | --- |
+| `scope` | De exacte scope van deze oplossing. |
+| `approval` | `synthetic-test-only`: toestemming voor deze test, geen goedkeuring voor productie. |
+| `days` | Een positief geheel getal voor deze test. Tel volledige perioden van 24 uur vanaf de **laatste overgang naar Opgelost**, niet vanaf de aanmaak. |
+| `holds` | Lijst met zaaknummers waarvoor een juridische bewaarplicht geldt; geef uitdrukkelijk `[]` op als er geen zijn. |
+
+Gebruik `support_retention.create_app(config_path)` binnen hetzelfde proces; de adapter is niet op een server aangesloten. Geef de aangemelde behandelaar door via de vertrouwde `REMOTE_USER`, niet via de JSON-inhoud. Wijzig de configuratie terwijl de testomgeving niet in gebruik is. Stop de lokale ontvangers en laat ze uit tot de bevestigde actie is voltooid. Beide aanroepen gebruiken `application/json`; voeg `?lang=nl` toe voor Nederlands.
+
+1. Stuur `POST /preview` met `{"limit": 1}` (toegestaan: 1–100). Controleer het UTC-tijdstip `as_of`, de testtermijn `days` en de selectie `cases`, met de langst afgesloten zaak eerst. Het logboek vermeldt wie welke zaaknummers heeft bekeken; zaakinhoud en postvakken veranderen niet. Open zaken, zaken in behandeling, zaken met bewaarplicht en te recent opgeloste zaken vallen buiten de selectie.
+2. Om **alleen** die zaken te verwijderen, stuurt dezelfde behandelaar `POST /apply` met `{"confirm": "<voorbeeld-ID>"}` en de ontvangen waarde van `preview`. Na een nieuw voorbeeld, een tussentijdse zaakwijziging of gewijzigd beleid moet je de selectie opnieuw controleren. Dezelfde voltooide actie opnieuw bevestigen selecteert nooit de volgende groep.
+3. Bij een onderbreking na bevestiging zijn de zaken al ontoegankelijk. Laat de ontvanger uit, herstel zo nodig het testpostvak en herhaal **dezelfde bevestiging** om de verwijdering af te ronden. Zolang die niet klaar is, kun je geen nieuw voorbeeld opvragen. Pas na een voltooiingsbericht zijn ook de geselecteerde postvakberichten verwijderd.
+
+Zaaktekst, reacties, conceptberichten, kopieën bij de ontvanger en toegangsgegevens van de verzoeker verdwijnen uit de huidige testopslag. Markeringen zonder zaakinhoud bewaren de berichtnummers van andere zaken en voorkomen dat een oud ontvangstbewijs opnieuw toegang geeft. Het auditlogboek bewaart zaak- en groepsnummers, uitvoerder, tijdstip en resultaat. Dit is logische verwijdering, geen veilige vernietiging van schijfgegevens of back-ups. Er is geen planner, publieke route of verwijdering in productie.

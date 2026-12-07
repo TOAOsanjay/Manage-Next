@@ -120,6 +120,8 @@ def create_app(config_path, signing_key, *, clock=time.time):
                     digest = sha256(token.encode()).hexdigest()
                     case = cases.get(key)
                     if case is None:
+                        if any(e['action'] == f'support.retired:{key}' for e in events):
+                            return respond('403 Forbidden', 'access_denied')
                         record = dict(subject=data['subject'], description=data['description'], expires=now + LIFETIME,
                                       capability_hash=digest)
                         workflow._record(events, cases, key, action, action, record, now=now)

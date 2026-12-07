@@ -22,6 +22,7 @@ from support_case_receiver import Receiver
 from support_case_register import create_app
 from support_cases import SupportCases
 from support_intake import create_app as intake_app
+from support_retention import create_app as retention_app
 
 ROOT = Path(__file__).resolve().parents[1]
 PASSWORD = 'exercise-only'
@@ -360,6 +361,159 @@ class SupportCaseTests(unittest.TestCase):
                 for action in ('reply', 'send'):
                     self.assertNotIn(action, self.forms(detail, **opts))
                 self.assertEqual(self.api(route, **access), {**baseline, 'read_only': True, 'state': closed})
+
+    def retention(self, app, path, body, actor, lang, status):
+        raw = json.dumps(body).encode()
+        env = dict(PATH_INFO=path, REQUEST_METHOD='POST', QUERY_STRING='lang=' + lang,
+                   REMOTE_USER=actor, CONTENT_TYPE='application/json', CONTENT_LENGTH=str(len(raw)))
+        env['wsgi.input'] = BytesIO(raw)
+        response = []
+        result = json.loads(b''.join(app(env, lambda s, h: response.extend((int(s[:3]), dict(h))))))
+        self.assertEqual((response[0], response[1]['Content-Language']), (status, lang), result)
+        return result
+
+    def test_retention_selects_only_confirmed_closed_cases_and_cleans_related_data(self):
+        for solution, lang, days, preview_text, complete, denied in (
+                ('workshop', 'en', 1, 'No case data', 'Retention complete', 'explicit synthetic'),
+                ('library', 'nl', 7, 'geen zaakgegevens', 'bewaarbeleid is toegepast', 'expliciet bewaarbeleid')):
+            with self.subTest(solution=solution):
+                opts = dict(solution=solution, lang=lang)
+                config = self.config[solution]
+                other = SupportCases(self.config['library' if solution == 'workshop' else 'workshop'])
+                other_before = other.journal.read_bytes()
+                w = SupportCases(config)
+                actor = solution + '-operator'
+                cfg = json.loads(config.read_text())
+                cfg['operators'][actor].append('retention')
+                config.write_text(json.dumps(cfg))
+                now = 2_000_000_000
+                cutoff = now - days * 86400
+                app = retention_app(config, clock=lambda: now)
+
+                def preview(limit=1, status=200, user=actor):
+                    return self.retention(app, '/preview', dict(limit=limit), user, lang, status)
+
+                def apply(batch, status=200, user=actor):
+                    return self.retention(app, '/apply', dict(confirm=batch), user, lang, status)
+
+                self.assertIn(denied, preview(status=409)['message'])
+                preview(user=solution + '-handler', status=403)
+                for limit in (True, 0, 101):
+                    preview(limit, status=400)
+                apply('a' * 32, status=409)
+                data = dict(request='1' * 64, subject='Erase this subject', description='Erase this body')
+                receipt = self.api('/intake', data, sign=True, status=201, **opts)
+                key = receipt['case']
+                route = '/cases/' + key
+                self.api('/conversation/' + key, dict(request='a' * 32, text='Erase this question'),
+                         token=receipt['token'], status=201, **opts)
+                self.submit(route, 'reply', dict(text='Erase this reply'), **opts)
+                with self.receiver(w, LostAcknowledgment):
+                    self.submit(route, 'send', {'password': PASSWORD}, **opts)
+                def create(subject):
+                    return urlsplit(self.create(subject, **opts)).path.rsplit('/', 1)[1]
+
+                held, opened, second, fresh, reopened = map(create, ('Held', 'Open', 'Second', 'Fresh', 'Resumed'))
+                self.submit('/cases/' + held, 'compose', dict(text='Keep this delivery'), **opts)
+                with self.receiver(w):
+                    self.submit('/cases/' + held, 'send', {'password': PASSWORD}, **opts)
+                self.submit('/cases/' + opened, 'link', dict(related=key), **opts)
+                events, cases = w.load()
+                for target, closed in ((key, cutoff - 1), (held, cutoff - 2), (second, cutoff),
+                                       (fresh, cutoff + 1), (reopened, cutoff - 3)):
+                    for state in ('in-progress', 'resolved'):
+                        w._record(events, cases, target, actor, 'status', dict(state=state), now=closed)
+                w._record(events, cases, reopened, actor, 'status', dict(state='in-progress'), now=cutoff)
+                survivors = {k: cases[k].history for k in (held, opened, second, fresh, reopened)}
+                policy = dict(scope=solution, approval='synthetic-test-only', days=days, holds=[held])
+                for invalid in ({**policy, 'scope': other.scope}, {**policy, 'approval': 'production'},
+                                {**policy, 'days': False}, {**policy, 'holds': None}):
+                    config.write_text(json.dumps({**cfg, 'retention': invalid}))
+                    preview(status=409)
+                cfg['retention'] = policy
+                config.write_text(json.dumps(cfg))
+                plan = preview()
+                self.assertEqual(plan['cases'], [key])
+                self.assertIn(preview_text, plan['message'])
+                self.assertEqual(w.load()[1], cases)
+                batch = plan['preview']
+                apply(batch, status=403, user=solution + '-reader')
+                cfg['operators'][solution + '-sender'].append('retention')
+                config.write_text(json.dumps(cfg))
+                apply(batch, status=409, user=solution + '-sender')
+                policy['holds'].append(key)
+                config.write_text(json.dumps(cfg))
+                apply(batch, status=409)
+                self.assertEqual(preview()['cases'], [second])
+                policy['holds'].remove(key)
+                config.write_text(json.dumps(cfg))
+                apply(batch, status=409)
+                batch = preview()['preview']
+                with self.receiver(w):
+                    apply(batch, status=409)
+                self.assertEqual(w.load()[1], cases)
+                with closing(sqlite3.connect(w.outbox)) as db:
+                    self.assertEqual(db.execute('SELECT count(*) FROM messages').fetchone()[0], 2)
+                self.assertIn(complete, apply(batch)['message'])
+                archived, remaining = w.load()
+                self.assertEqual({k: c.history for k, c in remaining.items()}, survivors)
+                self.assertEqual(remaining[held].messages, cases[held].messages)
+                self.assertFalse(remaining[opened].related)
+                self.assertEqual(self.request('/cases/' + opened, **opts)[0], 200)
+                self.assertEqual(self.request(route, **opts)[0], 404)
+                self.api('/conversation/' + key, token=receipt['token'], status=403, **opts)
+                self.api('/intake', data, sign=True, status=403, **opts)
+                for secret in ('Erase this', cases[key].capability_hash):
+                    self.assertNotIn(secret, w.journal.read_text())
+                with closing(sqlite3.connect(w.outbox)) as db:
+                    self.assertEqual([json.loads(r[0])['case'] for r in db.execute('SELECT payload FROM messages')],
+                                     [held])
+                self.assertEqual([e['action'].split(':')[0] for e in archived
+                                  if e['action'].endswith(':' + batch)], ['support.preview', 'support.purge',
+                                                                          'support.purged'])
+                self.assertEqual(apply(batch)['cases'], [key])
+                self.assertEqual(w.load()[0], archived)
+                next_plan = preview()
+                self.assertEqual(next_plan['cases'], [second])
+                apply(next_plan['preview'])
+                self.assertEqual(preview()['cases'], [])
+                self.assertEqual(other.journal.read_bytes(), other_before)
+
+    def test_retention_reopen_invalidates_preview_and_interrupted_cleanup_resumes(self):
+        config = self.config['workshop']
+        w = SupportCases(config)
+        actor = 'workshop-operator'
+        cfg = json.loads(config.read_text())
+        cfg['operators'][actor].append('retention')
+        cfg['retention'] = dict(scope=w.scope, approval='synthetic-test-only', days=1, holds=[])
+        config.write_text(json.dumps(cfg))
+        app = retention_app(config, clock=lambda: 2_000_000_000)
+        route = self.create()
+        key = route.rsplit('/', 1)[1]
+        self.submit(route, 'compose', dict(text='Local copy'))
+        with self.receiver(w):
+            self.submit(route, 'send', {'password': PASSWORD})
+        def transition(state):
+            events, cases = w.load()
+            w._record(events, cases, key, actor, 'status', dict(state=state), now=1_900_000_000)
+        def call(route, status=200, **body):
+            return self.retention(app, route, body, actor, 'en', status)
+        transition('in-progress')
+        transition('resolved')
+        batch = call('/preview', limit=10)['preview']
+        transition('in-progress')
+        call('/apply', 409, confirm=batch)
+        transition('resolved')
+        batch = call('/preview', limit=10)['preview']
+        with closing(sqlite3.connect(w.outbox)) as db:
+            db.execute('BEGIN IMMEDIATE')
+            call('/apply', 503, confirm=batch)
+            self.assertEqual(db.execute('SELECT count(*) FROM messages').fetchone()[0], 1)
+            call('/preview', 409, limit=1)
+        self.assertNotIn(key, w.load()[1])
+        self.assertEqual(call('/apply', confirm=batch)['cases'], [key])
+        with closing(sqlite3.connect(w.outbox)) as db:
+            self.assertEqual(db.execute('SELECT count(*) FROM messages').fetchone()[0], 0)
 
 
 if __name__ == '__main__':
