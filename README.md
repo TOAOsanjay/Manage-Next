@@ -68,7 +68,7 @@ Use the [feedback inbox](docs/feedback.md) to submit feedback, review proposals 
 
 Use the [local service status workflow](docs/service-status.md) to review both translations before publishing a notice, suppressing a proposal or withdrawing published copy.
 
-Use the [change-decision register](docs/change-decisions.md) to review synthetic proposals, reserve windows, record outcomes and decide separately whether rollback is warranted.
+Use the [change dossier register](docs/change-decisions.md) to record synthetic change proposals, notes and links, check and reserve windows, record decisions and outcomes, and review and close dossiers without executing changes.
 
 Use the [local publication workflow](docs/publications.md) to draft bilingual copy, obtain an independent review, and schedule dispatch to a synthetic provider.
 
