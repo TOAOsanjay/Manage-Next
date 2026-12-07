@@ -1,13 +1,16 @@
 # Sourced infrastructure is never inferred from KUBECONFIG. This script belongs only in the NoCloud test guest.
 set -euo pipefail
 [[ $(hostname) == mn-k3s-podtest && $(cat /var/lib/cloud/data/instance-id) == mn-k3s-podtest ]]
+profile=/root/profile
+. "$profile/messages"
+. "/mnt/test-seed/locale/$language.sh"
 k() { /usr/local/bin/k3s kubectl --kubeconfig=/etc/rancher/k3s/k3s.yaml --request-timeout=30s "$@"; }
 node=$(hostname)
 [[ $(k get nodes -o name) == node/"$node" ]]
 [[ $(k get nodes -l node-role.kubernetes.io/control-plane,node-role.kubernetes.io/etcd -o name) == node/"$node" ]]
 [[ $(stat -c %a /etc/rancher/k3s/k3s.yaml) == 600 ]]
 cluster=$(k get ns kube-system -o jsonpath='{.metadata.uid}')
-/root/install --accept-single-node
+"$profile/install" --accept-single-node
 [[ $(k get ns kube-system -o jsonpath='{.metadata.uid}') == "$cluster" ]]
 k create namespace podtest
 p() { k -n podtest "$@"; }
@@ -19,7 +22,7 @@ ip=$(p get service echo -o jsonpath='{.spec.clusterIP}')
 probe() { curl --noproxy '*' -fsS --max-time 5 "http://$ip/hostname"; }
 answer=$(probe)
 [[ $answer == "${pods[0]}" || $answer == "${pods[1]}" ]]
-printf 'Ready replicas: %s %s; Service answered: %s\n' "${pods[@]}" "$answer"
+printf "$ready_replicas\n" "${pods[@]}" "$answer"
 
 # Hold the replacement Pending: it must not mask a dead Service. Existing pods keep running.
 k cordon "$node"
@@ -37,7 +40,7 @@ p wait --for=jsonpath='{.status.phase}'=Pending pod -l app=echo --field-selector
 for i in {1..5}; do [[ $(probe) == "${pods[1]}" ]]; done
 touch /run/podtest-stop
 wait "$sampler"
-printf 'Deleted: %s; surviving HTTP backend: %s; successful transition samples: %s\n' "${pods[0]}" "${pods[1]}" "$(wc -l < /run/podtest-samples)"
+printf "$survivor_result\n" "${pods[0]}" "${pods[1]}" "$(wc -l < /run/podtest-samples)"
 k uncordon "$node"
 p rollout status deployment/echo --timeout=3m
 p get pods -o wide

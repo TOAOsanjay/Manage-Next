@@ -1,0 +1,36 @@
+#!/bin/bash
+set -euo pipefail
+here=$(cd "$(dirname "$0")" && pwd -P)
+profile=$here/../../profiles/k3s-single-server
+keys() { sed -n 's/^\([a-z_]*\)=.*/\1/p' "$1" | sort; }
+for directory in "$profile/locale" "$here/locale"; do
+    diff -u <(keys "$directory/en.sh") <(keys "$directory/nl.sh")
+    declare -A original=()
+    . "$directory/en.sh"
+    while read -r key; do original[$key]=${!key}; unset "$key"; done < <(keys "$directory/en.sh")
+    . "$directory/nl.sh"
+    for key in "${!original[@]}"; do
+        [[ -n ${!key} && -n ${original[$key]} && ${!key} != "${original[$key]}" ]]
+        # Every format argument in English must also be present in Dutch.
+        diff <(grep -o '%[sd]' <<< "${original[$key]}" || :) <(grep -o '%[sd]' <<< "${!key}" || :)
+    done
+done
+# Keep the acceptance commands in both operator guides in sync.
+commands() { sed -n '/^```sh$/,/^```$/{ /^```/!p; }' "$1" | sed 's/^MANAGE_NEXT_LANG=nl //'; }
+for doc in "$profile/README.md" "$profile/README.nl.md"; do
+    [[ -s $doc && -n $(commands "$doc") ]]
+    grep -Fq '](README.md)' "$doc"
+    grep -Fq '](README.nl.md)' "$doc"
+done
+diff -u <(commands "$profile/README.md") <(commands "$profile/README.nl.md")
+rejected() { local result; if result=$("$@" 2>&1); then return 1; fi; printf '%s\n' "$result"; }
+for language in en nl; do
+    if [[ $language == en ]]; then unset MANAGE_NEXT_LANG; else export MANAGE_NEXT_LANG=nl; fi
+    . "$profile/locale/$language.sh"
+    . "$here/locale/$language.sh"
+    [[ $("$profile/plan") == "$plan_text" ]]
+    [[ $(rejected "$profile/install") == "$plan_text"$'\n'"$consent_required" ]]
+    if [[ $EUID != 0 ]]; then [[ $(rejected "$profile/install" --accept-single-node) == "$root_required" ]]; fi
+    [[ $(rejected "$here/run") == "$usage" ]]
+    [[ $(rejected "$here/run" /dev/null) == "$unexpected_image" ]]
+done

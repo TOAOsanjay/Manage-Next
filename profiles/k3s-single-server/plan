@@ -1,30 +1,5 @@
 #!/bin/sh
-if [ "${MANAGE_NEXT_LANG:-en}" != nl ]; then
-    cat <<'PLAN'
-K3s on one VPS — the same server runs the control plane and your workloads.
-Allow at least 2 vCPUs and 2 GiB of RAM for K3s, plus capacity for your workloads and an SSD for etcd. This profile does not provision provider resources.
-
-What happens if something fails?
-• One pod fails: another healthy replica behind the same Service can handle new requests. An in-flight request may fail.
-• The VPS fails: all replicas and the control plane go down together. There is no second VPS.
-• The control plane fails: there is no second API server or datastore member to accept changes or replace pods.
-• The network connection fails: there is no second route to the service. Replicas do not make local storage redundant either.
-
-This is not a highly available cluster. It starts with one embedded-etcd member so servers can join this same cluster later. No additional nodes are provisioned now.
-Restrict inbound traffic before deployment: allow SSH only from the management address and keep cluster ports private. Review this plan before approving deployment or costs.
-PLAN
-    exit
-fi
-cat <<'PLAN'
-K3s op één VPS — één server draait het control plane én de workloads.
-Reserveer minstens 2 vCPU en 2 GiB RAM voor K3s, plus ruimte voor je workloads en een SSD voor etcd. Dit profiel maakt geen providerresources aan.
-
-Wat gebeurt er bij uitval?
-• Eén pod valt weg: bij meerdere gezonde replica’s achter dezelfde Service kan een andere pod nieuwe verzoeken afhandelen. Een lopend verzoek kan mislukken.
-• De VPS valt weg: alle replica’s en het control plane vallen tegelijk uit. Er is geen tweede VPS.
-• Het control plane valt weg: er is geen tweede API-server of datastorelid om wijzigingen of herstel van pods over te nemen.
-• De netwerkverbinding valt weg: er is geen tweede route naar de dienst. Replica’s maken lokale opslag evenmin redundant.
-
-Dit is geen hoogbeschikbaar cluster. We starten met één embedded-etcd-lid; later kunnen servers aan hetzelfde cluster worden toegevoegd. Er worden nu geen extra nodes ingericht.
-Beperk toegang tot de node vooraf met een firewall: alleen SSH vanaf het beheeradres; stel de clusterpoorten niet publiek open. Beoordeel dit plan vóór je akkoord geeft voor uitrol en kosten.
-PLAN
+set -eu
+profile=$(dirname "$0")
+. "$profile/messages"
+printf '%s\n' "$plan_text"
