@@ -1,0 +1,23 @@
+{
+  "heading": "Mijn account",
+  "account": "Aangemeld als",
+  "profile_heading": "Profiel",
+  "display_name": "Weergavenaam (verplicht)",
+  "save": "Weergavenaam opslaan",
+  "saved": "Weergavenaam opgeslagen.",
+  "activity_heading": "Recente activiteiten",
+  "activity_scope": "Toont alleen je recente aanmeldingen en profielwijzigingen uit de activiteitenbron, per datum (UTC).",
+  "sign_in": "Aangemeld",
+  "profile_updated": "Profiel gewijzigd",
+  "activity_empty": "Geen recente activiteiten vastgelegd.",
+  "activity_unavailable": "Recente activiteiten zijn tijdelijk niet beschikbaar. Probeer het later opnieuw.",
+  "profile_unavailable": "Je profiel is tijdelijk niet beschikbaar. Probeer het later opnieuw.",
+  "profile_missing": "Voor dit account is geen profiel ingesteld.",
+  "save_unavailable": "De weergavenaam is niet opgeslagen. Probeer het later opnieuw.",
+  "invalid_request": "Ongeldig profielverzoek. Open Mijn account en probeer het opnieuw.",
+  "invalid_csrf": "Dit formulier kon niet worden gecontroleerd. Vernieuw Mijn account en probeer het opnieuw.",
+  "invalid_name": "Vul een weergavenaam van maximaal {limit} tekens in, zonder regeleinden of stuurtekens.",
+  "profile_changed": "De weergavenaam is gewijzigd sinds je deze pagina opende. Vernieuw Mijn account voordat je verdergaat.",
+  "cli_help": "Gebruik: python3 personal_profile.py CONFIG --user USER [--port PORT]\nOpen lokaal een persoonlijk profiel en activiteitenoverzicht met een fictief account.\n",
+  "cli_language": "PERSONAL_PROFILE_LANG moet en of nl zijn."
+}

@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "name": "Workshop",
+  "profiles": "personal-names.json",
+  "activity": "personal-activity.json",
+  "readers": ["workshop-member", "workshop-guest"]
+}
