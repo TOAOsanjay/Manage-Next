@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="$lang">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>$heading · $solution</title>
+  <style>
+    :root { color-scheme: light dark; font: 100%/1.5 system-ui, sans-serif; }
+    body { max-inline-size: 70ch; margin: auto; padding: clamp(1rem, 5vw, 4rem); overflow-wrap: anywhere; }
+    h1 { margin: 0; font-size: 1.75rem; line-height: 1.25; }
+    h2 { margin: 0 0 .5rem; font-size: 1.25rem; }
+    section, footer { margin-block-start: 1.5rem; padding-block-start: 1rem; border-block-start: 1px solid GrayText; }
+    form { max-inline-size: 36ch; }
+    label, input { display: block; }
+    input, button { box-sizing: border-box; min-block-size: 3rem; padding: .5rem; font: inherit; }
+    input { inline-size: 100%; margin-block: .25rem .75rem; }
+    button { padding-inline: 1rem; }
+    #name-error { margin-block: .25rem; font-weight: 600; }
+    ol { padding-inline-start: 1.5rem; }
+    li + li { margin-block-start: .5rem; }
+    time { font-variant-numeric: tabular-nums; }
+    a { display: inline-flex; align-items: center; min-block-size: 3rem; text-underline-offset: .2em; }
+    :focus-visible { outline: 2px solid Highlight; outline-offset: 3px; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>$heading · $solution</h1>
+      <p>$account: <bdi>$user</bdi></p>
+    </header>
+    <section>
+      <h2>$profile_heading</h2>
+      $profile
+    </section>
+    <section>
+      <h2>$activity_heading</h2>
+      <p>$activity_scope</p>
+      $activity
+    </section>
+  </main>
+  <footer><a href="$other_url" lang="$other" hreflang="$other">$other_label</a></footer>
+</body>
+</html>

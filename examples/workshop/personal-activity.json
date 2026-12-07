@@ -1,0 +1,9 @@
+{
+  "workshop-member": [
+    {"date": "2026-01-08", "kind": "profile_updated"},
+    {"date": "2026-01-09", "kind": "sign_in"}
+  ],
+  "workshop-guest": [
+    {"date": "2026-01-11", "kind": "sign_in"}
+  ]
+}

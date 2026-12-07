@@ -1,0 +1,23 @@
+{
+  "heading": "My account",
+  "account": "Signed in as",
+  "profile_heading": "Profile",
+  "display_name": "Display name (required)",
+  "save": "Save display name",
+  "saved": "Display name saved.",
+  "activity_heading": "Recent activity",
+  "activity_scope": "Shows only your recent sign-ins and profile changes from the activity source, by date (UTC).",
+  "sign_in": "Signed in",
+  "profile_updated": "Profile changed",
+  "activity_empty": "No recent activity recorded.",
+  "activity_unavailable": "Recent activity is temporarily unavailable. Try again later.",
+  "profile_unavailable": "Your profile is temporarily unavailable. Try again later.",
+  "profile_missing": "No profile is configured for this account.",
+  "save_unavailable": "The display name was not saved. Try again later.",
+  "invalid_request": "Invalid profile request. Open My account and try again.",
+  "invalid_csrf": "This form could not be verified. Reload My account and try again.",
+  "invalid_name": "Enter a display name of up to {limit} characters without line breaks or control characters.",
+  "profile_changed": "The display name changed since you opened this page. Reload My account before editing again.",
+  "cli_help": "Usage: python3 personal_profile.py CONFIG --user USER [--port PORT]\nOpen a local personal profile and activity view with a synthetic account.\n",
+  "cli_language": "PERSONAL_PROFILE_LANG must be en or nl."
+}

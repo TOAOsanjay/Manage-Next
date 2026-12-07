@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "name": "Library",
+  "profiles": "personal-names.json",
+  "activity": "personal-activity.json",
+  "readers": ["catalog-member", "catalog-guest"]
+}
