@@ -68,6 +68,8 @@ Gebruik [plannen en limieten](docs/plans-and-limits.nl.md) om fictieve plannen t
 
 Gebruik de [kenniscatalogus voor ondersteuning](docs/support-knowledge.nl.md) om gepubliceerde artikelen te lezen en antwoordsjablonen te hergebruiken, of om ze met redactierechten te bewerken en te publiceren.
 
+Gebruik het [register voor ondersteuningszaken](docs/support-cases.nl.md) om fictieve zaken te behandelen, verwante zaken te koppelen en lokale berichtbezorging te bevestigen.
+
 Gebruik de [feedbackinbox](docs/feedback.nl.md) om feedback in te dienen, voorstellen te beoordelen en een menselijk besluit te onderscheiden van bewijs van oplevering.
 
 Gebruik het [lokale proces voor dienststatus](docs/service-status.nl.md) om beide vertalingen te beoordelen voordat je een melding publiceert, een voorstel onderdrukt of een publicatie intrekt.

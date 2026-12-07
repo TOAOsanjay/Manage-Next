@@ -66,6 +66,8 @@ Use [plans and limits](docs/plans-and-limits.md) to compare synthetic plans, pre
 
 Use the [support knowledge catalog](docs/support-knowledge.md) to read published articles and reuse response templates, or edit and publish them with the editor grant.
 
+Use the [support case register](docs/support-cases.md) to triage synthetic cases, link related cases and confirm local message delivery.
+
 Use the [feedback inbox](docs/feedback.md) to submit feedback, review proposals and distinguish a human decision from evidence of delivery.
 
 Use the [local service status workflow](docs/service-status.md) to review both translations before publishing a notice, suppressing a proposal or withdrawing published copy.

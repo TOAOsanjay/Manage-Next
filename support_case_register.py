@@ -1,0 +1,223 @@
+"""Private WSGI queue and case detail for synthetic support operations."""
+
+import json
+import sys
+from hashlib import sha256
+from html import escape
+from pathlib import Path
+from re import fullmatch
+from string import Template
+
+from account_forms import account_csrf, read_form
+from auditlog import MESSAGES as COMMON, reply, serve_local
+from support_cases import CASE_ID, FIELDS, LIMITS, MESSAGE_ID, NEXT, SOURCE_ERRORS, SupportCases, matches, valid_text
+
+MESSAGES = {lang: {**common, **json.loads((Path(__file__).with_name('locales') /
+            f'support-cases.{lang}.json').read_text(encoding='utf-8'))} for lang, common in COMMON.items()}
+REQUIRED = {'action', 'revision', 'token'}
+OPTIONAL = {field for fields in FIELDS.values() for field in fields}
+
+
+def _url(lang, key=''):
+    return (f'/cases/{key}' if key else '/') + ('?lang=nl' if lang == 'nl' else '')
+
+
+def _context(key, action, revision):
+    return sha256(f'{key}:{action}:{revision}'.encode()).hexdigest()
+
+
+def _form(url, m, action, revision, token, *, options=(), message=''):
+    ident = f'{action}-{message}' if message else action
+    hidden = {'action': action, 'revision': revision, 'token': token}
+    if message:
+        hidden['message'] = message
+    controls = [f'<input type="hidden" name="{key}" value="{value}">' for key, value in hidden.items()]
+    for key in FIELDS[action]:
+        if key == 'message':
+            continue
+        label = f'<label for="{ident}-{key}">{m[key]}</label>'
+        attr = f'id="{ident}-{key}" name="{key}" required'
+        if key in ('assignee', 'state', 'related'):
+            choices = ''.join(f'<option value="{escape(value)}">{escape(text)}</option>' for value, text in options)
+            item = f'<select {attr}><option value="">{m["choose"]}</option>{choices}</select>'
+        elif key == 'password':
+            item = f'<input {attr} type="password" maxlength="256" autocomplete="current-password">'
+        elif key == 'subject':
+            item = f'<input {attr} maxlength="{LIMITS[key]}">'
+        else:
+            item = f'<textarea {attr} rows="3" maxlength="{LIMITS[key]}"></textarea>'
+        controls.extend((label, item))
+    heading = m['form_' + action].format(message=message)
+    return (f'<form method="post" action="{url}" aria-labelledby="form-{ident}"><fieldset>'
+            f'<legend id="form-{ident}">{heading}</legend>{"".join(controls)}'
+            f'<button type="submit">{m["submit_" + action]}</button></fieldset></form>')
+
+
+def _queue(cases, lang, m):
+    if not cases:
+        return f'<p>{m["empty"]}</p>'
+    rows = ''.join(f'<tr><th scope="row"><a href="{_url(lang, key)}">{key}</a></th>'
+                   f'<td>{m[case.state]}</td></tr>' for key, case in reversed(cases.items()))
+    return (f'<table><caption>{m["queue_caption"]}</caption><thead><tr><th scope="col">{m["case_id"]}</th>'
+            f'<th scope="col">{m["state"]}</th></tr></thead><tbody>{rows}</tbody></table>')
+
+
+def _details(workflow, cases, key, lang, m, user, form):
+    case = cases[key]
+    assignment = escape(case.assignee) if case.assignee else m['unassigned']
+    parts = [f'<dl><dt>{m["case_id"]}</dt><dd>{key}</dd><dt>{m["state"]}</dt><dd>{m[case.state]}</dd>'
+             f'<dt>{m["assignee"]}</dt><dd>{assignment}</dd></dl>',
+             f'<h2>{m["description_heading"]}</h2><p class="prose">{escape(case.description)}</p>']
+    if workflow.allowed(user, 'assign'):
+        assignees = [(ident, ident) for ident in workflow.assignees if ident != case.assignee]
+        if assignees:
+            parts.append(form('assign', options=assignees))
+        parts.append(form('status', options=[(state, m[state]) for state in NEXT[case.state]]))
+
+    parts.append(f'<section><h2>{m["related_heading"]}</h2>')
+    if case.related:
+        links = ''.join(f'<li><a href="{_url(lang, ident)}">{escape(cases[ident].subject)} · {ident}</a></li>'
+                        for ident in sorted(case.related))
+        parts.append(f'<ul>{links}</ul>')
+    else:
+        parts.append(f'<p>{m["no_links"]}</p>')
+    if workflow.allowed(user, 'link'):
+        options = [(ident, f'{other.subject} · {ident}') for ident, other in cases.items()
+                   if ident != key and ident not in case.related]
+        if options:
+            parts.append(form('link', options=options))
+    parts.append('</section>')
+
+    parts.append(f'<section><h2>{m["messages_heading"]}</h2>')
+    for ident, message in case.messages.items():
+        destination = message['destination']
+        parts.append(f'<h3>{m["message_number"].format(message=ident)}</h3>'
+                     f'<p>{m[message["state"]]} · <code>{destination}</code></p>'
+                     f'<p class="prose">{escape(message["text"])}</p>')
+        if message['state'] != 'accepted' and workflow.allowed(user, 'send'):
+            if destination == workflow.destination:
+                parts.append(form('send', message=ident))
+            else:
+                parts.append(f'<p>{m["invalid_message"]}</p>')
+    if not case.messages:
+        parts.append(f'<p>{m["no_messages"]}</p>')
+    if workflow.allowed(user, 'compose'):
+        parts.append(f'<p>{m["delivery_boundary"]} <code>{workflow.destination}</code>.</p>')
+        parts.append(form('compose'))
+    parts.append('</section>')
+
+    parts.append(f'<section><h2>{m["history"]}</h2>')
+    if workflow.allowed(user, 'note'):
+        parts.append(form('note'))
+    parts.append('<ol>')
+    for action, event in reversed(case.history):
+        data = event['data']
+        extra = ''
+        if action in ('assign', 'link', 'note'):
+            extra = escape(next(iter(data.values())))
+        elif action == 'status':
+            extra = m[data['state']]
+        elif action in ('attempt', 'delivery'):
+            extra = m['message_number'].format(message=data['message'])
+            if action == 'delivery':
+                extra += ' · ' + m['accepted' if event['outcome'] == 'success' else 'unconfirmed']
+        if extra:
+            extra = f'<p class="prose">{extra}</p>'
+        parts.append(f'<li><time datetime="{event["time"]}">{event["time"]}</time> · {escape(event["actor"])}'
+                     f' · {m["audit_" + action]}{extra}</li>')
+    parts.append('</ol></section>')
+    return ''.join(parts)
+
+
+def create_app(config_path):
+    workflow = SupportCases(config_path)
+    token_for, valid_token = account_csrf()
+    template = Template(Path(__file__).with_suffix('.html').read_text(encoding='utf-8'))
+    name = escape(workflow.name)
+
+    def application(env, start):
+        query, path, method = env['QUERY_STRING'], env['PATH_INFO'], env['REQUEST_METHOD']
+        lang = 'nl' if query == 'lang=nl' else 'en'
+        other = 'en' if lang == 'nl' else 'nl'
+        m = MESSAGES[lang]
+        user = env.get('REMOTE_USER')
+        detail = fullmatch(f'/cases/({CASE_ID})', path)
+        key = detail[1] if detail else ''
+        url = _url(lang, key)
+
+        def render(status, content, *, title=m['queue'], headers=()):
+            back = f'<p><a href="{_url(lang)}">{m["back"]}</a></p>' if key and user in workflow.readers else ''
+            body = template.substitute(lang=lang, title=escape(title), name=name, content=back + content,
+                                       boundary=m['boundary'], other=other, other_href=_url(other, key),
+                                       other_name=MESSAGES[other]['language_name'])
+            response = reply(start, status, body, 'text/html', [('Content-Security-Policy', "form-action 'self'"), *headers])
+            return [] if method == 'HEAD' else response
+
+        def error(status, code, headers=()):
+            retry = (f'<p><a href="{url}">{m["reload"]}</a></p>'
+                     if user in workflow.readers and method == 'POST' and status.startswith(('400', '409', '503')) else '')
+            return render(status, f'<p>{m[code]}</p>{retry}', headers=headers)
+
+        if user not in workflow.readers:
+            return error('403 Forbidden', 'forbidden')
+        if path != '/' and not detail:
+            return error('404 Not Found', 'not_found')
+        if query not in ('', 'lang=en', 'lang=nl'):
+            return error('400 Bad Request', 'invalid_selection')
+        if method not in ('GET', 'HEAD', 'POST'):
+            return error('405 Method Not Allowed', 'invalid_method', [('Allow', 'GET, HEAD, POST')])
+
+        if method == 'POST':
+            try:
+                data = read_form(env, REQUIRED, OPTIONAL, max_bytes=16384)
+            except ValueError:
+                return error('400 Bad Request', 'invalid_form')
+            action, revision, token = (data.pop(field) for field in ('action', 'revision', 'token'))
+            if action not in FIELDS or (action == 'create') != (not key) or data.keys() != set(FIELDS[action]):
+                return error('400 Bad Request', 'invalid_form')
+            if (not workflow.allowed(user, action) or not fullmatch('[0-9]{1,20}', revision)
+                    or not valid_token(user, _context(key, action, revision), token)):
+                return error('403 Forbidden', 'forbidden')
+            if (any(not valid_text(value, LIMITS[field]) for field, value in data.items() if field in LIMITS)
+                    or (action == 'create' and not data['subject'].isprintable())
+                    or (action == 'link' and not matches(CASE_ID, data['related']))
+                    or (action == 'send' and not matches(MESSAGE_ID, data['message']))):
+                return error('400 Bad Request', 'invalid_form')
+            if action == 'send':
+                password = data.pop('password')
+                verify = env.get('manage_next.reauthenticate')
+                if not 0 < len(password) <= 256 or not callable(verify) or not verify(password):
+                    return error('403 Forbidden', 'auth_required')
+            try:
+                failure, result = workflow.mutate(user, key, action, revision, data)
+            except SOURCE_ERRORS:
+                return error('503 Service Unavailable', 'unavailable')
+            if failure:
+                return error('409 Conflict', failure)
+            return reply(start, '303 See Other', '', headers=[('Location', _url(lang, result))])
+
+        try:
+            events, cases = workflow.load()
+        except SOURCE_ERRORS:
+            return error('503 Service Unavailable', 'unavailable')
+        if key and key not in cases:
+            return error('404 Not Found', 'not_found')
+        revision = cases[key].revision if key else str(len(events))
+
+        def form(action, **options):
+            token = token_for(user, _context(key, action, revision))
+            return _form(url, m, action, revision, token, **options)
+
+        if key:
+            body = _details(workflow, cases, key, lang, m, user, form)
+            return render('200 OK', body, title=cases[key].subject)
+        body = _queue(cases, lang, m)
+        if workflow.allowed(user, 'create'):
+            body += form('create')
+        return render('200 OK', body)
+
+    return application
+
+
+if __name__ == '__main__':
+    sys.exit(serve_local(create_app, MESSAGES, 'SUPPORT_CASES_LANG'))
