@@ -23,7 +23,7 @@
   "cli_help": "Open a read-only audit log on this workstation.\n\nUsage: python3 auditlog.py CONFIG --user NAME [--port PORT]\n\n  CONFIG       Path to the solution configuration file.\n  --user NAME  Local sign-in identity.\n  --port PORT  Loopback port (default: 8080; 0 chooses an available port).\n  -h, --help   Show this help and exit.\n\nLanguage: set AUDITLOG_LANG=en or AUDITLOG_LANG=nl before starting.\n",
   "cli_arguments": "Invalid arguments. Check the configuration path, --user and --port; use --help for an example.",
   "cli_language": "Unknown language. Set AUDITLOG_LANG to en or nl.",
-  "cli_config": "Cannot load the solution. Check the configuration path, JSON and the name, events and readers fields.",
+  "cli_config": "Cannot load the solution. Check the configuration path and JSON: use \"version\": {version}, a name, a relative events path inside the solution directory, and a readers list.",
   "cli_credentials": "Use a username without a colon and a non-empty password.",
   "cli_terminal": "Start the launcher in an interactive terminal to enter the password privately.",
   "cli_password": "Choose a temporary local password: ",
