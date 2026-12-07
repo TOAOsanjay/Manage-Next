@@ -64,6 +64,8 @@ Gebruik het [wijzigingsbesluitenregister](docs/change-decisions.nl.md) om fictie
 
 Gebruik het [persoonlijke profiel en activiteitenoverzicht](docs/personal-profile.nl.md) om je weergavenaam te wijzigen en je eigen recente activiteiten te bekijken.
 
+Gebruik het [uitnodigingenregister](docs/invitation-register.nl.md) om fictieve uitnodigingen te bekijken en geplande herinneringen te pauzeren of hervatten zonder berichten naar genodigden te sturen.
+
 Gebruik voor de vroege meting van de eerste waarde het [proefprotocol en lokale bewijs](docs/first-value.nl.md). Onafhankelijke observatie op een geïnstalleerd platform staat nog open.
 
 ## Beoogde onboarding

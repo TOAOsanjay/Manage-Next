@@ -1,0 +1,4 @@
+{
+  "map-demo": {"label": {"en": "Map collection demonstration", "nl": "Demo: kaarten ophalen"}, "invited_on": "2026-07-01", "status": "reserved"},
+  "letter-demo": {"label": {"en": "Letter collection demonstration", "nl": "Demo: brieven ophalen"}, "invited_on": "2026-07-02", "status": "collected"}
+}

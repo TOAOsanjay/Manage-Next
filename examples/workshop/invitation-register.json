@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "name": "Workshop",
+  "readers": ["workshop-reader", "workshop-operator"],
+  "operators": ["workshop-operator"],
+  "scheduler_user": "workshop-scheduler",
+  "invitations": "invitations.json",
+  "journal": "reminder-journal.json",
+  "delivery": "reminders.sock",
+  "statuses": {
+    "awaiting": {"en": "Awaiting reply", "nl": "Wacht op antwoord"},
+    "confirmed": {"en": "Confirmed", "nl": "Bevestigd"}
+  },
+  "rules": {
+    "first-check": {"after_days": 2, "statuses": ["awaiting"]},
+    "final-check": {"after_days": 7, "statuses": ["awaiting"]}
+  }
+}

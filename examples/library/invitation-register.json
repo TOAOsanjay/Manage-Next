@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "name": "Library",
+  "readers": ["library-reader", "library-operator"],
+  "operators": ["library-operator"],
+  "scheduler_user": "library-scheduler",
+  "invitations": "invitations.json",
+  "journal": "reminder-journal.json",
+  "delivery": "reminders.sock",
+  "statuses": {
+    "reserved": {"en": "Reserved", "nl": "Gereserveerd"},
+    "collected": {"en": "Collected", "nl": "Opgehaald"}
+  },
+  "rules": {
+    "collection-check": {"after_days": 4, "statuses": ["reserved"]}
+  }
+}
