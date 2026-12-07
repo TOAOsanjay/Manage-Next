@@ -1,0 +1,23 @@
+{
+  "usage": "Usage: python3 reports.py SOLUTION [--as-of YYYY-MM-DD] [--scheduled] [--deliver]",
+  "help": "Usage: python3 reports.py SOLUTION [--as-of YYYY-MM-DD] [--scheduled] [--deliver]\n\nShow the latest completed operational reporting period.\n\n  SOLUTION   Path to the solution's report configuration.\n  --as-of    Use this UTC date instead of today.\n  --scheduled  Run only on a reporting boundary.\n  --deliver  Send the report to the configured local receiver.\n  -h, --help  Show this help.",
+  "invalid_arguments": "Invalid arguments. See --help for options.",
+  "invalid_solution": "Cannot load the reporting solution. Check its configuration and local account.",
+  "denied": "Access denied. This local account is not a reader for this solution.",
+  "not_due": "No report due today for {name}.",
+  "no_period": "No completed reporting period for {name} on this date.",
+  "title": "Operational report: {name}",
+  "period": "Period (UTC): {start} 00:00 included to {end} 00:00 excluded",
+  "source": "Calculation source: {path} (operations export)",
+  "total": "Total operations (all records in the period): {count}",
+  "failed_operations": "Failed operations (records with outcome = failed): {count}",
+  "available": "Source status: complete coverage.",
+  "incomplete": "Source status: missing data. The export does not cover the whole period; no counts are available.",
+  "missing": "Source status: missing data. The export does not exist; no counts are available.",
+  "failed": "Source status: failed. The export could not be read or validated; no counts are available.",
+  "disabled": "Delivery: disabled. No receiver configured.",
+  "preview": "Delivery: preview only. Nothing sent.",
+  "accepted": "Delivery: accepted by the local receiver.",
+  "delivery_failed": "Delivery: not confirmed by the local receiver.",
+  "invalid_date": "Invalid UTC date. Use YYYY-MM-DD."
+}

@@ -40,6 +40,8 @@ Run either sample solution locally with Python 3; no external service is require
 
 Use the [backup and recovery status block](docs/recovery-status.md) to inspect coverage and recorded recovery tests without running a restore.
 
+Use the [operational reports](docs/operational-reports.md) to review closed reporting periods and optionally deliver them to a local receiver.
+
 Use the [alert register](docs/alert-register.md) to inspect a monitoring snapshot and follow related incident links without changing either system.
 
 Use the [platform resource inspection block](docs/platform-resources.md) to browse a solution's sample inventory, details, health and diagnostics without connecting to a live platform.
