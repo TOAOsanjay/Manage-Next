@@ -12,17 +12,17 @@ Start een lokale ontwikkelsessie met `./manage-next`. De eerste keer downloadt d
 
 Je hebt Linux of macOS, Python 3, Git en een geconfigureerde `omp` nodig. Gebruik `./manage-next --prepare` om de omgeving en de projectkoppeling klaar te zetten zonder een agent te starten. Voor Orca-workers: installeer de Orca-app en CLI, en zet `orca` in `config/backend` van de lokale ontwikkelomgeving. Daarvoor is geen tmux nodig.
 
-Gebruik `MANAGE_NEXT_LANG=nl ./manage-next` voor Nederlandstalige starterberichten.
+De starter toont standaard Engelse berichten. Gebruik `MANAGE_NEXT_LANG=nl ./manage-next` voor Nederlands.
 
 De agent werkt met je bestaande checkout. Alleen zijn werkomgeving en sessiegegevens staan onder `${XDG_STATE_HOME:-$HOME/.local/state}/manage-next/`. Een volgende start hergebruikt die gegevens. Nieuwe installaties starten met `[local-only]`: geen pull request of automatische merge. Kies je in de bestaande regel voor `Manage-Next` in het lokale `data/projects.md` expliciet `[direct-PR]`, dan opent de worker een pull request. Alleen `[direct-PR +yolo]` geeft Firstmate ook toestemming om groen, passend werk samen te voegen. De starter verandert je keuze niet. Dit is geen sandbox: start als gewone ontwikkelgebruiker, zonder productiecredentials.
 
 ## Bijdragen
 
-Gebruik Engels voor namen, commentaar, tests, primaire documentatie en standaardteksten in eigen projectcode. Voor bijdragen is er ook een [Nederlandstalig pull-requestsjabloon](PULL_REQUEST_TEMPLATE.nl.md).
+Schrijf namen, commentaar, tests, opdrachtopties en vertaalsleutels van het project in het Engels. Bied alle projectdocumentatie en gebruikersteksten in beide talen aan: standaard Engels, Nederlands op verzoek. Zet vertalingen van de starter in `locales/en.json` en `locales/nl.json`, niet in de implementatie. Voor bijdragen is er een [Nederlandstalig pull-requestsjabloon](PULL_REQUEST_TEMPLATE.nl.md).
 
 1. Zoek eerst in [Issues](https://github.com/TOAOsanjay/Manage-Next/issues) of het onderwerp al bestaat. Vermeld bij een bug de versie, de stappen om hem te reproduceren en wat je verwachtte en zag. Beschrijf bij een voorstel voor wie het probleem speelt en waaraan je kunt zien dat het is opgelost.
 2. Voeg de issue via **Projects** toe aan de [Manage-Next-roadmap](https://github.com/users/TOAOsanjay/projects/2) en houd daar de status bij. Werk op een aparte branch.
-3. Bouw en test lokaal vóór elke push. Kies controles die de wijziging toetsen; gebruik geen GitHub Actions, ook niet met een eigen runner. Koppel de issue aan de pull request (`Closes #nummer` als de wijziging de issue afrondt). Noteer de geteste commit, de commando’s, de resultaten en wat niet is getest. Werk dit na elke nieuwe push bij.
+3. Bouw en test lokaal vóór elke push. Kies controles die de wijziging toetsen; gebruik geen GitHub Actions, ook niet met een eigen runner. Koppel de issue aan de pull request: `Closes #123` als de wijziging de issue afrondt, `Refs #123` voor deelwerk. Noteer de geteste commit, de commando’s, de resultaten en wat niet is getest. Werk dit na elke nieuwe push bij.
 4. Laat GitHub de werkbranch na de merge automatisch verwijderen. Is een pull request zonder merge gesloten, controleer dan eerst op uniek werk en andere open pull requests die de branch gebruiken. Verwijder geen branch alleen omdat hij oud is.
 
 ### Releasebestanden publiceren

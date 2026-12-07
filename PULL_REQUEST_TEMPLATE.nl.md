@@ -1,4 +1,5 @@
-Issue: <!-- Closes #nummer als deze wijziging de issue afrondt; anders de issuelink. -->
+<!-- Engels sjabloon: .github/pull_request_template.md -->
+Issue: <!-- Closes #123 als deze wijziging de issue afrondt; anders Refs #123 en beschrijf wat nog ontbreekt. -->
 
 Wijziging: <!-- Wat verandert er en waarom? -->
 

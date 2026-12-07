@@ -16,7 +16,7 @@ The agent works in your existing checkout. Its environment and session data live
 
 ## Contribute
 
-Use English for first-party identifiers, comments, tests, documentation and default user-facing text. Link Dutch documentation as a secondary language.
+Write first-party identifiers, comments, tests, flags and translation keys in English. Provide all project documentation and user-facing messages in both languages: English by default, Dutch by choice. Put launcher translations in `locales/en.json` and `locales/nl.json`, not in the implementation. A [Dutch pull request template](PULL_REQUEST_TEMPLATE.nl.md) is available.
 
 1. Search [Issues](https://github.com/TOAOsanjay/Manage-Next/issues) before opening one. For a bug, include the version, reproduction steps, expected result and actual result. For a proposal, explain who has the problem and how to tell when it is solved.
 2. Add the issue to the [Manage-Next roadmap](https://github.com/users/TOAOsanjay/projects/2) through **Projects**, track its status there and work on a separate branch.

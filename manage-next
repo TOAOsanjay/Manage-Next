@@ -2,8 +2,10 @@
 """Start a local Manage-Next development session."""
 
 import argparse
+import errno
 import fcntl
 import hashlib
+import json
 import os
 from pathlib import Path
 import shutil
@@ -16,8 +18,17 @@ REVISION = "ac3e1a565c58ea5082fb3afb80733af482194bc7"
 PROJECT = "Manage-Next"
 
 
-def message(english, dutch):
-    return dutch if os.environ.get("MANAGE_NEXT_LANG") == "nl" else english
+class LauncherParser(argparse.ArgumentParser):
+    def format_help(self):
+        return (messages["usage"].format(program=self.prog) + "\n\n"
+                + messages["description"] + "\n\n" + messages["options"] + "\n"
+                + "  -h, --help  " + messages["help"] + "\n"
+                + "  --prepare   " + messages["prepare"] + "\n")
+
+    def error(self, message):
+        usage = messages["usage"].format(program=self.prog)
+        detail = messages["invalid_arguments"].format(arguments=" ".join(sys.argv[1:]))
+        self.exit(2, f"{usage}\n{detail}\n")
 
 
 def run(cwd, *args, capture=False, env=None):
@@ -47,51 +58,49 @@ def prepare(root, base):
                 (stage / "projects" / PROJECT).symlink_to(root, target_is_directory=True)
                 (stage / "data").mkdir(exist_ok=True)
                 (stage / "data/projects.md").write_text(
-                    f"- {PROJECT} [local-only] - This Manage-Next checkout\n", encoding="utf-8")
+                    f"- {PROJECT} [local-only] - {messages['checkout']}\n", encoding="utf-8")
                 stage.rename(home)
     if run(home, "git", "rev-parse", "HEAD", capture=True).strip() != REVISION:
-        sys.exit(message("Unexpected development environment revision; nothing will be overwritten.",
-                         "Onverwachte versie van de ontwikkelomgeving; de starter overschrijft niets."))
+        sys.exit(messages["wrong_revision"])
     run(home, "git", "diff", "--quiet", "HEAD", "--")
     link = home / "projects" / PROJECT
     if not link.is_symlink() or link.resolve() != root:
-        sys.exit(message("The development environment points to a different checkout; nothing will be overwritten.",
-                         "De ontwikkelomgeving verwijst niet naar deze checkout; de starter overschrijft niets."))
+        sys.exit(messages["wrong_checkout"])
     return home
 
 
 def main():
-    parser = argparse.ArgumentParser(description=message(__doc__, "Start een lokale ontwikkelsessie voor Manage-Next."))
-    parser.add_argument("--prepare", action="store_true", help=message(
-        "prepare the development environment without starting an agent",
-        "richt de ontwikkelomgeving in zonder een agent te starten"))
+    parser = LauncherParser()
+    parser.add_argument("--prepare", action="store_true")
     args = parser.parse_args()
     os.umask(0o077)
     root = Path(__file__).resolve().parent
     base = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state").resolve()
     if base == root or root in base.parents:
-        sys.exit(message("Choose an XDG_STATE_HOME outside the project directory.",
-                         "Kies een XDG_STATE_HOME buiten de projectmap."))
+        sys.exit(messages["invalid_state_directory"])
     if not args.prepare and not shutil.which("omp"):
-        sys.exit(message("Install and configure Oh My Pi (omp) first, or use --prepare.",
-                         "Installeer en configureer eerst Oh My Pi (omp) of gebruik --prepare."))
+        sys.exit(messages["missing_agent"])
     home = prepare(root, base)
     # Do not inherit project, data or worker routing from another session.
     env = {k: v for k, v in os.environ.items() if not k.startswith("FM_")}
     env.update(FM_HOME=str(home), FM_OMP_HARNESS="omp")
     posture = run(home, "bin/fm-project-mode.sh", PROJECT, capture=True, env=env).strip()
     if posture not in {"local-only off", "direct-PR off", "direct-PR on"}:
-        sys.exit(message("Unexpected project mode: {mode}; check data/projects.md in {home}.",
-                         "Onverwachte projectmodus: {mode}; controleer data/projects.md in {home}.").format(
-                             mode=posture, home=home))
-    print(f"Project: {root}\n{message('Mode', 'Modus')}: {posture}", flush=True)
+        sys.exit(messages["invalid_mode"].format(mode=posture, home=home))
+    print(messages["status"].format(root=root, mode=posture), flush=True)
     if not args.prepare:
         os.chdir(home)
         os.execvpe("omp", ["omp"], env)
 
 
 if __name__ == "__main__":
+    language = "nl" if os.environ.get("MANAGE_NEXT_LANG") == "nl" else "en"
+    catalog = Path(__file__).resolve().parent / "locales" / f"{language}.json"
+    messages = json.loads(catalog.read_text(encoding="utf-8"))
     try:
         main()
-    except (OSError, subprocess.CalledProcessError) as error:
-        sys.exit(str(error))
+    except subprocess.CalledProcessError as error:
+        sys.exit(messages["command_failed"].format(code=error.returncode, command=" ".join(error.cmd)))
+    except OSError as error:
+        detail = error.filename or sys.argv[0]
+        sys.exit(messages["system_error"].format(code=errno.errorcode.get(error.errno, error.errno), detail=detail))
