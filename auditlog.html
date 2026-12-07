@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="$lang">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>$selection · $title · $name</title>
+<style>
+  :root { color-scheme: light dark; font: 100%/1.5 system-ui, sans-serif; }
+  body { max-width: 62rem; margin: auto; padding: clamp(1rem, 5vw, 4rem); }
+  h1 { margin: 0; font-size: clamp(1.7rem, 5vw, 2.5rem); }
+  h2 { margin: 2.25rem 0 .25rem; font-size: 1.25rem; }
+  a { text-underline-offset: .2em; }
+  .scroll { margin-top: 1.5rem; overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; text-align: left; }
+  th, td { padding: .65rem .85rem .65rem 0; border-bottom: 1px solid GrayText; }
+  td:first-child { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  td { overflow-wrap: anywhere; }
+  :focus-visible { outline: 2px solid Highlight; outline-offset: 3px; }
+</style>
+<main>
+  <h1>$title · $name</h1>
+  <h2 id="selection">$selection</h2>
+  <a href="$href">$label</a>
+  $result
+  <p><a href="$other_href" lang="$other" hreflang="$other">$other_label</a></p>
+</main>
+</html>

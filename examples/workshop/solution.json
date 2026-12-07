@@ -1,0 +1,5 @@
+{
+  "name": "Workshop",
+  "events": "events.json",
+  "readers": ["workshop-reader"]
+}
