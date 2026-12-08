@@ -1,0 +1,202 @@
+[
+  {
+    "actor": "workshop-lead",
+    "reason": "Synthetic onboarding pairing",
+    "action": "ingestion.pairing.paired",
+    "client": "client-a",
+    "expires": "2027-06-01T00:00:00Z",
+    "digest": "7b7e7a5576fffc7837ea3873ef50dd33de6d7d8fc16077ad39a4f9d27c6637b0",
+    "scope": "synthetic-workshop",
+    "outcome": "success",
+    "time": "2026-07-01T09:00:00Z"
+  },
+  {
+    "actor": "workshop-lead",
+    "reason": "Synthetic onboarding pairing",
+    "action": "ingestion.pairing.paired",
+    "client": "client-old",
+    "expires": "2026-07-10T00:00:00Z",
+    "digest": "6c770b9273b779eb93b842ba6be65ad618876b8d895fd9b61ffef22a4b2ad6b4",
+    "scope": "synthetic-workshop",
+    "outcome": "success",
+    "time": "2026-07-01T09:05:00Z"
+  },
+  {
+    "actor": "workshop-lead",
+    "reason": "Synthetic onboarding pairing",
+    "action": "ingestion.pairing.paired",
+    "client": "client-gone",
+    "expires": "2027-01-01T00:00:00Z",
+    "digest": "33c5fe1f77d9c5ade5579507f2454a5677b38bec1bd36e53b7e6c1ef6ecd2b3d",
+    "scope": "synthetic-workshop",
+    "outcome": "success",
+    "time": "2026-07-01T09:10:00Z"
+  },
+  {
+    "actor": "workshop-lead",
+    "reason": "Synthetic allowance withdrawn",
+    "action": "ingestion.pairing.revoked",
+    "client": "client-gone",
+    "expires": "2027-01-01T00:00:00Z",
+    "scope": "synthetic-workshop",
+    "outcome": "success",
+    "time": "2026-07-06T09:00:00Z"
+  },
+  {
+    "actor": "workshop-ingest",
+    "reason": "Synthetic resumable upload",
+    "action": "ingestion.upload.begun",
+    "upload": "up-resumable",
+    "client": "client-a",
+    "destination": "imports/2026",
+    "chunks": "3",
+    "scope": "synthetic-workshop",
+    "outcome": "success",
+    "time": "2026-07-05T09:00:00Z"
+  },
+  {
+    "actor": "workshop-ingest",
+    "reason": "Synthetic resumable upload",
+    "action": "ingestion.chunk.received",
+    "upload": "up-resumable",
+    "chunk": "0",
+    "digest": "1f31e8c5154e623019a659297604f2874e0c405ecdef5c517f10741b17be3552",
+    "size": "17",
+    "scope": "synthetic-workshop",
+    "outcome": "success",
+    "time": "2026-07-05T09:05:00Z"
+  },
+  {
+    "actor": "workshop-ingest",
+    "reason": "Synthetic resumable upload",
+    "action": "ingestion.chunk.received",
+    "upload": "up-resumable",
+    "chunk": "1",
+    "digest": "6ad6350ceb23484714110a81f455811fe39b0adb297acf5b700b2318b85e2b6d",
+    "size": "17",
+    "scope": "synthetic-workshop",
+    "outcome": "success",
+    "time": "2026-07-05T09:06:00Z"
+  },
+  {
+    "actor": "workshop-ingest",
+    "reason": "Synthetic quarantined upload",
+    "action": "ingestion.upload.begun",
+    "upload": "up-quar",
+    "client": "client-a",
+    "destination": "archive/raw",
+    "chunks": "2",
+    "scope": "synthetic-workshop",
+    "outcome": "success",
+    "time": "2026-07-05T10:00:00Z"
+  },
+  {
+    "actor": "workshop-ingest",
+    "reason": "Synthetic quarantined upload",
+    "action": "ingestion.chunk.received",
+    "upload": "up-quar",
+    "chunk": "0",
+    "digest": "1f31e8c5154e623019a659297604f2874e0c405ecdef5c517f10741b17be3552",
+    "size": "17",
+    "scope": "synthetic-workshop",
+    "outcome": "success",
+    "time": "2026-07-05T10:05:00Z"
+  },
+  {
+    "actor": "workshop-ingest",
+    "reason": "Synthetic intake failure",
+    "action": "ingestion.upload.quarantined",
+    "upload": "up-quar",
+    "detail": "digest-mismatch",
+    "scope": "synthetic-workshop",
+    "outcome": "success",
+    "time": "2026-07-06T10:00:00Z"
+  },
+  {
+    "actor": "workshop-ingest",
+    "reason": "Synthetic finalized upload",
+    "action": "ingestion.upload.begun",
+    "upload": "up-done",
+    "client": "client-a",
+    "destination": "imports/2026",
+    "chunks": "2",
+    "scope": "synthetic-workshop",
+    "outcome": "success",
+    "time": "2026-07-04T09:00:00Z"
+  },
+  {
+    "actor": "workshop-ingest",
+    "reason": "Synthetic finalized upload",
+    "action": "ingestion.chunk.received",
+    "upload": "up-done",
+    "chunk": "0",
+    "digest": "1f31e8c5154e623019a659297604f2874e0c405ecdef5c517f10741b17be3552",
+    "size": "17",
+    "scope": "synthetic-workshop",
+    "outcome": "success",
+    "time": "2026-07-04T09:05:00Z"
+  },
+  {
+    "actor": "workshop-ingest",
+    "reason": "Synthetic finalized upload",
+    "action": "ingestion.chunk.received",
+    "upload": "up-done",
+    "chunk": "1",
+    "digest": "6ad6350ceb23484714110a81f455811fe39b0adb297acf5b700b2318b85e2b6d",
+    "size": "17",
+    "scope": "synthetic-workshop",
+    "outcome": "success",
+    "time": "2026-07-04T09:06:00Z"
+  },
+  {
+    "actor": "workshop-ingest",
+    "reason": "Synthetic completion",
+    "action": "ingestion.upload.completed",
+    "upload": "up-done",
+    "destination": "imports/2026",
+    "digest": "388fbc5e125b64201d942c02977f8049fea645b47d100a2f723b0ec5ea05583d",
+    "scope": "synthetic-workshop",
+    "outcome": "success",
+    "time": "2026-07-04T10:00:00Z"
+  },
+  {
+    "actor": "workshop-ingest",
+    "reason": "Synthetic watched folder",
+    "action": "ingestion.watch.added",
+    "watch": "inbox",
+    "destination": "imports/2026",
+    "scope": "synthetic-workshop",
+    "outcome": "success",
+    "time": "2026-07-02T09:00:00Z"
+  },
+  {
+    "actor": "workshop-ingest",
+    "reason": "Synthetic autostart consent",
+    "action": "ingestion.watch.autostart",
+    "watch": "inbox",
+    "consent": "Synthetic autostart consent",
+    "scope": "synthetic-workshop",
+    "outcome": "success",
+    "time": "2026-07-02T09:05:00Z"
+  },
+  {
+    "actor": "workshop-ingest",
+    "reason": "Synthetic watched folder",
+    "action": "ingestion.watch.started",
+    "watch": "inbox",
+    "scope": "synthetic-workshop",
+    "outcome": "success",
+    "time": "2026-07-02T09:10:00Z"
+  },
+  {
+    "actor": "workshop-lead",
+    "reason": "Synthetic approved import",
+    "action": "ingestion.import.recorded",
+    "item": "item-one",
+    "target": "https://synthetic.example/imports",
+    "destination": "imports/2026",
+    "scope": "synthetic-workshop",
+    "outcome": "success",
+    "time": "2026-07-03T09:00:00Z"
+  }
+]

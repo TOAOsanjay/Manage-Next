@@ -12,6 +12,7 @@ members = [
     "crates/addon-onboarding",
     "crates/addon-catalog-resources",
     "crates/addon-partners",
+    "crates/addon-ingestion",
     "crates/addon-probe",
     "crates/addon-reports",
     "crates/addon-retention",

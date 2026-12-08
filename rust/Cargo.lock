@@ -93,6 +93,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "addon-ingestion"
+version = "0.1.0"
+dependencies = [
+ "axum",
+ "chrono",
+ "libc",
+ "mn-addon",
+ "mn-core",
+ "rustix",
+ "scrypt",
+ "semver",
+ "serde_json",
+ "sha2",
+ "subtle",
+]
+
+[[package]]
 name = "addon-onboarding"
 version = "0.1.0"
 dependencies = [

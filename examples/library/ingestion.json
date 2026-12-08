@@ -1,0 +1,23 @@
+{
+ "version": 1,
+ "name": "Library",
+ "mode": "synthetic-test-only",
+ "scope": "synthetic-library",
+ "readers": [
+  "library-reader"
+ ],
+ "operators": {
+  "library-lead": "custodian"
+ },
+ "custodians": {},
+ "destinations": [
+  "imports/2026"
+ ],
+ "targets": [],
+ "limits": {
+  "max_chunks": 4,
+  "max_chunk_bytes": 64
+ },
+ "storage": "storage",
+ "events": "ingestion-events.json"
+}

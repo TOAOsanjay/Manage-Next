@@ -126,6 +126,8 @@ Gebruik het [verificatiebesluitenregister](docs/verification-decisions.nl.md) om
 
 Gebruik de [begrensde partnerhandelingenwerkruimte](docs/partner-operations.nl.md) om fictieve partnermandaten, ruimte- en groepstoewijzingen, apparaatkoppeling, scherm- en fysieke-besturingscommando's, incidenten en beoordeelde dienstoverdrachten te beheren; begrensde handelingen vereisen een actief mandaat met de juiste bevoegdheidsklasse en ruimtescope, elke wijziging vereist bevestiging en een verse wachtzin, offline apparaten worden als niet beschikbaar vastgelegd en vastgelegde commando's activeren nooit fysieke besturing.
 
+Gebruik [beschermde begrensde inhoudsinname](docs/content-ingestion.nl.md) om fictieve clients te koppelen, begrensde chunksgewijze uploads naar goedgekeurde bestemmingen te hervatten, mislukte inname in quarantaine te plaatsen en goedgekeurde externe imports vast te leggen; een lokaal ontvangstbewijs bewijst lokale afronding, nooit dat inhoud elders is bewaard, en integratiereferenties blijven uitgeschakeld tot het beleid is goedgekeurd.
+
 Gebruik [ledentoegang](docs/member-access.nl.md) om een fictief lid uit te nodigen, de toegang van dat lid te beperken en sessies in te trekken, waarbij elke weigering zichtbaar is bij het volgende verzoek.
 
 Voor de afstemming van de groep identiteit, uitnodigingen en sessies op de handelingeninventaris en het lokale acceptatiebewijs, zie [het groepsverslag](docs/identity-family.nl.md).

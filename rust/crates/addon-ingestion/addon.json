@@ -1,0 +1,1 @@
+{"id": "ingestion", "version": "0.1.0", "core_api": "^0.1", "name": {"en": "Content ingestion", "nl": "Inhoudsinname"}, "routes": ["/a/ingestion"], "grants": {"read": []}, "storage": [], "health": {}, "resources": {"cpu_millis": 100, "mem_mib": 32, "port": 0}, "provides": [], "requires": {"core": ["solution-registry", "identity"]}, "entry": ["mn-ingestion"]}

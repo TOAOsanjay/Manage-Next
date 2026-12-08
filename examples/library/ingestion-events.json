@@ -1,0 +1,23 @@
+[
+  {
+    "actor": "library-lead",
+    "reason": "Fictieve onboardingskoppeling",
+    "action": "ingestion.pairing.paired",
+    "client": "client-b",
+    "expires": "2027-01-15T00:00:00Z",
+    "digest": "4774dd7886514aa712df684eed5291a5040897fd80dbda71f0492da938ea762a",
+    "scope": "synthetic-library",
+    "outcome": "success",
+    "time": "2026-07-03T08:00:00Z"
+  },
+  {
+    "actor": "library-lead",
+    "reason": "Fictieve bewaakte map",
+    "action": "ingestion.watch.added",
+    "watch": "wachtrij",
+    "destination": "imports/2026",
+    "scope": "synthetic-library",
+    "outcome": "success",
+    "time": "2026-07-04T08:00:00Z"
+  }
+]
