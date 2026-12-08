@@ -124,6 +124,8 @@ Use the [verification decision register](docs/verification-decisions.md) to reco
 
 Use the [scoped partner operations workspace](docs/partner-operations.md) to govern synthetic partner grants, room and group assignments, device pairing, display and physical control commands, incidents and reviewed shift handoffs; scoped actions need an active grant of the right authority class and room scope, every change needs confirmation and a fresh passphrase, offline devices are recorded as unavailable, and recorded commands never activate physical controls.
 
+Use [protected scoped content ingestion](docs/content-ingestion.md) to pair synthetic clients, resume bounded chunked uploads into approved destinations, quarantine failed intake, and record approved external imports; a local receipt proves local finalization, never remote retention, and integration credentials stay disabled until their policy is approved.
+
 Use [member access](docs/member-access.md) to invite a synthetic member, restrict that member's access and revoke sessions, with every refusal visible on the next request.
 
 For the identity, invitations and sessions family's reconciliation against the operation inventory and its local acceptance proof, see [the family record](docs/identity-family.md).

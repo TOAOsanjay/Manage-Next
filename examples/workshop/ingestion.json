@@ -1,0 +1,27 @@
+{
+ "version": 1,
+ "name": "Workshop",
+ "mode": "synthetic-test-only",
+ "scope": "synthetic-workshop",
+ "readers": [
+  "workshop-reader"
+ ],
+ "operators": {
+  "workshop-lead": "custodian",
+  "workshop-ingest": "ingester"
+ },
+ "custodians": {},
+ "destinations": [
+  "imports/2026",
+  "archive/raw"
+ ],
+ "targets": [
+  "https://synthetic.example/imports"
+ ],
+ "limits": {
+  "max_chunks": 4,
+  "max_chunk_bytes": 64
+ },
+ "storage": "storage",
+ "events": "ingestion-events.json"
+}
