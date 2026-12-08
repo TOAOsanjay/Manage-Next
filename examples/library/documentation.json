@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "name": "Library",
+  "readers": [
+    "catalog-reader"
+  ],
+  "mode": "synthetic-test-only",
+  "scope": "synthetic-library",
+  "snapshot": "documentation-snapshot/inventory.json",
+  "approved_sha256": "e46dbdd3567d4e4ccf9c28af63319b3e0a26f358b73299512f5312df11a35e61"
+}

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="$lang">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>$title · $name</title>
+  <style>
+    :root { color-scheme: light dark; font: 100%/1.5 system-ui, sans-serif; }
+    body { max-width: 62rem; margin: auto; padding: clamp(1rem, 5vw, 4rem); overflow-wrap: anywhere; }
+    h1 { margin: 0; font-size: 1.75rem; line-height: 1.25; }
+    h2 { margin: 0 0 .5rem; font-size: 1.25rem; }
+    p, .document-text { max-width: 70ch; }
+    article, footer { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid GrayText; }
+    li + li { margin-block-start: .5rem; }
+    a { text-underline-offset: .2em; }
+    :focus-visible { outline: 2px solid Highlight; outline-offset: 3px; }
+    .document-text { white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <main>
+    <header><h1>$title · $name</h1></header>
+    $back
+    $content
+  </main>
+  <footer><a href="$other_url" lang="$other" hreflang="$other">$other_label</a></footer>
+</body>
+</html>

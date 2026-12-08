@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "name": "Workshop",
+  "readers": [
+    "workshop-reader"
+  ],
+  "mode": "synthetic-test-only",
+  "scope": "synthetic-workshop",
+  "snapshot": "documentation-snapshot/inventory.json",
+  "approved_sha256": "46e55787ee3fe83a5984a32d2ffa2673a02634d6638c1639fee36f540be44612"
+}
