@@ -1,0 +1,15 @@
+[package]
+name = "addon-probe"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+mn-core.workspace = true
+mn-addon.workspace = true
+axum.workspace = true
+tokio.workspace = true
+serde_json.workspace = true
+
+[[bin]]
+name = "mn-probe"
+path = "src/main.rs"

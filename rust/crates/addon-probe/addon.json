@@ -1,0 +1,1 @@
+{"id": "probe", "version": "0.1.0", "core_api": "^0.1", "name": {"en": "Contract probe", "nl": "Contractprobe"}, "routes": ["/a/probe"], "grants": {"read": []}, "storage": [], "health": {}, "resources": {"cpu_millis": 50, "mem_mib": 16, "port": 0}, "provides": [], "requires": {"core": ["solution-registry", "identity"]}, "entry": ["mn-probe"]}

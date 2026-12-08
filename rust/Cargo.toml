@@ -1,6 +1,13 @@
 [workspace]
 resolver = "2"
-members = ["crates/mn-core", "crates/mn-addon", "crates/addon-audit"]
+members = [
+    "crates/mn-core",
+    "crates/mn-addon",
+    "crates/mn-cluster",
+    "crates/mn-gateway",
+    "crates/addon-audit",
+    "crates/addon-probe",
+]
 
 [workspace.package]
 version = "0.1.0"
@@ -9,15 +16,19 @@ edition = "2021"
 [workspace.dependencies]
 mn-core = { path = "crates/mn-core" }
 mn-addon = { path = "crates/mn-addon" }
+mn-cluster = { path = "crates/mn-cluster" }
 axum = "0.8"
-tokio = { version = "1", features = ["rt", "macros", "signal", "net"] }
+tokio = { version = "1", features = ["rt", "macros", "signal", "net", "process", "io-util", "time", "sync"] }
+hyper = "1"
+hyper-util = { version = "0.1", features = ["client", "client-legacy", "http1", "tokio"] }
+http-body-util = "0.1"
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["preserve_order"] }
 sha2 = "0.10"
 subtle = "2"
 base64 = "0.22"
-chrono = { version = "0.4", default-features = false, features = ["std"] }
-rustix = { version = "1", features = ["termios", "fs", "process"] }
+chrono = { version = "0.4", default-features = false, features = ["std", "clock"] }
+rustix = { version = "1", features = ["termios", "fs", "process", "rand"] }
 semver = "1"
 form_urlencoded = "1"
 

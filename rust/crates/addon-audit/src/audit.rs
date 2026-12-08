@@ -303,7 +303,7 @@ fn basic_auth_matches(authorization: &str, expected: &[u8]) -> bool {
 
 /// Language of the 401 challenge: `lang=nl` alone selects Dutch
 /// (parse_qs without keep_blank_values, like `local_login`).
-fn challenge_language(query_string: &str) -> &'static str {
+pub(crate) fn challenge_language(query_string: &str) -> &'static str {
     if query::get(&query::parse_qs(query_string, false), "lang")
         .is_some_and(|values| values == ["nl"])
     {
@@ -361,7 +361,7 @@ async fn handle(State(state): State<Arc<AppState>>, request: Request) -> Respons
     to_response(reply)
 }
 
-fn to_response(reply: Reply) -> Response {
+pub(crate) fn to_response(reply: Reply) -> Response {
     let mut builder = Response::builder().status(reply.status.code());
     for (name, value) in reply.headers() {
         // axum computes the exact byte length itself.

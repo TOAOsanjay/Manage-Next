@@ -31,6 +31,7 @@ pub enum ManifestError {
     InvalidStoragePath(String),
     EmptyGrantName,
     InvalidPort(String),
+    InvalidEntry(String),
     UnknownCoreService(String),
     CoreApiMismatch { required: String, core: String },
 }
@@ -46,6 +47,7 @@ impl std::fmt::Display for ManifestError {
             Self::InvalidStoragePath(path) => write!(f, "invalid storage path: {path}"),
             Self::EmptyGrantName => write!(f, "grant names must be exact and non-blank"),
             Self::InvalidPort(port) => write!(f, "invalid service port: {port}"),
+            Self::InvalidEntry(entry) => write!(f, "invalid bundle entry: {entry}"),
             Self::UnknownCoreService(name) => {
                 write!(f, "requires.core may only name core services, not {name}")
             }
@@ -113,6 +115,8 @@ pub struct Manifest {
     #[serde(default)]
     pub provides: Vec<String>,
     pub requires: Requires,
+    /// Bundle-relative argv; the host appends `serve --config … --port …`.
+    pub entry: Vec<String>,
 }
 
 impl Manifest {
@@ -140,10 +144,10 @@ impl Manifest {
         if self.name.en.trim().is_empty() || self.name.nl.trim().is_empty() {
             return Err(ManifestError::BlankName);
         }
-        for route in &self.routes {
-            if !route.starts_with('/') || route.split('/').any(|part| part == "..") {
-                return Err(ManifestError::InvalidRoute(route.clone()));
-            }
+        // Phase 1: exactly one mount, derived from the id (contract v2).
+        let mount = format!("/a/{}", self.id);
+        if self.routes.len() != 1 || self.routes[0] != mount {
+            return Err(ManifestError::InvalidRoute(self.routes.join(",")));
         }
         for path in &self.storage {
             if path.is_empty() || path.starts_with('/') || path.split('/').any(|part| part == "..")
@@ -173,6 +177,19 @@ impl Manifest {
             if !CORE_SERVICES.contains(&service.as_str()) {
                 return Err(ManifestError::UnknownCoreService(service.clone()));
             }
+        }
+        if self.entry.is_empty() {
+            return Err(ManifestError::InvalidEntry(String::new()));
+        }
+        let program = &self.entry[0];
+        if program
+            .split('/')
+            .any(|part| part.is_empty() || part == "." || part == "..")
+        {
+            return Err(ManifestError::InvalidEntry(program.clone()));
+        }
+        if self.entry[1..].iter().any(|arg| arg.is_empty()) {
+            return Err(ManifestError::InvalidEntry(self.entry.join(" ")));
         }
         Ok(())
     }
@@ -212,7 +229,8 @@ mod tests {
         "health": {},
         "resources": {"cpu_millis": 100, "mem_mib": 32, "port": 0},
         "provides": [],
-        "requires": {"core": ["solution-registry"]}
+        "requires": {"core": ["solution-registry"]},
+        "entry": ["mn", "audit"]
     }"#;
 
     #[test]
@@ -280,5 +298,32 @@ mod tests {
         assert_eq!(Manifest::parse(&raw), Err(ManifestError::EmptyGrantName));
         let raw = VALID.replace("\"en\": \"Audit log\"", "\"en\": \" \"");
         assert_eq!(Manifest::parse(&raw), Err(ManifestError::BlankName));
+    }
+
+    #[test]
+    fn refuses_bad_entry_and_foreign_mounts() {
+        for entry in [
+            "[]",
+            "[\"../escape\"]",
+            "[\"/bin/sh\"]",
+            "[\"mn\", \"\"]",
+            "[\"a//b\"]",
+        ] {
+            let raw = VALID.replace("[\"mn\", \"audit\"]", entry);
+            assert!(
+                matches!(Manifest::parse(&raw), Err(ManifestError::InvalidEntry(_))),
+                "accepted entry {entry}"
+            );
+        }
+        let raw = VALID.replace("\"/a/audit\"", "\"/a/other\"");
+        assert_eq!(
+            Manifest::parse(&raw),
+            Err(ManifestError::InvalidRoute("/a/other".into()))
+        );
+        let raw = VALID.replace("\"routes\": [\"/a/audit\"]", "\"routes\": []");
+        assert!(matches!(
+            Manifest::parse(&raw),
+            Err(ManifestError::InvalidRoute(_))
+        ));
     }
 }

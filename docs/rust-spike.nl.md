@@ -11,8 +11,11 @@ De Cargo-workspace staat in `rust/`, naast de Python-boom (de mapnaam `manage-ne
 | Crate | Rol |
 | --- | --- |
 | `mn-core` | Gedeelde contractprimitieven: cataloguslader, oplossingconfiguratie v1-validatie en padbegrenzing, `string.Template`-substitutie, HTML-escape, catalogusformattering, querygrammatica, canonieke UTC, JSON-projectieformaat, antwoordheaders, tty-wachtwoordinvoer |
-| `mn-addon` | Addon-SDK-voorbereiding: manifestcontract v2 (parse/validatie, `core_api`-bereikcontrole bij installatie) en het capability/beschikbaarheidsmodel |
+| `mn-addon` | Addon-SDK: manifestcontract v2 (parse/validatie, `core_api`-bereikcontrole bij installatie), het capability/beschikbaarheidsmodel, en de hosted adapter (Fase 1) |
 | `addon-audit` | De auditlog-addon: pure getypte kern (snapshotvalidatie, selectie, stabiele ordening, content-geadresseerde groepen, paginering, tweetalige rendering) plus de CLI/HTTP-adapter; bouwt de multi-call binary `mn` |
+| `mn-cluster` | Fase 1: de hostende kern — register, levenscyclus, updates met gereedheidspoort en auto-rollback, plafonds/quarantaine, besluitenregister, out-of-proces-supervisor |
+| `mn-gateway` | Fase 1: de kernrand en binary — identiteit, addon-routing met de circuit breaker, eerlijk absent, operator-admin-API |
+| `addon-probe` | Fase 1: contractconformiteitsprobe voor de isolatieacceptatie (acceptatieondersteuning, geen productfamilie) |
 
 De toolchain is vastgezet in `rust/rust-toolchain.toml`; `Cargo.lock` is meegecommit. Journal-, flock/atomic/fsync- en scrypt-bevestigingsprimitieven komen mee met het eerste schrijfblok (poort G2).
 
@@ -46,8 +49,8 @@ Vastgelegd voor Fase 1 (committed richting tenzij gemarkeerd): één statische b
 ## Grenzen van deze spike
 
 - De CLI-cases van de suite hardcoden het Python-launcherpad, dus die blijven Python beoordelen; Rust-CLI-pariteit (help, argument-/configuratiefouten, exitcodes 0/1/2, PTY-aanmelding, Ctrl+C exit 0, beide talen) wordt bewezen met directe vergelijkingsruns die bij het poortbewijs zijn vastgelegd.
-- Addon-isolatieacceptatie (kill/update/partitie/ongeldig manifest) is poort G3, niet deze spike.
+- Addon-isolatieacceptatie (kill/update/partitie/ongeldig manifest) is poort G3, niet deze spike; Fase 1 bewijst hem — zie [het addon-contract](addon-contract.md).
 - Dependency-vendoring en `cargo-deny` zijn release-engineeringwerk (Fase 4); builds halen het vastgezette register één keer op, testruns zijn offline.
 - Geen deployment, geen VM, geen productietoegang.
 
-Zie [het auditblokcontract](audit-log.md) voor het ongewijzigde acceptatieoppervlak.
+Zie [het auditblokcontract](audit-log.md) voor het ongewijzigde acceptatieoppervlak en [het addon-contract](addon-contract.md) voor de Fase-1-kern.
