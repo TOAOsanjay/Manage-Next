@@ -1,9 +1,8 @@
 //! Multi-call addon binary: `mn <block> ...`.
 //!
 //! `hello` is the G0 loopback probe (axum/tokio + clean Ctrl+C shutdown);
-//! `audit` is the first ported family (gate G1); `reports` is the reporting
-//! and delivery adapters family (Phase 2). Later families get their own
-//! isolated binaries on the same contract.
+//! `audit` is the first ported family (gate G1). Later families get their
+//! own isolated binaries on the same contract.
 
 mod hello;
 
@@ -20,13 +19,12 @@ fn main() -> ExitCode {
                 addon_audit::audit::run(&args[1..])
             }
         }
-        Some("reports") => addon_reports::reports::run(&args[1..]),
         Some(other) => {
-            eprintln!("Unknown block: {other}. Known blocks: hello, audit, reports.");
+            eprintln!("Unknown block: {other}. Known blocks: hello, audit.");
             ExitCode::from(2)
         }
         None => {
-            eprintln!("Usage: mn <block> [args]. Known blocks: hello, audit, reports.");
+            eprintln!("Usage: mn <block> [args]. Known blocks: hello, audit.");
             ExitCode::from(2)
         }
     }

@@ -10,7 +10,7 @@ The private working inventory records 34 operations under this family's five del
 
 ### Audit block
 
-Filtering and paging audit events, expanding grouped action detail, and reading filtered summaries with sampled source estimates are delivered in `auditlog.py` ([#47](https://github.com/TOAOsanjay/Manage-Next/issues/47)), witnessed by `tests/test_auditlog.py` and `tests/test_security_family.py`. Producer coverage for those three read operations is tracked in [#127](https://github.com/TOAOsanjay/Manage-Next/issues/127). Confirming and exporting a filtered selection is not delivered and stays split into [#46](https://github.com/TOAOsanjay/Manage-Next/issues/46). Previewing or expiring selected machine events after archival, and expiring eligible audit records under an approved policy, are not delivered and stay split into [#50](https://github.com/TOAOsanjay/Manage-Next/issues/50).
+Filtering and paging audit events, expanding grouped action detail, and reading filtered summaries with sampled source estimates are delivered in `auditlog.py` ([#47](https://github.com/TOAOsanjay/Manage-Next/issues/47)), witnessed by `tests/test_auditlog.py` and `tests/test_security_family.py`. Producer coverage for those three read operations is delivered as the isolated Rust addon `audit-producers` (`rust/crates/addon-audit-producers`, [#127](https://github.com/TOAOsanjay/Manage-Next/issues/127)): it connects approved synthetic producers under a named audit owner and per-producer contract and decision references, projects every event to exactly `time`, `actor`, `action`, `outcome` plus a server-assigned `source`, discloses sampled estimates and connect-time retention boundaries per source, and answers any unavailable source with `503` instead of a partial list. It has no Python module, leaves `auditlog.py` unchanged, and is witnessed by `tests/test_audit_producers.py` plus its own `cargo test` suite. Confirming and exporting a filtered selection is not delivered and stays split into [#46](https://github.com/TOAOsanjay/Manage-Next/issues/46). Previewing or expiring selected machine events after archival, and expiring eligible audit records under an approved policy, are not delivered and stay split into [#50](https://github.com/TOAOsanjay/Manage-Next/issues/50).
 
 ### Secrets management
 
@@ -43,14 +43,17 @@ Inspecting disclosure policy and custody evidence, updating the desired policy, 
 - **Least privilege.** Exact-name grants at both layers: an audit reader reads, an unlisted identity receives `403` (and `401` without sign-in), an empty `readers` array grants nobody, and a listed reader can only use `GET`. On the register, a reader is not an editor or acceptor; a read grant in one solution grants nothing in the other, and a workshop identity is refused on the library app and CLI.
 - **Secret redaction.** Acceptance passphrases are stored only as salted scrypt verifiers and appear in no journal, CLI output, terminal transcript, audit page or API response. The audit API projects exactly `time`, `actor`, `action` and `outcome`, never the journal's scope, risk or decision data. Evidence URLs with embedded credentials are refused as unavailable and never displayed.
 - **Audit visibility.** The risk journal is served through the audit viewer as a snapshot: risk decisions appear as events with their actor, filterable by outcome, groupable by action and counted across the whole selection. The failed-attempt filter stays inside each solution's own snapshot.
+- **Producer coverage.** The audit producers addon connects independent synthetic producers into one scoped view: an unlisted identity receives `403`, unrelated producer fields never appear in the page or API, each row carries its server-assigned source, per-source estimates stay separate, retention-boundary exclusions are disclosed, a foreign or stale group key answers `409`/`404`, and an unavailable source answers `503`, in both languages. Activation requires the named audit owner and the per-producer contract and decision references; without them the launcher refuses the configuration before any credential prompt.
 - **Fresh authentication and language parity.** Acceptance requires the typed confirmation word and the passphrase in a real terminal, in English (`ACCEPT`) and Dutch (`ACCEPTEREN`); a wrong passphrase or a missing terminal leaves the journal unchanged. Denials, summaries and page labels are asserted in both languages.
 
-Run from the project root with Python 3; no package installation or network access is needed:
+Run from the project root with Python 3; no package installation or network access is needed. The producer acceptance additionally needs the local Rust addon build shown in its command block:
 
 ```sh
 python3 -m unittest discover -s tests -p test_security_family.py -v
 python3 -m unittest discover -s tests -p test_auditlog.py -v
 python3 -m unittest discover -s tests -p test_risks.py -v
+( cd rust && cargo build -p addon-audit-producers && cargo test -p addon-audit-producers )
+python3 -m unittest discover -s tests -p test_audit_producers.py -v
 ```
 
 The block contracts themselves are documented in [audit-log.md](audit-log.md) and [risk-register.md](risk-register.md).
@@ -64,9 +67,8 @@ The independently deliverable operations stay split into linked issues; this rec
 - [#55](https://github.com/TOAOsanjay/Manage-Next/issues/55): secret metadata and lifecycle without exposing values.
 - [#56](https://github.com/TOAOsanjay/Manage-Next/issues/56): controlled emergency access and sealed-service recovery.
 - [#112](https://github.com/TOAOsanjay/Manage-Next/issues/112): vulnerability disclosure custody and publication evidence.
-- [#127](https://github.com/TOAOsanjay/Manage-Next/issues/127): approved audit producers with scoped redaction.
 - [#206](https://github.com/TOAOsanjay/Manage-Next/issues/206): risk closure and reopening, found missing by this reconciliation.
 
 ## Limits
 
-This is a static reconciliation of recorded operations, not a trace of every operation that exists; the inventory is incomplete and unrecorded operations may remain. Delivered capabilities are synthetic and locally tested, not deployed behavior. The risk journal is not tamper-proof. No production access, real identity, secret value or spending was used, and no named ownership or policy approval is established by this record. The aggregate counts in [operation-inventory.md](operation-inventory.md) are unchanged.
+This is a static reconciliation of recorded operations, not a trace of every operation that exists; the inventory is incomplete and unrecorded operations may remain. Delivered capabilities are synthetic and locally tested, not deployed behavior. The risk journal is not tamper-proof. The producer addon's revision makes source changes visible but is not tamper-proof storage; its retention boundary comes from the approved producer contract and is not the retention policy of #50. No production access, real identity, secret value or spending was used, and no named ownership or policy approval is established by this record. The aggregate counts in [operation-inventory.md](operation-inventory.md) are unchanged.

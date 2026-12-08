@@ -35,7 +35,7 @@ Interactive aggregate trends over the same producer contract, with authorization
 
 ## Rust parity port (this reconciliation's implementation evidence)
 
-The reporting and delivery adapter block is ported to Rust as the isolated `addon-reports` crate (`rust/crates/addon-reports/`, multi-call `mn reports`): pure typed core (strict date and coverage validation, confined solution paths, fail-closed producer reads) plus the CLI and Unix-socket delivery adapters, least-privilege and synchronous — no HTTP surface, no async runtime, no network stack.
+The reporting and delivery adapter block is ported to Rust as the isolated `addon-reports` crate (`rust/crates/addon-reports/`, own binary `mn-reports`): pure typed core (strict date and coverage validation, confined solution paths, fail-closed producer reads) plus the CLI and Unix-socket delivery adapters, least-privilege and synchronous — no HTTP surface, no async runtime, no network stack.
 The unchanged judge passes against it: `MN_BACKEND=rust python3 tests/harness.py discover -s tests -p test_reports.py` runs `tests/test_reports.py` **unmodified** through the additive harness command map (`CLI_BLOCKS`), and `cargo test` covers the pure core (period math, validation, confinement, delivery wire format and the manifest). The shared core changed only additively: a named-catalog loader and an exported path-resolution helper in `mn-core`.
 This is a parity port, not a cutover: `reports.py` stays the default backend until the design's cutover gates are met.
 

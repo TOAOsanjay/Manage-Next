@@ -10,5 +10,5 @@
   "resources": { "cpu_millis": 50, "mem_mib": 16, "port": 0 },
   "provides": [],
   "requires": { "core": ["solution-registry", "identity"] },
-  "entry": ["mn", "reports"]
+  "entry": ["mn-reports"]
 }

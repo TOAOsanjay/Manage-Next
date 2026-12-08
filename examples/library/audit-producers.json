@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "name": "Library",
+  "audit_owner": "Sanjay",
+  "producers": [
+    {
+      "id": "catalog",
+      "source": "register.json",
+      "contract": "producer-contract-catalog-v1",
+      "decision": "synthetic-decision-library-1"
+    },
+    {
+      "id": "risks",
+      "source": "risk-events.json",
+      "contract": "producer-contract-risks-v1",
+      "decision": "synthetic-decision-library-2"
+    }
+  ],
+  "readers": ["catalog-reader"]
+}

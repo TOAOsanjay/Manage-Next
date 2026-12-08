@@ -12,3 +12,7 @@ rustix.workspace = true
 [dev-dependencies]
 mn-addon.workspace = true
 semver.workspace = true
+
+[[bin]]
+name = "mn-reports"
+path = "src/main.rs"

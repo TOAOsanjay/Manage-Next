@@ -35,7 +35,7 @@ Interactieve geaggregeerde trends op hetzelfde broncontract, met autorisatie vó
 
 ## Rust-pariteitsport (implementatiebewijs van deze afstemming)
 
-Het rapportage- en bezorgadapterblok is geport naar Rust als de geïsoleerde crate `addon-reports` (`rust/crates/addon-reports/`, multi-call `mn reports`): pure getypte kern (strenge datum- en dekkingsvalidatie, begrensde oplossingspaden, veilig falende bronlezingen) plus de CLI- en Unix-socket-bezorgadapters, minimaal bevoorrecht en synchroon — geen HTTP-oppervlak, geen asynchrone runtime, geen netwerkstack.
+Het rapportage- en bezorgadapterblok is geport naar Rust als de geïsoleerde crate `addon-reports` (`rust/crates/addon-reports/`, eigen binary `mn-reports`): pure getypte kern (strenge datum- en dekkingsvalidatie, begrensde oplossingspaden, veilig falende bronlezingen) plus de CLI- en Unix-socket-bezorgadapters, minimaal bevoorrecht en synchroon — geen HTTP-oppervlak, geen asynchrone runtime, geen netwerkstack.
 De onveranderde rechter slaagt ermee: `MN_BACKEND=rust python3 tests/harness.py discover -s tests -p test_reports.py` draait `tests/test_reports.py` **ongewijzigd** via de additieve harness-commandomap (`CLI_BLOCKS`), en `cargo test` dekt de pure kern (periodeberekening, validatie, begrenzing, het bezorg-draadformaat en het manifest). De gedeelde kern veranderde alleen additief: een benoemde-cataloguslader en een geëxporteerde pad-resolutiehelper in `mn-core`.
 Dit is een pariteitsport, geen cutover: `reports.py` blijft de standaardbackend tot de cutoverpoorten uit het ontwerp zijn gehaald.
 

@@ -6,8 +6,10 @@ members = [
     "crates/mn-cluster",
     "crates/mn-gateway",
     "crates/addon-audit",
+    "crates/addon-audit-producers",
     "crates/addon-probe",
     "crates/addon-reports",
+    "crates/addon-verification",
 ]
 
 [workspace.package]
@@ -18,7 +20,6 @@ edition = "2021"
 mn-core = { path = "crates/mn-core" }
 mn-addon = { path = "crates/mn-addon" }
 mn-cluster = { path = "crates/mn-cluster" }
-addon-reports = { path = "crates/addon-reports" }
 axum = "0.8"
 tokio = { version = "1", features = ["rt", "macros", "signal", "net", "process", "io-util", "time", "sync"] }
 hyper = "1"

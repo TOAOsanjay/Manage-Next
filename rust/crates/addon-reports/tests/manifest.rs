@@ -10,10 +10,7 @@ fn reports_manifest_is_valid_and_matches_the_parity_core() {
     assert_eq!(manifest.id, "reports");
     assert_eq!(manifest.name.en, "Operational reports");
     assert_eq!(manifest.name.nl, "Operationele rapporten");
-    assert_eq!(
-        manifest.entry,
-        vec!["mn".to_string(), "reports".to_string()]
-    );
+    assert_eq!(manifest.entry, vec!["mn-reports".to_string()]);
     assert!(manifest.check_core_api(&Version::new(0, 1, 0)).is_ok());
     assert!(manifest.check_core_api(&Version::new(1, 0, 0)).is_err());
 }

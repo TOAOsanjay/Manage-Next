@@ -1,4 +1,4 @@
-//! CLI adapter: `mn reports SOLUTION [--as-of YYYY-MM-DD] [--scheduled]
+//! CLI adapter: `mn-reports SOLUTION [--as-of YYYY-MM-DD] [--scheduled]
 //! [--deliver]`, mirroring `reports.py` argument-for-argument, exit code for
 //! exit code (0/1/2) and catalog message for catalog message (EN/NL).
 //! Authorization matches the real local account against the solution's exact

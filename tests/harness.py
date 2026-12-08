@@ -8,7 +8,7 @@ primitive is re-exported from the real Python module, so unported blocks keep
 their exact semantics. Ported CLI blocks (``CLI_BLOCKS``, currently the
 reports block) are remapped at the ``subprocess.Popen`` seam: an unmodified
 test spawning ``[sys.executable, ROOT/<block>.py, ...]`` judges the Rust
-multi-call binary instead. Run other families on the default backend until
+addon binary instead. Run other families on the default backend until
 they port (per-block parity matrix, design report section 14).
 
 Usage (from the project root):
@@ -45,32 +45,49 @@ BACKEND = os.environ.get("MN_BACKEND", "python")
 CATALOGS = {lang: json.loads((ROOT / "locales" / f"{lang}.json").read_text(encoding="utf-8"))
             for lang in ("en", "nl")}
 
-# Ported CLI blocks: script name -> multi-call block name. Acceptance tests
-# that spawn `[sys.executable, ROOT/<block>.py, ...]` keep judging the Rust
-# addon unmodified because the launch is remapped here (design report §10.2:
+# Ported CLI blocks: script name -> block name (binary per the
+# RUST_BLOCK_BINARIES convention). Acceptance tests that spawn
+# `[sys.executable, ROOT/<block>.py, ...]` keep judging the Rust addon
+# unmodified because the launch is remapped here (design report §10.2:
 # "Command map only").
 CLI_BLOCKS = {"reports.py": "reports"}
 
 
-def rust_binary():
-    """The multi-call Rust addon binary (MN_RUST_BIN override)."""
+def rust_binary(name="mn"):
+    """The Rust addon binary `name` (MN_RUST_BIN overrides the default `mn`)."""
     override = os.environ.get("MN_RUST_BIN")
-    path = Path(override) if override else ROOT / "rust" / "target" / "debug" / "mn"
+    if override:
+        path = Path(override) if name == "mn" else Path(override).with_name(name)
+    else:
+        path = ROOT / "rust" / "target" / "debug" / name
     if not path.is_file():
         raise RuntimeError(f"Rust binary not found at {path}; build it with "
                            f"'cargo build' in rust/ or set MN_RUST_BIN")
     return str(path)
 
 
+# Later families get their own isolated binaries on the same contract; the
+# audit block keeps the original multi-call `mn` binary.
+RUST_BLOCK_BINARIES = {"audit": "mn"}
+
+
+def rust_block_command(block, args):
+    """The Rust launch of a ported block: its own binary, or the multi-call."""
+    binary = rust_binary(RUST_BLOCK_BINARIES.get(block, f"mn-{block}"))
+    if RUST_BLOCK_BINARIES.get(block) == "mn":
+        return [binary, block, *args]
+    return [binary, *args]
+
+
 def block_command(block, config, *args):
     """Command map: Python module by default, Rust addon when selected."""
     if BACKEND == "rust":
-        return [rust_binary(), block, str(config), *args]
+        return rust_block_command(block, [str(config), *args])
     return [sys.executable, str(ROOT / f"{block}.py"), str(config), *args]
 
 
 def _map_command(command):
-    """Remap a ported block's Python launch onto the Rust multi-call binary."""
+    """Remap a ported block's Python launch onto its Rust addon binary."""
     if BACKEND != "rust" or not isinstance(command, (list, tuple)) or len(command) < 2:
         return command
     if str(command[0]) != sys.executable:
@@ -82,7 +99,7 @@ def _map_command(command):
     block = CLI_BLOCKS.get(script.name)
     if block is None or script != ROOT / script.name:
         return command
-    return [rust_binary(), block, *command[2:]]
+    return rust_block_command(block, list(command[2:]))
 
 
 def _install_cli_map():

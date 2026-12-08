@@ -40,6 +40,8 @@ Migreer per gebruikershandeling, niet per map. Breng voor elke handeling de inte
 **Eerste bouwsteen: [mislukte pogingen terugvinden in het auditlog](docs/audit-log.nl.md).**
 Start een van de twee voorbeeldoplossingen lokaal met Python 3; een externe dienst is niet nodig.
 
+Gebruik de [verbinding voor goedgekeurde auditbronnen](docs/audit-producers.nl.md) om gebeurtenissen uit meerdere goedgekeurde fictieve bronnen te lezen in één begrensde, afgeschermde weergave met bron- en schattingsherkomst en bewaargrenzen.
+
 Gebruik de [bouwsteen voor back-up- en herstelstatus](docs/recovery-status.nl.md) om dekking en vastgelegde herstelproeven te bekijken zonder een herstel uit te voeren.
 
 Gebruik [back-upuitvoering en herstelproeven](docs/backup-execution.nl.md) om een fictieve back-up te draaien en een geïsoleerd herstel te oefenen dat records en toegangsrechten bewaart.
@@ -113,6 +115,8 @@ Gebruik de [notificatie-inbox](docs/notification-inbox.nl.md) om fictieve notifi
 Gebruik het [uitnodigingenregister](docs/invitation-register.nl.md) om fictieve uitnodigingen te bekijken en geplande herinneringen te pauzeren of hervatten zonder berichten naar genodigden te sturen.
 
 Gebruik het [lidmaatschapsregister](docs/memberships.nl.md) om fictieve leden, rollen en partnerrelaties per oplossing te beheren; rolwijzigingen vereisen bevestiging en een verse wachtzin, verwijdering beëindigt de relaties van een lid en een hergebruikt ID begint een nieuw lidmaatschap.
+
+Gebruik het [verificatiebesluitenregister](docs/verification-decisions.nl.md) om fictieve verificatiegoedkeuringen en -weigeringen vast te leggen en tijdelijke uitzonderingen te verlenen; besluiten vereisen bevestiging en een verse wachtzin, en een verlopen uitzondering staat niets toe.
 
 Gebruik [ledentoegang](docs/member-access.nl.md) om een fictief lid uit te nodigen, de toegang van dat lid te beperken en sessies in te trekken, waarbij elke weigering zichtbaar is bij het volgende verzoek.
 
