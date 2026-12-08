@@ -1,0 +1,15 @@
+{
+  "scope": "synthetic-workshop",
+  "documents": {
+    "bench-guide": {
+      "en": {
+        "title": "Practice bench guide",
+        "sha256": "7051b96d1f603fb0d7de650c9954197f05bde06c7cacc0dfe3b94c525da7fc6f"
+      },
+      "nl": {
+        "title": "Handleiding voor de oefenwerkbank",
+        "sha256": "bd5e7a65640faab865e19d10476b1714e6a6c109b9febf0a1363e3520375b48e"
+      }
+    }
+  }
+}

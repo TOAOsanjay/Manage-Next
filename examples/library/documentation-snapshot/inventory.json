@@ -1,0 +1,15 @@
+{
+  "scope": "synthetic-library",
+  "documents": {
+    "shelf-guide": {
+      "en": {
+        "title": "Practice shelf guide",
+        "sha256": "12e9d076cc8c7ad0c74f08361daa0b4fa71941f6211d9513c401d11efaa4d174"
+      },
+      "nl": {
+        "title": "Handleiding voor de oefenplank",
+        "sha256": "ac9656cca4d82b0be2b58044d37bac0bf82605c493c9d04e603fd5404d1302e2"
+      }
+    }
+  }
+}
