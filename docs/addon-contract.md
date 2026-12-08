@@ -13,6 +13,7 @@ Phase 1 of the approved Rust re-foundation fixes the addon contract and builds t
 | `mn-addon` | The addon SDK: manifest v2 parse/validate, the capability model, and the hosted adapter (host-token + injected-identity authentication, health routes, loopback serve lifecycle). |
 | `addon-audit` | The audit-log family: unchanged parity CLI plus a hosted mode (`mn audit serve`). |
 | `addon-probe` | Contract-conformance probe for the isolation acceptance — acceptance support, not a product family. The risks family joins the isolation matrix at gate G2. |
+| `addon-verification` | The verification decisions and exceptions family (#123): the first write block — journal (flock/atomic/fsync), scrypt confirmation and the terminal ceremony live in-crate; parity CLI plus a read-only hosted mode (`mn-verification serve`). |
 
 ## Manifest v2 (`addon.json`)
 

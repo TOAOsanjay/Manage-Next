@@ -1,0 +1,7 @@
+{"version": 1,
+ "name": "Library",
+ "mode": "synthetic-test-only",
+ "scope": "synthetic-library",
+ "readers": ["catalog-reader"],
+ "reviewers": {},
+ "events": "verification-events.json"}
