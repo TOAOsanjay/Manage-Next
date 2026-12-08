@@ -44,7 +44,7 @@ Use the [backup and recovery status block](docs/recovery-status.md) to inspect c
 
 Use [backup execution and restore drills](docs/backup-execution.md) to run a synthetic backup and rehearse an isolated restore that preserves records and access grants.
 
-Use [operational reports and trends](docs/operational-reports.md) to review closed reporting periods, deliver reports to a local receiver, or explore daily counts with small groups withheld.
+Use [operational reports and trends](docs/operational-reports.md) to review closed reporting periods, deliver reports to a local receiver, or explore daily counts with small groups withheld. For the reporting and analytics family's reconciliation against the operation inventory and its local acceptance proof, see [the family record](docs/reporting-family.md).
 
 Use the [financial reports and tax-preparation records](docs/financial-reports.md) to review synthetic figures for a closed period, record internal review and export scoped totals.
 

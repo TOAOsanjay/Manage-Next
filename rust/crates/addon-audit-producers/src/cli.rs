@@ -384,7 +384,13 @@ mod tests {
 
     #[test]
     fn parses_the_contract_surface() {
-        match parse_args(&args(&["producers.json", "--user", "reader", "--port", "0"])) {
+        match parse_args(&args(&[
+            "producers.json",
+            "--user",
+            "reader",
+            "--port",
+            "0",
+        ])) {
             Parse::Ok(parsed) => {
                 assert_eq!(parsed.config.to_str().unwrap(), "producers.json");
                 assert_eq!(parsed.user, "reader");
@@ -397,7 +403,10 @@ mod tests {
             _ => panic!("expected default port"),
         }
         assert!(matches!(parse_args(&args(&["--help"])), Parse::Help));
-        assert!(matches!(parse_args(&args(&["-1", "--user", "r"])), Parse::Ok(_)));
+        assert!(matches!(
+            parse_args(&args(&["-1", "--user", "r"])),
+            Parse::Ok(_)
+        ));
         assert!(is_negative_number("-1.5"));
         for bad in [
             vec![],
@@ -424,9 +433,15 @@ mod tests {
                 base64::engine::general_purpose::STANDARD.encode(user_pass)
             )
         };
-        assert!(basic_auth_matches(&header("reader:synthetic-only"), &expected));
+        assert!(basic_auth_matches(
+            &header("reader:synthetic-only"),
+            &expected
+        ));
         assert!(!basic_auth_matches(&header("reader:wrong"), &expected));
-        assert!(!basic_auth_matches(&header("outsider:synthetic-only"), &expected));
+        assert!(!basic_auth_matches(
+            &header("outsider:synthetic-only"),
+            &expected
+        ));
         assert!(!basic_auth_matches("Bearer abc", &expected));
         assert!(!basic_auth_matches("Basic !!!invalid!!!", &expected));
         assert_eq!(challenge_language("lang=nl"), "nl");

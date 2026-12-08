@@ -114,11 +114,10 @@ fn valid_reference(value: &str) -> bool {
 /// exactly like the audit snapshot.
 pub fn load(config_path: &Path) -> Result<ProducerSolution, ConfigError> {
     let raw = std::fs::read(config_path).map_err(|error| ConfigError::Io(error.to_string()))?;
-    let text = std::str::from_utf8(&raw)
-        .map_err(|_| invalid("configuration is not valid UTF-8"))?;
+    let text =
+        std::str::from_utf8(&raw).map_err(|_| invalid("configuration is not valid UTF-8"))?;
     check_unique_keys(text).map_err(|_| invalid("Duplicate JSON field"))?;
-    let value: Value =
-        serde_json::from_str(text).map_err(|error| invalid(&error.to_string()))?;
+    let value: Value = serde_json::from_str(text).map_err(|error| invalid(&error.to_string()))?;
     let object = value
         .as_object()
         .ok_or_else(|| invalid("Invalid producer solution configuration fields"))?;
@@ -136,8 +135,7 @@ pub fn load(config_path: &Path) -> Result<ProducerSolution, ConfigError> {
     }
 
     let name = non_blank_str(&object["name"], "Expected a non-blank solution name")?;
-    let audit_owner =
-        non_blank_str(&object["audit_owner"], "Expected a named audit owner")?;
+    let audit_owner = non_blank_str(&object["audit_owner"], "Expected a named audit owner")?;
 
     let readers_value = object["readers"]
         .as_array()
@@ -297,7 +295,8 @@ mod tests {
             &dir,
             &config(&[
                 producer("orders", "a.json"),
-                producer("risks", "b.json").replace("}", ", \"retained_from\": \"2026-01-01T00:00:00Z\"}"),
+                producer("risks", "b.json")
+                    .replace("}", ", \"retained_from\": \"2026-01-01T00:00:00Z\"}"),
             ]),
         );
         let solution = load(&path).unwrap();
@@ -341,9 +340,18 @@ mod tests {
             // Activation gate: named ownership + approved contract + decision.
             base.replace(r#""audit_owner": "Sanjay", "#, ""),
             base.replace(r#""audit_owner": "Sanjay""#, r#""audit_owner": " ""#),
-            base.replace(r#""contract": "producer-contract-orders-v1""#, r#""contract": """#),
-            base.replace(r#""contract": "producer-contract-orders-v1""#, r#""contract": " has space ""#),
-            base.replace(r#""decision": "synthetic-decision-orders""#, r#""decision": """#),
+            base.replace(
+                r#""contract": "producer-contract-orders-v1""#,
+                r#""contract": """#,
+            ),
+            base.replace(
+                r#""contract": "producer-contract-orders-v1""#,
+                r#""contract": " has space ""#,
+            ),
+            base.replace(
+                r#""decision": "synthetic-decision-orders""#,
+                r#""decision": """#,
+            ),
             // Shape.
             base.replace(r#""version": 1"#, r#""version": 2"#),
             base.replace(r#""version": 1"#, r#""version": true"#),
@@ -352,27 +360,43 @@ mod tests {
             base.replace(&producer("orders", "a.json"), ""),
             base.replace(r#""readers": ["reader"]"#, r#""readers": ["reader", " "]""#),
             base.replace(r#""readers": ["reader"]"#, r#""readers": "reader""#),
-            base.replace(r#""readers": ["reader"]"#, r#""readers": ["reader"], "extra": 1"#),
+            base.replace(
+                r#""readers": ["reader"]"#,
+                r#""readers": ["reader"], "extra": 1"#,
+            ),
             // Producer identity.
             base.replace(r#""id": "orders""#, r#""id": "Orders""#),
             base.replace(r#""id": "orders""#, r#""id": "1orders""#),
             base.replace(r#""id": "orders""#, r#""id": "or_ders""#),
             base.replace(
                 &producer("orders", "a.json"),
-                &format!("{}, {}", producer("orders", "a.json"), producer("orders", "a.json")),
+                &format!(
+                    "{}, {}",
+                    producer("orders", "a.json"),
+                    producer("orders", "a.json")
+                ),
             ),
-            base.replace(r#""decision": "synthetic-decision-orders""#, r#""decision": "synthetic-decision-orders", "surprise": 1"#),
+            base.replace(
+                r#""decision": "synthetic-decision-orders""#,
+                r#""decision": "synthetic-decision-orders", "surprise": 1"#,
+            ),
             base.replace(r#""decision": "synthetic-decision-orders""#, ""),
             // Source confinement.
             base.replace(r#""source": "a.json""#, r#""source": """#),
-            base.replace(r#""source": "a.json""#, &format!(r#""source": "{}""#, sibling.display())),
+            base.replace(
+                r#""source": "a.json""#,
+                &format!(r#""source": "{}""#, sibling.display()),
+            ),
             base.replace(r#""source": "a.json""#, r#""source": "../other.json""#),
             base.replace(r#""source": "a.json""#, r#""source": "outside.json""#),
             base.replace(r#""source": "a.json""#, r#""source": "loop.json""#),
             base.replace(r#""source": "a.json""#, r#""source": "producers.json""#),
             "{".to_string(),
             // Duplicate keys anywhere.
-            base.replace(r#""readers": ["reader"]"#, r#""readers": ["reader"], "readers": ["other"]"#),
+            base.replace(
+                r#""readers": ["reader"]"#,
+                r#""readers": ["reader"], "readers": ["other"]"#,
+            ),
         ];
         // retained_from validation needs the key present.
         let with_boundary = base.replace(
@@ -382,7 +406,10 @@ mod tests {
         let invalid2: Vec<String> = vec![
             with_boundary.replace("2026-01-01T00:00:00Z", "2026-1-1T00:00:00Z"),
             with_boundary.replace("2026-01-01T00:00:00Z", "2026-01-01"),
-            with_boundary.replace(r#""retained_from": "2026-01-01T00:00:00Z""#, r#""retained_from": 5"#),
+            with_boundary.replace(
+                r#""retained_from": "2026-01-01T00:00:00Z""#,
+                r#""retained_from": 5"#,
+            ),
         ];
         let path2 = write(&dir, &base);
         for contents in invalid {

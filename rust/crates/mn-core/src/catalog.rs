@@ -55,7 +55,20 @@ pub fn project_root() -> Result<PathBuf, CatalogError> {
 
 /// Load one language catalog; every value must be a string.
 pub fn load(root: &Path, lang: &str) -> Result<Messages, CatalogError> {
-    let path = root.join("locales").join(format!("{lang}.json"));
+    load_named(root, "", lang)
+}
+
+/// Load one language catalog from a named data file: `locales/{lang}.json`
+/// when `name` is empty, else the block's own `locales/{name}.{lang}.json`
+/// (additive registration for ported families; the files stay shared,
+/// unchanged contract data).
+pub fn load_named(root: &Path, name: &str, lang: &str) -> Result<Messages, CatalogError> {
+    let file = if name.is_empty() {
+        format!("{lang}.json")
+    } else {
+        format!("{name}.{lang}.json")
+    };
+    let path = root.join("locales").join(file);
     let raw = std::fs::read_to_string(path)?;
     let value: serde_json::Value =
         serde_json::from_str(&raw).map_err(|error| CatalogError::Parse(error.to_string()))?;

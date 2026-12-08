@@ -46,7 +46,7 @@ Gebruik de [bouwsteen voor back-up- en herstelstatus](docs/recovery-status.nl.md
 
 Gebruik [back-upuitvoering en herstelproeven](docs/backup-execution.nl.md) om een fictieve back-up te draaien en een geïsoleerd herstel te oefenen dat records en toegangsrechten bewaart.
 
-Gebruik [operationele rapporten en trends](docs/operational-reports.nl.md) om afgesloten rapportageperiodes te bekijken, rapporten aan een lokale ontvanger te bezorgen of dagtellingen te verkennen waarbij kleine groepen afgeschermd blijven.
+Gebruik [operationele rapporten en trends](docs/operational-reports.nl.md) om afgesloten rapportageperiodes te bekijken, rapporten aan een lokale ontvanger te bezorgen of dagtellingen te verkennen waarbij kleine groepen afgeschermd blijven. Voor de afstemming van de groep rapportage en analyse op de handelingeninventaris en het lokale acceptatiebewijs, zie [het groepsverslag](docs/reporting-family.nl.md).
 
 Gebruik de [financiële rapporten en gegevens voor belastingvoorbereiding](docs/financial-reports.nl.md) om fictieve cijfers over een afgesloten periode te bekijken, interne beoordeling vast te leggen en afgebakende totalen te exporteren.
 

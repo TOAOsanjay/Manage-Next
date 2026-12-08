@@ -70,7 +70,13 @@ fn fixture() -> Fixture {
 }
 
 impl Fixture {
-    fn get(&self, route: &str, query: &str, user: Option<&str>, method: &str) -> mn_core::reply::Reply {
+    fn get(
+        &self,
+        route: &str,
+        query: &str,
+        user: Option<&str>,
+        method: &str,
+    ) -> mn_core::reply::Reply {
         let producers = self.solution.producers.clone();
         let context = view::Context {
             name: "Sample",
@@ -110,7 +116,10 @@ fn authorization_and_validation_come_before_any_source_read() {
         .contains(&("Allow".to_string(), "GET".to_string())));
     // Even with a broken source, the authorization answer stays 403/405.
     std::fs::write(fixture.dir.join("orders.json"), "{").unwrap();
-    assert_eq!(fixture.get("/", "", Some("outsider"), "GET").status.code(), 403);
+    assert_eq!(
+        fixture.get("/", "", Some("outsider"), "GET").status.code(),
+        403
+    );
     std::fs::remove_dir_all(&fixture.dir).unwrap();
 }
 
@@ -123,8 +132,15 @@ fn unavailable_or_malformed_sources_are_503_never_partial() {
         assert_eq!(reply.status.code(), 503);
         assert_eq!(reply.body, fixture.en["unavailable"]);
     }
-    std::fs::write(fixture.dir.join("risks.json"), "{\"events\": [], \"sample_every\": 1}").unwrap();
-    assert_eq!(fixture.get("/", "", Some("reader"), "GET").status.code(), 503);
+    std::fs::write(
+        fixture.dir.join("risks.json"),
+        "{\"events\": [], \"sample_every\": 1}",
+    )
+    .unwrap();
+    assert_eq!(
+        fixture.get("/", "", Some("reader"), "GET").status.code(),
+        503
+    );
     std::fs::remove_dir_all(&fixture.dir).unwrap();
 }
 
@@ -158,7 +174,12 @@ fn api_projects_exactly_five_fields_with_server_assigned_source() {
     let rows: Vec<serde_json::Value> = serde_json::from_str(&reply.body).unwrap();
     assert_eq!(rows.len(), 1);
     assert_eq!(rows[0]["action"], "risks.registered");
-    let reply = fixture.get("/api/events", "outcome=failed&source=risks", Some("reader"), "GET");
+    let reply = fixture.get(
+        "/api/events",
+        "outcome=failed&source=risks",
+        Some("reader"),
+        "GET",
+    );
     assert_eq!(reply.body, "[]");
     std::fs::remove_dir_all(&fixture.dir).unwrap();
 }
@@ -170,7 +191,9 @@ fn html_discloses_per_source_estimates_and_the_retention_boundary() {
     assert_eq!(reply.status.code(), 200);
     assert_eq!(reply.mime, "text/html");
     // Exact connected count over both sources.
-    assert!(reply.body.contains("Exact connected count: 2 (failed: 1; succeeded: 1)."));
+    assert!(reply
+        .body
+        .contains("Exact connected count: 2 (failed: 1; succeeded: 1)."));
     // Estimate provenance stays per source; the exact source has none.
     assert!(reply.body.contains("Estimated source count for risks: 4."));
     assert!(!reply.body.contains("Estimated source count for orders"));
@@ -192,7 +215,9 @@ fn source_filter_and_language_switch_keep_the_selection() {
     let fixture = fixture();
     let reply = fixture.get("/", "source=orders", Some("reader"), "GET");
     assert_eq!(reply.status.code(), 200);
-    assert!(reply.body.contains("Exact connected count: 1 (failed: 1; succeeded: 0)."));
+    assert!(reply
+        .body
+        .contains("Exact connected count: 1 (failed: 1; succeeded: 0)."));
     assert!(reply.body.contains("Close work order"));
     assert!(!reply.body.contains("risks.registered"));
     // The Dutch view keeps the source filter.
@@ -200,9 +225,27 @@ fn source_filter_and_language_switch_keep_the_selection() {
     assert!(reply.body.contains("<html lang=\"nl\">"));
     assert!(reply.body.contains("Exact verbonden aantal: 1"));
     // Unknown sources and outcomes are refused before any read.
-    assert_eq!(fixture.get("/", "source=nope", Some("reader"), "GET").status.code(), 400);
-    assert_eq!(fixture.get("/", "outcome=typo", Some("reader"), "GET").status.code(), 400);
-    assert_eq!(fixture.get("/api/events", "source=nope", Some("reader"), "GET").status.code(), 400);
+    assert_eq!(
+        fixture
+            .get("/", "source=nope", Some("reader"), "GET")
+            .status
+            .code(),
+        400
+    );
+    assert_eq!(
+        fixture
+            .get("/", "outcome=typo", Some("reader"), "GET")
+            .status
+            .code(),
+        400
+    );
+    assert_eq!(
+        fixture
+            .get("/api/events", "source=nope", Some("reader"), "GET")
+            .status
+            .code(),
+        400
+    );
     std::fs::remove_dir_all(&fixture.dir).unwrap();
 }
 
@@ -245,7 +288,14 @@ fn pagination_bounds_follow_the_audit_grammar() {
     let reply = fixture.get("/", "page=2", Some("reader"), "GET");
     assert_eq!(reply.status.code(), 404);
     assert_eq!(reply.body, fixture.en["page_not_found"]);
-    for query in ["page=0", "page=1&page=2", "page=1000000000", "group=bad", "snapshot=", "lang=xx"] {
+    for query in [
+        "page=0",
+        "page=1&page=2",
+        "page=1000000000",
+        "group=bad",
+        "snapshot=",
+        "lang=xx",
+    ] {
         assert_eq!(
             fixture.get("/", query, Some("reader"), "GET").status.code(),
             400,

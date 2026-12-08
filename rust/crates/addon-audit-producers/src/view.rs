@@ -128,7 +128,10 @@ pub fn respond(
 
     let mut selection: Query = parsed;
     let outcome = query::pop(&mut selection, "outcome").map(|values| values[0].clone());
-    if outcome.as_deref().is_some_and(|value| !connect::OUTCOMES.contains(&value)) {
+    if outcome
+        .as_deref()
+        .is_some_and(|value| !connect::OUTCOMES.contains(&value))
+    {
         return text_reply(Status::BadRequest, &messages["invalid_selection"]);
     }
     let source = query::pop(&mut selection, "source").map(|values| values[0].clone());
@@ -193,12 +196,8 @@ pub fn respond(
             outcome
                 .as_deref()
                 .is_none_or(|outcome| row.outcome == outcome)
-                && source
-                    .as_deref()
-                    .is_none_or(|source| row.source == source)
-                && action
-                    .as_deref()
-                    .is_none_or(|action| row.action == action)
+                && source.as_deref().is_none_or(|source| row.source == source)
+                && action.as_deref().is_none_or(|action| row.action == action)
         })
         .collect();
 
@@ -209,8 +208,16 @@ pub fn respond(
 
     let page: usize = page.parse().expect("validated page number");
     match render_inspection(
-        &context, lang, &rows, &connected, &revision,
-        outcome.as_deref(), source.as_deref(), group.as_deref(), action.as_deref(), page,
+        &context,
+        lang,
+        &rows,
+        &connected,
+        &revision,
+        outcome.as_deref(),
+        source.as_deref(),
+        group.as_deref(),
+        action.as_deref(),
+        page,
     ) {
         Some(html) => Reply::new(Status::Ok, "text/html", html),
         None => text_reply(Status::NotFound, &messages["page_not_found"]),
@@ -341,10 +348,7 @@ fn render_inspection(
     // merged into one number.
     for state in &connected.sources {
         if let Some(interval) = state.sample_every {
-            let matched = rows
-                .iter()
-                .filter(|row| row.source == state.id)
-                .count() as u64;
+            let matched = rows.iter().filter(|row| row.source == state.id).count() as u64;
             let estimate = format(
                 &messages["estimated_summary"],
                 &values(&[

@@ -2,7 +2,7 @@
 
 [Nederlands](addon-contract.nl.md)
 
-Phase 1 of the approved Rust re-foundation fixes the addon contract and builds the stable core that hosts addons. The hard rule: **an addon update or failure never takes down the core or another addon.** The core never imports addon code — addons are out-of-process children reached over loopback HTTP only. The Python acceptance suite stays the judge: the 21-test baseline and the audit suite (`MN_BACKEND=rust`) pass with unmodified assertions.
+Phase 1 of the approved Rust re-foundation fixes the addon contract and builds the stable core that hosts addons. The hard rule: **an addon update or failure never takes down the core or another addon.** The core never imports addon code — addons are out-of-process children reached over loopback HTTP only. The Python acceptance suite stays the judge: the 21-test baseline and the audit and reports suites (`MN_BACKEND=rust`) pass with unmodified assertions.
 
 ## What is core, what is an addon
 
@@ -12,6 +12,7 @@ Phase 1 of the approved Rust re-foundation fixes the addon contract and builds t
 | `mn-gateway` | The core edge and binary (`mn-gateway serve`): identity ownership, addon routing with the circuit breaker, honest absence responses, and the operator admin API. |
 | `mn-addon` | The addon SDK: manifest v2 parse/validate, the capability model, and the hosted adapter (host-token + injected-identity authentication, health routes, loopback serve lifecycle). |
 | `addon-audit` | The audit-log family: unchanged parity CLI plus a hosted mode (`mn audit serve`). |
+| `addon-reports` | The reporting and delivery adapters family (Phase 2): parity CLI (`mn-reports`) over the validated operations-export producer contract, with the solution-local Unix-socket delivery adapter; CLI-only, synchronous, least-privilege. |
 | `addon-probe` | Contract-conformance probe for the isolation acceptance — acceptance support, not a product family. The risks family joins the isolation matrix at gate G2. |
 | `addon-verification` | The verification decisions and exceptions family (#123): the first write block — journal (flock/atomic/fsync), scrypt confirmation and the terminal ceremony live in-crate; parity CLI plus a read-only hosted mode (`mn-verification serve`). |
 

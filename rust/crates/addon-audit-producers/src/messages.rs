@@ -46,7 +46,10 @@ mod tests {
     #[test]
     fn loads_the_block_catalogs_with_parity() {
         let (root, en, nl) = load_pair().expect("block catalogs");
-        assert!(root.join("locales").join(format!("{CATALOG_FILE}.en.json")).is_file());
+        assert!(root
+            .join("locales")
+            .join(format!("{CATALOG_FILE}.en.json"))
+            .is_file());
         let mut en_keys: Vec<&String> = en.keys().collect();
         let mut nl_keys: Vec<&String> = nl.keys().collect();
         en_keys.sort();

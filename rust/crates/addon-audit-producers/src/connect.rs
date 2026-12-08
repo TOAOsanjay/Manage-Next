@@ -100,7 +100,9 @@ pub fn parse_source(raw: &[u8]) -> Result<(Vec<Row>, Option<u64>), String> {
         .ok_or_else(|| "Expected an array of events".to_string())?;
     let mut rows = Vec::with_capacity(events.len());
     for event in events {
-        let object = event.as_object().ok_or_else(|| "Invalid event".to_string())?;
+        let object = event
+            .as_object()
+            .ok_or_else(|| "Invalid event".to_string())?;
         let field = |name: &str| -> Result<&str, String> {
             match object.get(name).and_then(Value::as_str) {
                 Some(text) if !text.is_empty() => Ok(text),
@@ -245,12 +247,7 @@ mod tests {
             .replace("2026-03-01T12:00:00Z", "2026-03-02T12:00:00Z")
             .replace("Inspect", "Deliver");
         let same_time = EVENT.replace("Owner", "Second");
-        let b = producer(
-            &dir,
-            "risks",
-            "b.json",
-            &format!("[{second},{same_time}]"),
-        );
+        let b = producer(&dir, "risks", "b.json", &format!("[{second},{same_time}]"));
         let connected = connect(&[a, b]).unwrap();
         // Newest first; equal timestamps keep declared producer order.
         let order: Vec<(&str, &str)> = connected

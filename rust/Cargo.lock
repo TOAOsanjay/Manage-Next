@@ -44,6 +44,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "addon-reports"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "mn-addon",
+ "mn-core",
+ "rustix",
+ "semver",
+ "serde_json",
+]
+
+[[package]]
 name = "addon-verification"
 version = "0.1.0"
 dependencies = [
