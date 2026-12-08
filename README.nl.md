@@ -82,6 +82,8 @@ Gebruik het [lokale publicatieproces](docs/publications.nl.md) om tweetalige tek
 
 Gebruik de [lezer voor goedgekeurde documentatie](docs/documentation.nl.md) om een goedgekeurde fictieve momentopname in te zien en te downloaden. De digest zegt niets over de actuele servicestatus.
 
+Gebruik de [fictieve oefening voor campagnes en doorverwijzingen](docs/campaigns.nl.md) om teksten en doelgroep te beoordelen, toestemming via een bevestigingscode te verkrijgen, af te leveren bij een lokale testaanbieder en geaggregeerde resultaten te lezen zonder extern te versturen of beloningen uit te geven.
+
 Gebruik de [lokale wachtrij voor mediabeoordeling](docs/media-review.nl.md) om fictieve media te beoordelen, toestemming per bestemming en onafhankelijke besluiten vast te leggen en naar een lokale testbestemming te versturen. Dezelfde toepassing kan een [gedeelde inhoudsbibliotheek](docs/media-review.nl.md#gebruik-een-gedeelde-inhoudsbibliotheek) beheren, met beschermde downloads, archivering, lokale oefeningen en intrekbare deelrechten.
 
 Gebruik [lokale releasenotities](docs/release-notes.nl.md) om fictieve tweetalige notities met artefactbewijs te beoordelen, te publiceren en in te trekken, zonder iets uit te rollen.

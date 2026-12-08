@@ -80,6 +80,8 @@ Use the [local publication workflow](docs/publications.md) to draft bilingual co
 
 Use the [approved documentation reader](docs/documentation.md) to view and download an approved synthetic snapshot without treating its digest as live service status.
 
+Use the [synthetic campaign and referral exercise](docs/campaigns.md) to review copy and audience, obtain consent through a confirmation code, dispatch to a local test provider and read aggregate results without sending externally or issuing rewards.
+
 Use the [local media review queue](docs/media-review.md) to review synthetic media, record destination-specific consent and independent decisions, and dispatch to a local test destination. The same tool can run a [shared-content library](docs/media-review.md#run-a-shared-content-library) with protected downloads, curation, local rehearsal and revocable sharing.
 
 Use [local release notes](docs/release-notes.md) to review, publish and withdraw bilingual synthetic notes linked to artifact evidence, without deploying anything.
