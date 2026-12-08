@@ -30,6 +30,12 @@ ROOT = Path(__file__).resolve().parents[1]
 DEBUG = ROOT / "rust" / "target" / "debug"
 CATALOGS = {lang: json.loads((ROOT / "locales" / f"{lang}.json").read_text(encoding="utf-8"))
             for lang in ("en", "nl")}
+# The family blocks merge their own catalog over the shared one, so their
+# refusals use block-specific copy (not the audit `forbidden`).
+RESOURCES_MSGS = {lang: json.loads((ROOT / "locales" / f"resources.{lang}.json").read_text(encoding="utf-8"))
+                  for lang in ("en", "nl")}
+CATALOG_MSGS = {lang: json.loads((ROOT / "locales" / f"catalog.{lang}.json").read_text(encoding="utf-8"))
+                for lang in ("en", "nl")}
 PASSWORD = "synthetic-only"
 USERS = {"workshop-reader": PASSWORD, "catalog-reader": PASSWORD, "operator": PASSWORD}
 
@@ -40,6 +46,28 @@ FAST_TUNING = {
     "readiness_window_ms": 1500,
     "rollback_ceiling": 2,
     "shutdown_grace_ms": 300,
+}
+
+# addon id -> (binary name, manifest path relative to rust/crates). The
+# service-catalog/resources family (issue #21) joins the audit + probe matrix:
+# each is its own bundle and process, so an addon failure never takes the core
+# or a sibling down.
+ADDON_BUNDLES = [
+    ("audit", "mn", "addon-audit/addon.json"),
+    ("probe", "mn-probe", "addon-probe/addon.json"),
+    ("resources", "mn-resources", "addon-catalog-resources/addon-resources.json"),
+    ("service-catalog", "mn-service-catalog",
+     "addon-catalog-resources/addon-service-catalog.json"),
+]
+
+# Cmdline token unique to each spawned addon, used to find its pid. Audit runs
+# as `mn audit serve …` (the block argument is the unique token); the family
+# addons are their own binaries.
+ADDON_PID_MARKER = {
+    "audit": b"audit",
+    "probe": b"mn-probe",
+    "resources": b"mn-resources",
+    "service-catalog": b"mn-service-catalog",
 }
 
 
@@ -68,7 +96,7 @@ def child_pids(parent):
 
 
 def addon_pid(core, addon):
-    marker = b"mn-probe" if addon == "probe" else b"audit"
+    marker = ADDON_PID_MARKER[addon]
     for pid in child_pids(core.pid):
         try:
             cmdline = Path(f"/proc/{pid}/cmdline").read_bytes()
@@ -86,18 +114,21 @@ class Core:
         self.temp = tempfile.TemporaryDirectory(prefix="mn-isolation-")
         self.base = Path(self.temp.name)
         self.bundles = {}
-        for addon, binary in (("audit", "mn"), ("probe", "mn-probe")):
+        # addon id -> (binary, manifest path relative to rust/crates)
+        for addon, binary, manifest_rel in ADDON_BUNDLES:
             bundle = self.base / f"bundle-{addon}"
             bundle.mkdir()
             (bundle / binary).symlink_to(addon_binary(binary))
             manifest = json.loads(
-                (ROOT / "rust" / "crates" / f"addon-{addon}" / "addon.json").read_text())
+                (ROOT / "rust" / "crates" / manifest_rel).read_text())
             if addon == "audit" and audit_manifest is not None:
                 manifest = audit_manifest
             (bundle / "addon.json").write_text(json.dumps(manifest, indent=2) + "\n")
             self.bundles[addon] = bundle
         self.workshop = self.base / "workshop"
         shutil.copytree(ROOT / "examples" / "workshop", self.workshop)
+        self.library = self.base / "library"
+        shutil.copytree(ROOT / "examples" / "library", self.library)
         self.probe_solution = self.base / "probe-solution"
         self.probe_solution.mkdir()
         (self.probe_solution / "solution.json").write_text(json.dumps({
@@ -116,6 +147,10 @@ class Core:
                  "solution": str(self.workshop / "solution.json")},
                 {"id": "probe", "bundle": str(self.bundles["probe"]),
                  "solution": str(self.probe_solution / "solution.json")},
+                {"id": "resources", "bundle": str(self.bundles["resources"]),
+                 "solution": str(self.workshop / "resources.json")},
+                {"id": "service-catalog", "bundle": str(self.bundles["service-catalog"]),
+                 "solution": str(self.library / "service-catalog.json")},
             ],
             "decisions": "state/decisions.json",
             "tuning": tuning or FAST_TUNING,
@@ -199,9 +234,10 @@ class Core:
             manifest_edit(manifest)
         staged = self.base / f"update-{addon}-{time.monotonic_ns()}"
         staged.mkdir()
-        for binary in ("mn", "mn-probe"):
-            if (source / binary).exists():
-                (staged / binary).symlink_to(addon_binary(binary))
+        for entry in source.iterdir():
+            if entry.name == "addon.json":
+                continue
+            (staged / entry.name).symlink_to(addon_binary(entry.name))
         (staged / "addon.json").write_text(json.dumps(manifest, indent=2) + "\n")
         return staged
 
@@ -298,6 +334,81 @@ class AddonIsolation(unittest.TestCase):
             self.assertEqual(body, expected)
             kinds = [(row["addon"], row["kind"]) for row in core.decisions()]
             self.assertIn(("probe", "exit"), kinds)
+
+    def test_core_serves_family_addons_with_identity_and_grants(self):
+        # The service-catalog/resources family (#21) is hosted on the core like
+        # any addon: identity from the gateway, grants from each solution, and
+        # forged headers never pass.
+        with Core() as core:
+            status = core.status()
+            self.assertEqual(status["resources"]["phase"], "ready")
+            self.assertEqual(status["service-catalog"]["phase"], "ready")
+            # resources: workshop-reader is granted, catalog-reader is not.
+            code, body, _ = core.request("/a/resources/", user="workshop-reader")
+            self.assertEqual(code, 200)
+            self.assertIn('<html lang="en">', body)
+            code, body, _ = core.request("/a/resources/api/resources", user="workshop-reader")
+            self.assertEqual(code, 200)
+            self.assertEqual(json.loads(body)["state"], "available")
+            code, body, _ = core.request("/a/resources/", user="catalog-reader")
+            self.assertEqual((code, body), (403, RESOURCES_MSGS["en"]["forbidden"]))
+            # service-catalog: catalog-reader is granted, workshop-reader is not.
+            code, body, _ = core.request("/a/service-catalog/", user="catalog-reader")
+            self.assertEqual(code, 200)
+            self.assertIn("Library index", body)
+            code, body, _ = core.request("/a/service-catalog/", user="workshop-reader")
+            self.assertEqual((code, body), (403, CATALOG_MSGS["en"]["forbidden"]))
+            # No identity: the gateway challenges; forged headers never pass.
+            forged = {"X-Remote-User": "workshop-reader", "Remote-User": "workshop-reader"}
+            code, _, headers = core.request("/a/resources/", extra=forged)
+            self.assertEqual(code, 401)
+            self.assertIn(CATALOGS["en"]["core_realm"], headers.get("www-authenticate", ""))
+            code, body, _ = core.request("/a/resources/", user="workshop-reader", extra=forged)
+            self.assertEqual(code, 200)
+            # Unknown mount under a family addon id: honest 404, never a fake page.
+            code, body, _ = core.request("/a/resources/missing", user="workshop-reader")
+            self.assertEqual(code, 404)
+
+    def test_kill_family_addon_isolates_from_core_and_siblings(self):
+        with Core() as core:
+            pid = addon_pid(core, "service-catalog")
+            self.assertIsNotNone(pid)
+            os.kill(pid, signal.SIGKILL)
+            deadline = time.monotonic() + 5
+            status = core.status()["service-catalog"]
+            while time.monotonic() < deadline and status["phase"] != "absent":
+                time.sleep(0.05)
+                status = core.status()["service-catalog"]
+            self.assertEqual(status["phase"], "absent")
+            self.assertIn("signal 9", status["absent_reason"])
+            # The dead addon is honestly absent...
+            code, body, _ = core.request("/a/service-catalog/", user="catalog-reader")
+            self.assertEqual(code, 503)
+            self.assertEqual(body, CATALOGS["en"]["addon_absent"].format(
+                addon="Service catalog", reason=CATALOGS["en"]["reason_exited"]))
+            # ...while the core and every sibling keep serving.
+            core.assert_core_alive()
+            self.assertEqual(core.request("/a/resources/", user="workshop-reader")[0], 200)
+            self.assertEqual(core.request("/a/audit/", user="workshop-reader")[0], 200)
+            self.assertEqual(core.request("/a/probe/api/echo", user="catalog-reader")[0], 200)
+            self.assertIn(("service-catalog", "exit"),
+                          [(row["addon"], row["kind"]) for row in core.decisions()])
+
+    def test_healthy_family_update_switches_version(self):
+        with Core() as core:
+            old_pid = addon_pid(core, "resources")
+            staged = core.update_bundle("resources", version="0.2.0")
+            code, value = core.admin("/admin/addons/resources/update", {"bundle": str(staged)})
+            self.assertEqual((code, value), (200, {"version": "0.2.0"}))
+            core.assert_core_alive()
+            self.assertEqual(core.request("/a/resources/", user="workshop-reader")[0], 200)
+            self.assertEqual(core.status()["resources"]["version"], "0.2.0")
+            deadline = time.monotonic() + 5
+            while time.monotonic() < deadline and Path(f"/proc/{old_pid}").exists():
+                time.sleep(0.05)
+            self.assertFalse(Path(f"/proc/{old_pid}").exists())
+            # The sibling family addon is untouched by the resources update.
+            self.assertEqual(core.request("/a/service-catalog/", user="catalog-reader")[0], 200)
 
     def test_failed_readiness_update_rolls_back_and_records(self):
         with Core() as core:

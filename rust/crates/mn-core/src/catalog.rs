@@ -85,9 +85,30 @@ pub fn load_named(root: &Path, name: &str, lang: &str) -> Result<Messages, Catal
     Ok(messages)
 }
 
+/// Load a block catalog merged over the shared catalog, exactly like the
+/// Python blocks' `{**common, **json.load(locales/<block>.<lang>.json)}`:
+/// block keys win, shared keys stay available.
+pub fn load_block(root: &Path, block: &str, lang: &str) -> Result<Messages, CatalogError> {
+    let mut messages = load(root, lang)?;
+    let path = root.join("locales").join(format!("{block}.{lang}.json"));
+    let raw = std::fs::read_to_string(path)?;
+    let value: serde_json::Value =
+        serde_json::from_str(&raw).map_err(|error| CatalogError::Parse(error.to_string()))?;
+    let object = value
+        .as_object()
+        .ok_or_else(|| CatalogError::Parse("catalog is not an object".into()))?;
+    for (key, value) in object {
+        let text = value
+            .as_str()
+            .ok_or_else(|| CatalogError::Parse(format!("catalog key {key} is not a string")))?;
+        messages.insert(key.clone(), text.to_string());
+    }
+    Ok(messages)
+}
+
 #[cfg(test)]
 mod tests {
-    use super::{load, project_root};
+    use super::{load, load_block, project_root};
 
     #[test]
     fn loads_the_shared_bilingual_catalogs() {
@@ -101,5 +122,23 @@ mod tests {
         en_keys.sort();
         nl_keys.sort();
         assert_eq!(en_keys, nl_keys);
+    }
+
+    #[test]
+    fn block_catalogs_merge_over_the_shared_catalog() {
+        let root = project_root().expect("project root");
+        for (block, marker_key, marker) in [
+            ("resources", "title", "Platform resources"),
+            ("catalog", "title", "Service catalog"),
+        ] {
+            let en = load_block(&root, block, "en").unwrap();
+            let nl = load_block(&root, block, "nl").unwrap();
+            // The block key wins over the shared catalog...
+            assert_eq!(en[marker_key], marker);
+            // ...and shared keys stay available in both languages.
+            assert!(!en["language_name"].is_empty());
+            assert!(!nl[marker_key].is_empty());
+            assert_ne!(en[marker_key], nl[marker_key]);
+        }
     }
 }

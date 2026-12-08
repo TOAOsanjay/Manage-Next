@@ -32,6 +32,17 @@ pub struct Solution {
     pub readers: HashSet<String>,
 }
 
+/// A solution plus the block-specific fields, mirroring the Python
+/// `load_solution(config, source_field, *options, optional=…)` return tuple.
+/// `options` are required extra fields (raw values, in request order);
+/// `optional` are fields that may be absent (`None` when missing).
+#[derive(Debug)]
+pub struct SolutionFields {
+    pub solution: Solution,
+    pub options: Vec<serde_json::Value>,
+    pub optional: Vec<Option<serde_json::Value>>,
+}
+
 /// Python `str.strip()` whitespace: Unicode White_Space plus the ASCII
 /// information separators U+001C..U+001F that Python also strips.
 pub fn py_strip(value: &str) -> &str {
@@ -68,6 +79,19 @@ pub fn resolve_lenient(path: &Path) -> std::io::Result<PathBuf> {
 /// Load and validate a solution configuration. `source_field` names the
 /// snapshot field (`events` for the audit block).
 pub fn load_solution(config_path: &Path, source_field: &str) -> Result<Solution, SolutionError> {
+    Ok(load_solution_fields(config_path, source_field, &[], &[])?.solution)
+}
+
+/// Load and validate a solution configuration with block-specific fields.
+/// The key set must contain every required field (`version`, `name`,
+/// `source_field`, `readers`, plus `options`) and nothing beyond the
+/// `optional` fields — Python `required <= keys <= required | optional`.
+pub fn load_solution_fields(
+    config_path: &Path,
+    source_field: &str,
+    options: &[&str],
+    optional: &[&str],
+) -> Result<SolutionFields, SolutionError> {
     let raw = std::fs::read(config_path).map_err(|error| SolutionError::Io(error.to_string()))?;
     let text = std::str::from_utf8(&raw)
         .map_err(|_| SolutionError::Invalid("configuration is not valid UTF-8".into()))?;
@@ -80,9 +104,12 @@ pub fn load_solution(config_path: &Path, source_field: &str) -> Result<Solution,
 
     let required: HashSet<&str> = ["version", "name", source_field, "readers"]
         .into_iter()
+        .chain(options.iter().copied())
         .collect();
+    let mut allowed = required.clone();
+    allowed.extend(optional.iter().copied());
     let keys: HashSet<&str> = object.keys().map(String::as_str).collect();
-    if keys != required {
+    if !required.is_subset(&keys) || !keys.is_subset(&allowed) {
         return Err(SolutionError::Invalid(
             "Invalid solution configuration fields".into(),
         ));
@@ -166,10 +193,17 @@ pub fn load_solution(config_path: &Path, source_field: &str) -> Result<Solution,
         ));
     }
 
-    Ok(Solution {
-        name: name.to_string(),
-        source,
-        readers,
+    Ok(SolutionFields {
+        solution: Solution {
+            name: name.to_string(),
+            source,
+            readers,
+        },
+        options: options.iter().map(|key| object[*key].clone()).collect(),
+        optional: optional
+            .iter()
+            .map(|key| object.get(*key).cloned())
+            .collect(),
     })
 }
 

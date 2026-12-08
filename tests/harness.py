@@ -27,6 +27,7 @@ import json
 import os
 import pty
 import re
+import secrets
 import select
 import signal
 import subprocess
@@ -295,6 +296,191 @@ def _cleanup():
         forwarder.close()
 
 
+# --- Family addons (resources, service_catalog): hosted-mode bridge ---------
+#
+# These blocks are judged in-process: the tests call ``create_app(config)`` and
+# drive the returned WSGI callable directly (resources) or through the real
+# Python ``auditlog.local_login`` gateway (service_catalog). Neither goes
+# through a PTY password prompt, so the parity CLI is not the judged path.
+# Instead ``create_app`` returns a forwarder that spawns the Rust addon in
+# hosted mode (``serve --config … --port 0`` behind a per-spawn host token) and
+# bridges each WSGI environ to an HTTP request:
+#   * ``REMOTE_USER``            -> ``X-Remote-User`` (identity the gateway injected)
+#   * ``manage_next.reauthenticate`` verdict -> ``X-MN-Verify`` (pass/fail/absent)
+#   * an active ``unittest.mock.patch`` fault -> ``X-MN-Fault`` (test seam)
+# The Rust child honors the fault/verify headers only with ``MN_TEST_SEAMS=1``.
+
+BLOCK_BINARIES = {"resources": "mn-resources", "service-catalog": "mn-service-catalog"}
+
+
+def rust_block_binary(block):
+    """The per-family addon binary (its own isolated failure domain)."""
+    return ROOT / "rust" / "target" / "debug" / BLOCK_BINARIES[block]
+
+
+def _is_mock(attribute):
+    return attribute is not None and type(attribute).__module__ == "unittest.mock"
+
+
+def _canonical_header(name):
+    """Title-case each dash token: 'cache-control' -> 'Cache-Control'."""
+    return "-".join(part[:1].upper() + part[1:].lower() for part in name.split("-"))
+
+
+def _path_replace_patched():
+    """True while ``patch('snapshot.Path.replace', …)`` is active."""
+    import pathlib
+    return _is_mock(getattr(pathlib.Path, "replace", None))
+
+
+def _observer_read_patched():
+    """True while ``patch.object(SyntheticObservationAdapter, 'read', …)`` is active."""
+    module = sys.modules.get("resources")
+    adapter = getattr(module, "SyntheticObservationAdapter", None) if module else None
+    return adapter is not None and _is_mock(getattr(adapter, "read", None))
+
+
+def _extract_password(body):
+    if not body:
+        return ""
+    try:
+        text = body.decode("ascii")
+    except (UnicodeDecodeError, AttributeError):
+        return ""
+    from urllib.parse import parse_qs
+    values = parse_qs(text, keep_blank_values=True).get("password", [])
+    return values[0] if len(values) == 1 else ""
+
+
+class _HostedForwarder:
+    """WSGI app forwarding each request to a spawned hosted Rust addon."""
+
+    def __init__(self, block, config_path):
+        self.block = block
+        self.config = Path(config_path)
+        self.token = secrets.token_hex(16)
+        self.closed = False
+        self.proc, self.port = self._spawn()
+        _LIVE.add(self)
+
+    def _spawn(self):
+        env = _child_env(MN_HOST_TOKEN=self.token, MN_TEST_SEAMS="1")
+        command = [str(rust_block_binary(self.block)), "serve",
+                   "--config", str(self.config), "--port", "0"]
+        proc = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                text=True, env=env)
+        line = proc.stdout.readline()
+        if not line:
+            # Exited before readiness: a configuration error (exit 2 -> ValueError).
+            try:
+                proc.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+            detail = (proc.stderr.read() or "").strip()
+            if proc.returncode == 2:
+                raise ValueError(detail or "invalid solution configuration")
+            raise RuntimeError(f"Rust {self.block} addon exited "
+                               f"({proc.returncode}): {detail}")
+        match = re.search(r"Ready: http://127\.0\.0\.1:(\d+)", line)
+        if not match:
+            proc.kill()
+            raise RuntimeError(f"Rust {self.block} addon ready line not found: {line!r}")
+        return proc, int(match.group(1))
+
+    def _headers(self, env, body):
+        headers = {"X-MN-Host-Token": self.token}
+        user = env.get("REMOTE_USER")
+        if user:
+            headers["X-Remote-User"] = user
+        if env.get("CONTENT_TYPE"):
+            headers["Content-Type"] = env["CONTENT_TYPE"]
+        if body:
+            headers["Content-Length"] = str(len(body))
+        faults = []
+        if self.block == "service-catalog":
+            hook = env.get("manage_next.reauthenticate")
+            if callable(hook):
+                password = _extract_password(body)
+                headers["X-MN-Verify"] = "pass" if (password and hook(password)) else "fail"
+            else:
+                headers["X-MN-Verify"] = "absent"
+            if _path_replace_patched():
+                faults.append("replace-eio")
+        elif self.block == "resources" and _observer_read_patched():
+            faults.append("observer-read")
+        if faults:
+            headers["X-MN-Fault"] = ",".join(faults)
+        return headers
+
+    def __call__(self, env, start):
+        length = int(env.get("CONTENT_LENGTH") or 0)
+        body = env["wsgi.input"].read(length) if length else None
+        path = env["PATH_INFO"]
+        if env.get("QUERY_STRING"):
+            path += "?" + env["QUERY_STRING"]
+        headers = self._headers(env, body)
+        conn = HTTPConnection("127.0.0.1", self.port, timeout=10)
+        try:
+            conn.request(env["REQUEST_METHOD"], path, body=body, headers=headers)
+            response = conn.getresponse()
+            data = response.read()
+            # axum lowercases header names; restore the canonical casing the
+            # Python block's `reply` emits (the judge indexes headers by name).
+            out_headers = [(_canonical_header(name), value)
+                           for name, value in response.getheaders()]
+            start(f"{response.status} {response.reason}", out_headers)
+            return [data]
+        finally:
+            conn.close()
+
+    def close(self):
+        if not self.closed:
+            self.closed = True
+            if self.proc and self.proc.poll() is None:
+                self.proc.terminate()
+                try:
+                    self.proc.wait(timeout=3)
+                except subprocess.TimeoutExpired:
+                    self.proc.kill()
+            if self.proc:
+                for stream in (self.proc.stdout, self.proc.stderr):
+                    try:
+                        if stream:
+                            stream.close()
+                    except OSError:
+                        pass
+
+    def __del__(self):
+        try:
+            self.close()
+        except Exception:
+            pass
+
+
+def _rust_block_create_app(block):
+    def create_app(config_path):
+        return _HostedForwarder(block, config_path)
+    return create_app
+
+
+def _load_real_module(private_name, filename):
+    spec = importlib.util.spec_from_file_location(private_name, ROOT / filename)
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[private_name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+def _block_proxy(module_name, private_name, filename, create_app):
+    real = _load_real_module(private_name, filename)
+    proxy = types.ModuleType(module_name)
+    proxy.__dict__.update({key: value for key, value in vars(real).items()
+                           if not key.startswith("__")})
+    proxy.__file__ = str(ROOT / filename)
+    proxy.create_app = create_app
+    sys.modules[module_name] = proxy
+
+
 def _install_proxy():
     global _REAL
     _REAL = _load_real_auditlog()
@@ -305,6 +491,11 @@ def _install_proxy():
     proxy.create_app = _rust_create_app
     proxy.local_login = _rust_local_login
     sys.modules["auditlog"] = proxy
+    # Family blocks: resources first (service_catalog imports from it).
+    _block_proxy("resources", "_resources_python", "resources.py",
+                 _rust_block_create_app("resources"))
+    _block_proxy("service_catalog", "_service_catalog_python", "service_catalog.py",
+                 _rust_block_create_app("service-catalog"))
 
 
 def main():

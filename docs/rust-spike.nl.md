@@ -17,8 +17,9 @@ De Cargo-workspace staat in `rust/`, naast de Python-boom (de mapnaam `manage-ne
 | `mn-cluster` | Fase 1: de hostende kern — register, levenscyclus, updates met gereedheidspoort en auto-rollback, plafonds/quarantaine, besluitenregister, out-of-proces-supervisor |
 | `mn-gateway` | Fase 1: de kernrand en binary — identiteit, addon-routing met de circuit breaker, eerlijk absent, operator-admin-API |
 | `addon-probe` | Fase 1: contractconformiteitsprobe voor de isolatieacceptatie (acceptatieondersteuning, geen productfamilie) |
+| `addon-catalog-resources` | Fase 2: de groep dienstencatalogus en middelen ([#21](https://github.com/TOAOsanjay/Manage-Next/issues/21)) als twee geïsoleerde addons — `mn-resources` (alleen-lezen resource-inspectie uit oplossingsgebonden waarnemingen) en `mn-service-catalog` (dienstgezondheid + geauditeerde loopback-overdracht). Pure kernen (begrensde synthetische-JSON-lezing, veldprojectie en waarnemingsstatussen; bestemmings-/formulier-/tokengrammatica; flock-journaal) plus een gedeelde CLI/gehoste adapter. Voegt het `mn-core`-journaal (flock + atomische replace) en test-seamprimitieven toe |
 
-De toolchain is vastgezet in `rust/rust-toolchain.toml`; `Cargo.lock` is meegecommit. Journal-, flock/atomic/fsync- en scrypt-bevestigingsprimitieven komen mee met het eerste schrijfblok (poort G2).
+De toolchain is vastgezet in `rust/rust-toolchain.toml`; `Cargo.lock` is meegecommit. Het flock- + atomic-replace-journaalprimitief kwam mee met de dienstencatalogusoverdracht (Fase 2); fsync-crashconsistentie en scrypt-bevestiging komen mee met het volgende schrijfblok (poort G2).
 
 ## Lokaal bouwen en verifiëren
 
@@ -35,6 +36,8 @@ MN_BACKEND=rust python3 tests/harness.py discover -s tests -p test_auditlog.py  
 ## De harness-adapter
 
 `tests/harness.py` is additief. Met `MN_BACKEND=rust` bedient hij de `create_app`/`local_login` van het auditblok vanuit de Rust-binary (`MN_RUST_BIN`, standaard `rust/target/debug/mn`): de configuratie wordt gevalideerd door de binary zelf, de launcher draait onder een PTY waarbij het wachtwoord bij de prompt wordt ingevoerd, en de gereed-URL wordt geparseerd — de eigen HTTP-requests van de test beoordelen Rust dan end-to-end (Basic-auth, vervalste identiteitsheaders, HTML-bytes, JSON, statussen, beide talen). Elk ander `auditlog`-primitief wordt opnieuw geëxporteerd uit de echte Python-module, zodat niet-geporte blokken hun exacte semantiek behouden; draai andere families op de standaardbackend tot ze porten. Geporte CLI-blokken worden bij de `subprocess.Popen`-naad omgezet (`CLI_BLOCKS`, momenteel het rapportblok): een ongewijzigde test die `[sys.executable, <blok>.py, …]` start, beoordeelt in plaats daarvan de Rust multi-call binary, waarbij `MN_ROOT` wordt geïnjecteerd zodat de gedeelde catalogi vanuit elke werkmap gevonden worden.
+
+De groep dienstencatalogus en middelen (Fase 2) overbrugt op dezelfde manier, maar via het gehoste contract in plaats van een PTY: hun tests roepen `create_app(config)` in-proces aan, dus de proxy geeft een forwarder terug die `mn-resources serve`/`mn-service-catalog serve` start achter een per-start hosttoken en elk WSGI-environ als HTTP-aanvraag doorgeeft — `REMOTE_USER` wordt de geïnjecteerde identiteit, de per-aanvraag lokale wachtwoordverifier van de gateway wordt als oordeel doorgegeven, en een actieve `unittest.mock.patch`-fout wordt vertaald naar een test-only seam-header (alleen gehonoreerd onder `MN_TEST_SEAMS=1`). Beweringen, catalogi en voorbeelden blijven onaangeraakt.
 
 De stdlib-unittest-runner heeft geen pre-import-hook onder `python3 -m`, dus de additieve runner is de startnaad voor de Rust-backend; `python3 -m unittest discover ...` blijft de standaardbackendopdracht.
 

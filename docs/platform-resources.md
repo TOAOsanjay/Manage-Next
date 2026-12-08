@@ -44,10 +44,14 @@ For integration, put `resources.create_app(config_path)` behind a trusted gatewa
 - **Truncated:** inventory lists show up to 20 in-scope resources. Relationship and diagnostic lists show up to three distinct approved values in recorded order. A resource beyond the inventory limit can still be opened by its public ID.
 - **Unavailable:** a missing, unreadable, invalid or oversized inventory returns `503`. If an observation source fails or an approved value is invalid, only that category is unavailable. Neither response discloses adapter errors.
 
+## Rust addon
+
+This block is also delivered as an isolated Rust addon, `mn-resources` (crate `addon-catalog-resources`), on the merged Phase-1 core — the same contract, projection and states, judged by the same tests. Build it with `(cd rust && cargo build)`; run the acceptance suite against it with `MN_BACKEND=rust python3 tests/harness.py discover -s tests -p test_resources.py` (assertions unchanged). The standalone launcher parity is `mn-resources CONFIG --user NAME [--port PORT]`; the hosted addon (`mn-resources serve --config CONFIG --port PORT`) is spawned by the core gateway. See [rust-spike.md](rust-spike.md) and the [family record](catalog-resources-family.md).
+
 ## Verify locally
 
 ```sh
 python3 -m unittest discover -s tests -p test_resources.py -v
 ```
 
-The tests exercise both solutions and languages, cross-solution denial, projection of allowed fields, truncation and adapter failure without external services.
+The tests exercise both solutions and languages, cross-solution denial, projection of allowed fields, truncation and adapter failure without external services. The cross-block family path (configured service, capacity, storage and transfer) is witnessed by `tests/test_catalog_resources_family.py`.

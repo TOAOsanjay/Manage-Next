@@ -44,10 +44,14 @@ Plaats voor integratie `resources.create_app(config_path)` achter een vertrouwde
 - **Onvolledig:** de inventaris toont maximaal 20 toegestane middelen. Relaties en diagnostiek tonen maximaal drie verschillende goedgekeurde waarden in de vastgelegde volgorde. Een middel buiten de inventarislimiet kun je nog openen via het openbare ID.
 - **Niet beschikbaar:** een ontbrekende, onleesbare, ongeldige of te grote inventaris geeft `503`. Als een waarnemingsbron faalt of een goedgekeurde waarde ongeldig is, is alleen die categorie niet beschikbaar. Geen van beide antwoorden geeft adapterfouten prijs.
 
+## Rust-addon
+
+Dit blok wordt ook opgeleverd als een geïsoleerde Rust-addon, `mn-resources` (crate `addon-catalog-resources`), op de samengevoegde Phase-1-kern — hetzelfde contract, dezelfde projectie en statussen, beoordeeld door dezelfde tests. Bouw met `(cd rust && cargo build)`; draai de acceptatiesuite ertegen met `MN_BACKEND=rust python3 tests/harness.py discover -s tests -p test_resources.py` (beweringen ongewijzigd). De zelfstandige starter-pariteit is `mn-resources CONFIG --user NAAM [--port POORT]`; de gehoste addon (`mn-resources serve --config CONFIG --port PORT`) wordt door de core-gateway gestart. Zie [rust-spike.nl.md](rust-spike.nl.md) en het [groepsverslag](catalog-resources-family.nl.md).
+
 ## Lokaal toetsen
 
 ```sh
 python3 -m unittest discover -s tests -p test_resources.py -v
 ```
 
-De tests toetsen beide oplossingen en talen, weigering tussen oplossingen, beperking tot toegestane velden, onvolledige resultaten en adapterfalen zonder externe diensten.
+De tests toetsen beide oplossingen en talen, weigering tussen oplossingen, beperking tot toegestane velden, onvolledige resultaten en adapterfalen zonder externe diensten. Het groepsoverschrijdende pad (geconfigureerde dienst, capaciteit, opslag en overdracht) wordt getuigd door `tests/test_catalog_resources_family.py`.
