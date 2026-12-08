@@ -57,6 +57,20 @@ class LostAcknowledgment(Receiver):
         super().handle()
 
 
+@contextmanager
+def receiver(workflow, handler=Receiver):
+    with UnixStreamServer(str(workflow.endpoint), handler) as server:
+        server.workflow = workflow
+        thread = threading.Thread(target=server.serve_forever, kwargs={'poll_interval': .01})
+        thread.start()
+        try:
+            yield
+        finally:
+            server.shutdown()
+            thread.join()
+    workflow.endpoint.unlink()
+
+
 class SupportCaseTests(unittest.TestCase):
     def setUp(self):
         directory = tempfile.TemporaryDirectory(prefix='mn-case-')
@@ -270,19 +284,6 @@ class SupportCaseTests(unittest.TestCase):
                 self.assertIn(denied, self.submit(pausable, 'pause-clock', reason, form=pause, status=403, **options))
                 self.assertEqual(journal.read_bytes(), before)
 
-    @contextmanager
-    def receiver(self, workflow, handler=Receiver):
-        with UnixStreamServer(str(workflow.endpoint), handler) as server:
-            server.workflow = workflow
-            thread = threading.Thread(target=server.serve_forever, kwargs={'poll_interval': .01})
-            thread.start()
-            try:
-                yield
-            finally:
-                server.shutdown()
-                thread.join()
-        workflow.endpoint.unlink()
-
     def test_operator_lifecycle_in_both_solutions_and_languages(self):
         for solution, lang, empty, resolved, heading in (
                 ('workshop', 'en', 'There are no cases yet.', 'Resolved', 'Related cases'),
@@ -378,11 +379,11 @@ class SupportCaseTests(unittest.TestCase):
         self.assertNotIn('support.attempt:', workflow.journal.read_text())
         self.submit(detail, 'send', {'password': PASSWORD}, form=form, **operators)
         self.assertIn('Ontvangst niet bevestigd.', self.request(detail, **operators)[2])
-        with self.receiver(workflow, LostAcknowledgment):
+        with receiver(workflow, LostAcknowledgment):
             self.submit(detail, 'send', {'password': PASSWORD}, **operators)
         self.assertIn('Ontvangst niet bevestigd.', self.request(detail, **operators)[2])
         retry = self.forms(detail, **operators)['send']
-        with self.receiver(workflow):
+        with receiver(workflow):
             self.submit(detail, 'send', {'password': PASSWORD}, form=retry, **operators)
             with self.assertRaises(ValueError):
                 deliver_local(workflow.config, workflow.endpoint.name,
@@ -471,7 +472,7 @@ class SupportCaseTests(unittest.TestCase):
             with self.subTest(solution=solution):
                 opts = dict(solution=solution, lang=lang)
                 workflow = SupportCases(self.config[solution])
-                with self.receiver(workflow):
+                with receiver(workflow):
                     self.assertIn(unmeasured, self.request(**opts)[2])
                 receipt = self.api('/contact', dict(request='6' * 64, subject='Test', description='Intake'),
                                    status=201, **opts)
@@ -487,7 +488,7 @@ class SupportCaseTests(unittest.TestCase):
                 self.assertIn('Question?', self.request(detail, **opts)[2])
                 self.submit(detail, 'note', {'note': 'Private note'}, **opts)
                 self.submit(detail, 'compose', {'text': 'Receiver only'}, **opts)
-                with self.receiver(workflow):
+                with receiver(workflow):
                     self.submit(detail, 'send', {'password': PASSWORD}, **opts)
                 self.submit(detail, 'reply', {'text': 'Answer'}, **opts)
                 self.submit(detail, 'send', {'password': PASSWORD}, **opts)
@@ -495,10 +496,10 @@ class SupportCaseTests(unittest.TestCase):
                 baseline = dict(subject='Test', description='Intake', read_only=False, state='Open',
                                 messages=[dict(sender='requester', text='Question?')])
                 self.assertEqual(self.api(route, **access), baseline)
-                with self.receiver(workflow, LostAcknowledgment):
+                with receiver(workflow, LostAcknowledgment):
                     self.submit(detail, 'send', {'password': PASSWORD}, **opts)
                 self.assertEqual(self.api(route, **access), baseline)
-                with self.receiver(workflow):
+                with receiver(workflow):
                     self.submit(detail, 'send', {'password': PASSWORD}, **opts)
                 with closing(sqlite3.connect(workflow.outbox)) as db:
                     self.assertEqual(db.execute('SELECT COUNT(*) FROM messages').fetchone(), (2,))
@@ -559,14 +560,14 @@ class SupportCaseTests(unittest.TestCase):
                 self.api('/conversation/' + key, dict(request='a' * 32, text='Erase this question'),
                          token=receipt['token'], status=201, **opts)
                 self.submit(route, 'reply', dict(text='Erase this reply'), **opts)
-                with self.receiver(w, LostAcknowledgment):
+                with receiver(w, LostAcknowledgment):
                     self.submit(route, 'send', {'password': PASSWORD}, **opts)
                 def create(subject):
                     return urlsplit(self.create(subject, **opts)).path.rsplit('/', 1)[1]
 
                 held, opened, second, fresh, reopened = map(create, ('Held', 'Open', 'Second', 'Fresh', 'Resumed'))
                 self.submit('/cases/' + held, 'compose', dict(text='Keep this delivery'), **opts)
-                with self.receiver(w):
+                with receiver(w):
                     self.submit('/cases/' + held, 'send', {'password': PASSWORD}, **opts)
                 self.submit('/cases/' + opened, 'link', dict(related=key), **opts)
                 events, cases = w.load()
@@ -600,7 +601,7 @@ class SupportCaseTests(unittest.TestCase):
                 config.write_text(json.dumps(cfg))
                 apply(batch, status=409)
                 batch = preview()['preview']
-                with self.receiver(w):
+                with receiver(w):
                     apply(batch, status=409)
                 self.assertEqual(w.load()[1], cases)
                 with closing(sqlite3.connect(w.outbox)) as db:
@@ -642,7 +643,7 @@ class SupportCaseTests(unittest.TestCase):
         route = self.create()
         key = route.rsplit('/', 1)[1]
         self.submit(route, 'compose', dict(text='Local copy'))
-        with self.receiver(w):
+        with receiver(w):
             self.submit(route, 'send', {'password': PASSWORD})
         def transition(state):
             events, cases = w.load()

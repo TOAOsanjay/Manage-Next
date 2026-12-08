@@ -60,7 +60,7 @@ Voor de afstemming van de groep financiën, kosten en leveranciers op de handeli
 
 Gebruik het [risicoregister](docs/risk-register.nl.md) om fictieve risico's en bewijs te bekijken, risico's te herbeoordelen en tijdelijke acceptatie vast te leggen.
 
-Voor de afstemming van de groep beveiligingsbeleid, risico en audit op de handelingeninventaris en het lokale acceptatiebewijs, zie [het groepsverslag](docs/security-family.nl.md).
+Voor de afstemming van de groep beveiligingsbeleid, risico en audit op de handelingeninventaris en het lokale acceptatiebewijs, zie [het groepsverslag](docs/security-family.nl.md). Voor de afstemming van de groep ondersteuning en kennis, zie [haar groepsverslag](docs/support-family.nl.md).
 
 Gebruik het [alarmregister](docs/alert-register.nl.md) om een momentopname van de monitoring te bekijken en links naar incidenten te volgen zonder een van beide systemen te wijzigen.
 

@@ -38,3 +38,5 @@ Houd manifest, beleid en verificatiebron onder beheer van de operator, buiten ee
 ```sh
 python3 -m unittest discover -s tests -p test_feedback.py -v
 ```
+
+Voor het acceptatiepad van de hele groep en de bestemming van elke vastgelegde handeling, zie [het verslag ondersteuning en kennis](support-family.nl.md).

@@ -77,3 +77,5 @@ Use the unmounted `support_retention.create_app(config_path)` in-process. Supply
 3. If cleanup is interrupted after confirmation, the cases are already inaccessible. Keep the receiver offline, restore the fixture outbox if unavailable and repeat the **same confirmation** to finish it; another preview cannot start while cleanup is pending. Only a completed response means the selected receiver rows were removed.
 
 Case text, posts, message drafts, receiver copies and requester credentials are removed from the current fixture stores. Content-free journal markers preserve other cases' message IDs and prevent an old intake receipt from recreating access. The audit retains case and batch IDs, actor, time and result. This is logical cleanup, not secure disk or backup erasure. No scheduler, public route or production deletion is provided.
+
+For the family-wide acceptance path and the disposition of every recorded operation, see [the support family record](support-family.md).
