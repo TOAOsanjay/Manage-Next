@@ -10,9 +10,9 @@ Scope comes from the inventory's delivery links: an operation is in scope when a
 
 | Disposition | Operations |
 | --- | ---: |
-| Delivered | 19 |
+| Delivered | 31 |
 | Partial: part is delivered and tested, the named remainder stays with its linked issue | 8 |
-| Planned: not delivered here, the linked open issue owns delivery | 73 |
+| Planned: not delivered here, the linked open issue owns delivery | 61 |
 | Domain-only: another family's block executes it, that family's open issue owns delivery | 24 |
 | Retired by project-owner decision | 2 |
 | Retirement proposed in the inspected source, approval not confirmed | 2 |
@@ -47,7 +47,7 @@ Requesting, confirming and removing an account address change, requesting, confi
 
 ## Personal authentication factors
 
-Inspecting, enrolling, renaming and removing personal passkeys, enrolling and disabling an authenticator, enabling and disabling a second factor, replacing personal recovery codes, completing a fresh authentication challenge, inspecting personal security events, and disabling a legacy scoped authenticator are not delivered. All twelve stay in [#107](https://github.com/TOAOsanjay/Manage-Next/issues/107); the legacy scoped authenticator disable is shared with [#130](https://github.com/TOAOsanjay/Manage-Next/issues/130). The fresh-authentication hook that `member_access.py` consumes from the local gateway is not a factor-management ceremony and does not deliver the step-up operation.
+Inspecting, enrolling, renaming and removing personal passkeys, enrolling and disabling an authenticator, enabling and disabling a second factor, replacing personal recovery codes, completing a fresh authentication challenge, inspecting personal security events, and disabling a legacy scoped authenticator are delivered in the Rust-native addon `rust/crates/addon-factors` (binary `mn-factors`, [#107](https://github.com/TOAOsanjay/Manage-Next/issues/107)), witnessed by `tests/test_auth_factors.py` and `cargo test -p addon-factors`, and documented in [personal authentication factors](auth-factors.md). Enrollment is verified: a passkey activates only after a synthetic attestation round trip and an authenticator only after a current TOTP code, so an unverified credential counts for nothing. Sensitive changes require a confirmation and fresh authentication through the gateway's reauthentication hook; the last strong factor required by the approved policy cannot be removed or disabled; cross-account changes are refused and audited; recovery material and enrollment secrets are shown exactly once; and the personal journal records events without secrets, with expired codes, revocation and failure paths tested locally. The legacy scoped authenticator disable is shared with [#130](https://github.com/TOAOsanjay/Manage-Next/issues/130), which keeps the scoped sign-in ceremonies. The fresh-authentication hook that `member_access.py` consumes from the local gateway is not a factor-management ceremony and does not itself deliver the step-up operation. This block is Rust-native (phase 2 of the Rust re-foundation): the implementation lives in the isolated addon crate and no Python module exists.
 
 ## Sign-in and recovery ceremonies
 
@@ -89,4 +89,4 @@ The inventory records no operation for redeeming a collaborator invitation, alth
 - The published counts in the [operation inventory](operation-inventory.md) are unchanged by this record. A delivered synthetic capability is a delivery link, never an acceptance.
 - Delivered capability is synthetic and local. It is not a production identity boundary and proves nothing about deployed behavior, permissions or recovery.
 - `member_access.py` adds no second authentication store. Authentication stays with the local gateway's `REMOTE_USER` and reauthentication hook; the block stores membership, invitation digests and session records only.
-- The local evidence is `python3 -m unittest discover -s tests -p test_member_access.py`, together with `test_personal_profile.py`, `test_account_preferences.py` and `test_memberships.py` for the operations delivered elsewhere. The acceptance path was also walked in a real browser in English and Dutch against the loopback command.
+- The local evidence is `python3 -m unittest discover -s tests -p test_member_access.py`, together with `test_personal_profile.py`, `test_account_preferences.py` and `test_memberships.py` for the operations delivered elsewhere, and `test_auth_factors.py` plus `cargo test -p addon-factors` for the Rust-native factor block (build first with `cargo build --workspace` in `rust/`). The acceptance path was also walked in a real browser in English and Dutch against the loopback command.

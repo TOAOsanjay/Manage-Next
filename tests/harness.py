@@ -53,6 +53,12 @@ CATALOGS = {lang: json.loads((ROOT / "locales" / f"{lang}.json").read_text(encod
 CLI_BLOCKS = {"reports.py": "reports"}
 
 
+# Rust-native blocks: born on the Rust side (no Python module exists), each
+# with its own isolated binary on the fixed addon contract (report §14.1,
+# phase 2). They run on every backend selection.
+RUST_NATIVE = {"auth_factors": "mn-factors"}
+
+
 def rust_binary(name="mn"):
     """The Rust addon binary `name` (MN_RUST_BIN overrides the default `mn`)."""
     override = os.environ.get("MN_RUST_BIN")
@@ -80,7 +86,10 @@ def rust_block_command(block, args):
 
 
 def block_command(block, config, *args):
-    """Command map: Python module by default, Rust addon when selected."""
+    """Command map: Python module by default, Rust addon when selected.
+    Rust-native blocks always launch their dedicated binary."""
+    if block in RUST_NATIVE:
+        return [rust_binary(RUST_NATIVE[block]), str(config), *args]
     if BACKEND == "rust":
         return rust_block_command(block, [str(config), *args])
     return [sys.executable, str(ROOT / f"{block}.py"), str(config), *args]

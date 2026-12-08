@@ -10,9 +10,9 @@ De scope komt uit de opleverlinks van de inventaris: een handeling valt binnen s
 
 | Dispositie | Handelingen |
 | --- | ---: |
-| Opgeleverd | 19 |
+| Opgeleverd | 31 |
 | Deels: een deel is opgeleverd en getest, het benoemde restant blijft bij de gekoppelde issue | 8 |
-| Gepland: hier niet opgeleverd, de gekoppelde open issue bezit de oplevering | 73 |
+| Gepland: hier niet opgeleverd, de gekoppelde open issue bezit de oplevering | 61 |
 | Alleen domein: de bouwsteen van een andere familie voert het uit, de open issue van die familie bezit de oplevering | 24 |
 | Vervallen bij besluit van de projecteigenaar | 2 |
 | Verval voorgesteld in de geïnspecteerde bron, goedkeuring niet bevestigd | 2 |
@@ -47,7 +47,7 @@ Een accountadreswijziging aanvragen, bevestigen en verwijderen, een extra persoo
 
 ## Persoonlijke authenticatiefactoren
 
-Persoonlijke passkeys bekijken, inschrijven, hernoemen en verwijderen, een authenticator inschrijven en uitschakelen, een tweede factor in- en uitschakelen, persoonlijke herstelcodes vervangen, een recente-authenticatieuitdaging voltooien, persoonlijke beveiligingsgebeurtenissen bekijken, en een verouderde begrensde authenticator uitschakelen zijn niet opgeleverd. Alle twaalf blijven in [#107](https://github.com/TOAOsanjay/Manage-Next/issues/107); het uitschakelen van de verouderde begrensde authenticator wordt gedeeld met [#130](https://github.com/TOAOsanjay/Manage-Next/issues/130). De herauthenticatiehaak die `member_access.py` van de lokale gateway gebruikt is geen factorbeheerceremonie en levert de step-up-handeling niet op.
+Persoonlijke passkeys bekijken, inschrijven, hernoemen en verwijderen, een authenticator inschrijven en uitschakelen, een tweede factor in- en uitschakelen, persoonlijke herstelcodes vervangen, een recente-authenticatieuitdaging voltooien, persoonlijke beveiligingsgebeurtenissen bekijken, en een verouderde begrensde authenticator uitschakelen zijn opgeleverd in de Rust-native addon `rust/crates/addon-factors` (binary `mn-factors`, [#107](https://github.com/TOAOsanjay/Manage-Next/issues/107)), aangetoond door `tests/test_auth_factors.py` en `cargo test -p addon-factors`, en gedocumenteerd in [persoonlijke authenticatiefactoren](auth-factors.nl.md). Inschrijving is geverifieerd: een passkey activeert pas na een synthetische attestatie-ronde en een authenticator pas na een actuele TOTP-code, dus een ongeverifieerd credential telt voor niets. Gevoelige wijzigingen vereisen een bevestiging en recente authenticatie via de herauthenticatiehaak van de gateway; de laatste sterke factor die het goedgekeurde beleid vereist kan niet worden verwijderd of uitgeschakeld; cross-accountwijzigingen worden geweigerd en vastgelegd; hersteelmateriaal en inschrijfgeheimen worden precies één keer getoond; en het persoonlijke journaal legt gebeurtenissen zonder geheimen vast, met verlopen codes, intrekking en foutpaden lokaal getest. Het uitschakelen van de verouderde begrensde authenticator wordt gedeeld met [#130](https://github.com/TOAOsanjay/Manage-Next/issues/130), dat de begrensde aanmeldceremonies houdt. De herauthenticatiehaak die `member_access.py` van de lokale gateway gebruikt is geen factorbeheerceremonie en levert op zichzelf niet de step-up-handeling op. Dit blok is Rust-native (fase 2 van de Rust-herfundering): de implementatie leeft in de geïsoleerde addon-crate en er bestaat geen Python-module.
 
 ## Aanmelden en herstelprocedures
 
@@ -89,4 +89,4 @@ De inventaris legt geen handeling vast voor het verzilveren van een medewerkerui
 - De gepubliceerde aantallen in de [handelingeninventaris](operation-inventory.nl.md) zijn door dit verslag niet gewijzigd. Een opgeleverde synthetische mogelijkheid is een opleverlink, nooit een aanvaarding.
 - Opgeleverde mogelijkheid is synthetisch en lokaal. Het is geen productie-identiteitsgrens en bewijst niets over uitgerold gedrag, rechten of herstel.
 - `member_access.py` voegt geen tweede authenticatieopslag toe. Authenticatie blijft bij de `REMOTE_USER` en herauthenticatiehaak van de lokale gateway; de bouwsteen bewaart alleen lidmaatschap, uitnodigingsdigests en sessieregistraties.
-- Het lokale bewijs is `python3 -m unittest discover -s tests -p test_member_access.py`, samen met `test_personal_profile.py`, `test_account_preferences.py` en `test_memberships.py` voor de handelingen die elders zijn opgeleverd. Het acceptatiepad is ook in een echte browser in het Engels en Nederlands doorlopen tegen de lokale loopbackopdracht.
+- Het lokale bewijs is `python3 -m unittest discover -s tests -p test_member_access.py`, samen met `test_personal_profile.py`, `test_account_preferences.py` en `test_memberships.py` voor de handelingen die elders zijn opgeleverd, en `test_auth_factors.py` plus `cargo test -p addon-factors` voor het Rust-native factorenblok (bouw eerst met `cargo build --workspace` in `rust/`). Het acceptatiepad is ook in een echte browser in het Engels en Nederlands doorlopen tegen de lokale loopbackopdracht.
