@@ -52,3 +52,5 @@ python3 -m unittest discover -s tests -p test_alerts.py -v
 ```
 
 De tests toetsen twee onafhankelijke feeds, weigering tussen oplossingen en afwijzing van verwisselde feeds, afscherming van brongegevens, scheiding van incidentlinks, uitval en herstel, alle vijf toestanden en de Engelse en Nederlandse weergave. Dit verifieert de lokale adapter en de afhandeling van links, niet live monitoring of incidentkoppeling in productie. Er is geen monitoringdienst of virtuele machine nodig.
+
+Voor het groepbrede acceptatiepad en de bestemming van elke vastgelegde handeling, zie [het groepsverslag monitoring](monitoring-family.nl.md).

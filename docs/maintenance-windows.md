@@ -34,3 +34,5 @@ An authorized status publisher reviews both translations and publishes them loca
 The manifest uses the [version 1 access contract](audit-log.md#audit-block-contract-version-1), `mode: synthetic-test-only`, a unique `scope`, configured `targets`, and a separate solution-local `events` journal. `readers` grants private register access only; no window grant lets an operator approve a notice. The supplied journal starts as `[]`. Never substitute an empty file for lost history: an unavailable or inconsistent journal blocks reads and writes until restored. Confirmed writes record actor, UTC time, action and outcome together with revision and private decision data. To inspect just the audit fields, configure the audit viewer with its own readers and this journal as `events`.
 
 Run `python3 -m unittest discover -s tests -p test_maintenance_windows.py -v`. The checks use disposable copies of both solutions, local credentials and the existing status workflow. No live maintenance, delivery or deployment is involved.
+
+For the family-wide acceptance path and the disposition of every recorded operation, see [the monitoring family record](monitoring-family.md).

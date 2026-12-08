@@ -35,3 +35,5 @@ Kies in de terminal een tijdelijk wachtwoord. Open het getoonde loopbackadres en
 - Het JSON-logboek werkt als `events`-bron voor de auditviewer. Houd het logboek en de besloten notities binnen de oefenoplossing en voer geen echte persoonsgegevens in. Dit proces benadert geen echte betrokkenen, stelt geen datalek vast en schrijft niets naar het publieke dienststatusproces.
 
 Voer de gerichte controles uit vanuit de hoofdmap van de repository: `python3 -m unittest discover -s tests -p test_incident_register.py`.
+
+Voor het groepbrede acceptatiepad en de bestemming van elke vastgelegde handeling, zie [het groepsverslag monitoring](monitoring-family.nl.md).

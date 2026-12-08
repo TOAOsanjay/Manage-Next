@@ -70,6 +70,8 @@ Gebruik het [register voor operationele signalen](docs/operational-signals.nl.md
 
 Gebruik het [incidentenregister](docs/incident-register.nl.md) om fictieve incidenten af te handelen, mogelijke datalekken te markeren en berichten voor lokale bezorging aan betrokkenen goed te keuren.
 
+Voor de afstemming van de groep monitoring en incidenten op de handelingeninventaris en het lokale acceptatiebewijs, zie [het groepsverslag](docs/monitoring-family.nl.md).
+
 Gebruik de [bouwsteen voor platformmiddelen](docs/platform-resources.nl.md) om fictieve middelen, details, gezondheid en diagnostiek van een oplossing te bekijken zonder verbinding met een actief platform.
 
 Gebruik de [dienstencatalogus](docs/service-catalog.nl.md) om de gemelde gezondheid van een dienst te bekijken of toegang tot de goedgekeurde beheerbestemming te bevestigen.

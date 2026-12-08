@@ -35,3 +35,5 @@ Choose a throwaway password in the terminal. Open the printed loopback address a
 - The JSON journal is compatible with the audit viewer's `events` input. Keep it and its private notes within the exercise solution; do not enter real personal data. This workflow does not contact real recipients, declare a breach or write to the public service status workflow.
 
 Run the focused checks from the repository root: `python3 -m unittest discover -s tests -p test_incident_register.py`.
+
+For the family-wide acceptance path and the disposition of every recorded operation, see [the monitoring family record](monitoring-family.md).

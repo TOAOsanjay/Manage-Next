@@ -68,6 +68,8 @@ Use the [operational signal register](docs/operational-signals.md) to explicitly
 
 Use the [incident register](docs/incident-register.md) to record synthetic responses, flag potential breaches and approve notices for local delivery to affected parties.
 
+For the monitoring and incidents family's reconciliation against the operation inventory and its local acceptance proof, see [the family record](docs/monitoring-family.md).
+
 Use the [platform resource inspection block](docs/platform-resources.md) to browse a solution's sample inventory, details, health and diagnostics without connecting to a live platform.
 
 Use the [service catalog](docs/service-catalog.md) to check a service's reported health or confirm access to its approved management destination.
