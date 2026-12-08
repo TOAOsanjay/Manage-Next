@@ -54,6 +54,8 @@ Gebruik [kostenwaarnemingen en budgetten](docs/cost-observations.nl.md) om ficti
 
 Gebruik het [leveranciersregister](docs/supplier-register.nl.md) om contracteinddatums te controleren, gekoppelde risico- en kostengegevens te bekijken en operationele beoordelingsbesluiten vast te leggen.
 
+Voor de afstemming van de groep financiën, kosten en leveranciers op de handelingeninventaris en het lokale acceptatiebewijs, zie [het groepsverslag](docs/finance-family.nl.md).
+
 Gebruik het [risicoregister](docs/risk-register.nl.md) om fictieve risico's en bewijs te bekijken, risico's te herbeoordelen en tijdelijke acceptatie vast te leggen.
 
 Voor de afstemming van de groep beveiligingsbeleid, risico en audit op de handelingeninventaris en het lokale acceptatiebewijs, zie [het groepsverslag](docs/security-family.nl.md).

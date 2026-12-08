@@ -47,3 +47,5 @@ python3 ledger.py "$ledger" --audit
 - `--audit` emits an event array usable by the [audit log](audit-log.md). Changes require a reason and record the actor and UTC time. If a write is not confirmed, inspect the journal, then retry with the same arguments and unchanged source package. A retry does not duplicate a recorded decision. Exit `0` means success, `1` means denied, unavailable or rejected, and `2` means invalid command setup or confirmation.
 
 Run the local scenarios with `python3 -m unittest discover -s tests -p test_ledger.py -v`.
+
+For the family-wide acceptance path and the disposition of every recorded operation, see [the finance family record](finance-family.md).

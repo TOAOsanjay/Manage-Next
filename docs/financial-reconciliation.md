@@ -68,3 +68,5 @@ python3 -m unittest discover -s tests -p test_reconciliation.py -v
 ```
 
 The tests use only synthetic files, independent solutions and local processes. They exercise both languages, scoped decisions, malformed records, duplicate imports, concurrent retries and failures before and after the journal replacement.
+
+For the family-wide acceptance path and the disposition of every recorded operation, see [the finance family record](finance-family.md).

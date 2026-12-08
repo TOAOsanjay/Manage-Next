@@ -84,3 +84,5 @@ python3 -m unittest discover -s tests -p test_finance.py -v
 ```
 
 De tests voeren het werkelijke commando in beide talen uit op privékopieën van de fictieve voorbeelden. Ze gebruiken geen extern account, betaling, aangifte of actieve dienst.
+
+Voor het acceptatiepad van de hele groep en de bestemming van elke vastgelegde handeling, zie [het verslag financiën, kosten en leveranciers](finance-family.nl.md).
