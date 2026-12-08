@@ -82,6 +82,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "addon-onboarding"
+version = "0.1.0"
+dependencies = [
+ "libc",
+ "mn-core",
+ "rustix",
+ "scrypt",
+ "serde_json",
+ "subtle",
+]
+
+[[package]]
 name = "addon-probe"
 version = "0.1.0"
 dependencies = [

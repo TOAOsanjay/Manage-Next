@@ -9,6 +9,7 @@ members = [
     "crates/addon-audit-producers",
     "crates/addon-disclosure",
     "crates/addon-factors",
+    "crates/addon-onboarding",
     "crates/addon-catalog-resources",
     "crates/addon-probe",
     "crates/addon-reports",

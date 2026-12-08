@@ -110,6 +110,8 @@ Gebruik [herstel van vastgelopen uploads](docs/upload-recovery.nl.md) om de fict
 
 Gebruik [goedgekeurde gegevensbewaring](docs/data-retention.nl.md) om het goedgekeurde bewaarschema van een oplossing toe te passen op de fictieve analyse-, communicatie- en financiële gegevens: bekijk begrensde verwijderingen, respecteer juridische bewaarplichten, behoud vereiste financiële gegevens en voer onomkeerbaar af achter een getypte bevestiging en verse authenticatie.
 
+Gebruik [bestuurde oplossingsonboarding](docs/solution-onboarding.nl.md) om een via de oplossing geconfigureerd onboardingproces over fictieve stappen te volgen: controles van vereisten, herpogingen met behoud van voortgang, expliciete afronding, goedgekeurde overslagregels en gevoelige stappen achter een getypte bevestiging en verse authenticatie - nooit verward met verificatie- of publicatiebesluiten.
+
 Gebruik het [persoonlijke profiel en activiteitenoverzicht](docs/personal-profile.nl.md) om je weergavenaam te wijzigen en je eigen recente activiteiten te bekijken.
 
 Gebruik [accountvoorkeuren](docs/account-preferences.nl.md) om je interfacetaal en optionele meldingen te kiezen zonder de weergave van je apparaat te wijzigen.
