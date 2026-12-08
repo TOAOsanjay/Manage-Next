@@ -90,6 +90,8 @@ Use [local release notes](docs/release-notes.md) to review, publish and withdraw
 
 Use the [local work request register](docs/work-requests.md) to submit, inspect and cancel project requests separately from approval to run a synthetic check.
 
+Use [stalled upload recovery](docs/upload-recovery.md) to inspect a solution's synthetic stalled uploads, re-queue them for a local resume, or dispose of them irreversibly under an approved retention policy.
+
 Use the [personal profile and activity view](docs/personal-profile.md) to change your display name and review your own recent activity.
 
 Use [account preferences](docs/account-preferences.md) to choose your interface language and optional notifications without changing your device appearance.

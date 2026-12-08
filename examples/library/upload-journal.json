@@ -1,0 +1,15 @@
+{
+  "scope": "library",
+  "uploads": {
+    "4e5f60718293a4b5c6d7e8f0a1b2c3d4": [
+      {
+        "action": "intake",
+        "actor": "platform-intake",
+        "name": "catalog-scan.csv",
+        "kind": "sample-resumable",
+        "bytes": 4096,
+        "stalled_at": "2025-11-03T08:15:00Z"
+      }
+    ]
+  }
+}

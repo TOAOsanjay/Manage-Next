@@ -92,6 +92,8 @@ Gebruik [lokale releasenotities](docs/release-notes.nl.md) om fictieve tweetalig
 
 Gebruik het [lokale opdrachtenregister](docs/work-requests.nl.md) om projectopdrachten in te dienen, te bekijken en te annuleren, los van goedkeuring om een fictieve controle uit te voeren.
 
+Gebruik [herstel van vastgelopen uploads](docs/upload-recovery.nl.md) om de fictieve vastgelopen uploads van een oplossing te bekijken, ze opnieuw in de wachtrij te zetten voor een lokaal hervatting, of ze onomkeerbaar af te voeren onder een goedgekeurd bewaarbeleid.
+
 Gebruik het [persoonlijke profiel en activiteitenoverzicht](docs/personal-profile.nl.md) om je weergavenaam te wijzigen en je eigen recente activiteiten te bekijken.
 
 Gebruik [accountvoorkeuren](docs/account-preferences.nl.md) om je interfacetaal en optionele meldingen te kiezen zonder de weergave van je apparaat te wijzigen.

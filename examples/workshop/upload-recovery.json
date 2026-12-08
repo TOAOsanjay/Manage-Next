@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "name": "Workshop",
+  "journal": "upload-journal.json",
+  "readers": [],
+  "mode": "synthetic-test-only",
+  "scope": "workshop",
+  "operators": {},
+  "retention": {
+    "scope": "workshop",
+    "approval": "synthetic-test-only",
+    "days": 30
+  }
+}
