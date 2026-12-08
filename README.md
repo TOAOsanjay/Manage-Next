@@ -102,6 +102,8 @@ Use the [notification inbox](docs/notification-inbox.md) to open synthetic notif
 
 Use the [invitation register](docs/invitation-register.md) to review synthetic invitations and pause or resume scheduled reminders without sending to recipients.
 
+Use the [membership register](docs/memberships.md) to manage synthetic members, roles and partner relationships per solution; role changes need confirmation and a fresh passphrase, removal ends a member's relationships, and a reused ID starts a fresh membership.
+
 For the early first-value measurement, use the [trial protocol and local evidence](docs/first-value.md). Independent observation on an installed platform remains open.
 
 ## Planned onboarding
