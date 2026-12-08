@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "name": "Library",
+  "journal": "automation-stop-journal.json",
+  "readers": [],
+  "mode": "synthetic-test-only",
+  "scope": "library",
+  "operators": {}
+}
