@@ -46,3 +46,5 @@ python3 -m unittest discover -s tests -p test_knowledge.py -v
 ```
 
 The tests exercise the two separate synthetic catalogs, both languages, template reuse, publication changes, access and CSRF refusals, stale edits, and unavailable sources. They require no customer data, messaging system, cloud service or VM.
+
+For the family-wide acceptance path and the disposition of every recorded operation, see [the support family record](support-family.md).

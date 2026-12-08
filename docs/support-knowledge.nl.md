@@ -46,3 +46,5 @@ python3 -m unittest discover -s tests -p test_knowledge.py -v
 ```
 
 De tests toetsen beide afzonderlijke fictieve catalogi, beide talen, hergebruik van sjablonen, wijzigingen in publicatiestatus, weigeringen bij ontbrekende rechten en CSRF, verouderde wijzigingen en onbeschikbare bronnen. Ze gebruiken geen klantgegevens, berichtensysteem, clouddienst of VM.
+
+Voor het acceptatiepad van de hele groep en de bestemming van elke vastgelegde handeling, zie [het verslag ondersteuning en kennis](support-family.nl.md).

@@ -24,3 +24,5 @@ Laat alleen vertrouwde beheerders de configuratie en publicatiebestanden beheren
 Een verouderde link of gewijzigde kopie geeft 409, een ontbrekend document geeft 404 en een ontbrekende of ongeldige inventaris of onleesbaar document geeft 503. Het systeem wijkt niet uit naar livebestanden of een andere publicatie. Open de lijst opnieuw om de huidige goedkeuring te volgen. Vraag de publicatiebeheerder de momentopname te controleren als die nog steeds niet beschikbaar is.
 
 Voer de lokale controle uit met `python3 -m unittest discover -s tests -p test_documentation.py -v`.
+
+Voor het acceptatiepad van de hele groep en de bestemming van elke vastgelegde handeling, zie [het verslag ondersteuning en kennis](support-family.nl.md).

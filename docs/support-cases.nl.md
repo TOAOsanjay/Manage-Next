@@ -77,3 +77,5 @@ Gebruik `support_retention.create_app(config_path)` binnen hetzelfde proces; de 
 3. Bij een onderbreking na bevestiging zijn de zaken al ontoegankelijk. Laat de ontvanger uit, herstel zo nodig het testpostvak en herhaal **dezelfde bevestiging** om de verwijdering af te ronden. Zolang die niet klaar is, kun je geen nieuw voorbeeld opvragen. Pas na een voltooiingsbericht zijn ook de geselecteerde postvakberichten verwijderd.
 
 Zaaktekst, reacties, conceptberichten, kopieën bij de ontvanger en toegangsgegevens van de verzoeker verdwijnen uit de huidige testopslag. Markeringen zonder zaakinhoud bewaren de berichtnummers van andere zaken en voorkomen dat een oud ontvangstbewijs opnieuw toegang geeft. Het auditlogboek bewaart zaak- en groepsnummers, uitvoerder, tijdstip en resultaat. Dit is logische verwijdering, geen veilige vernietiging van schijfgegevens of back-ups. Er is geen planner, publieke route of verwijdering in productie.
+
+Voor het acceptatiepad van de hele groep en de bestemming van elke vastgelegde handeling, zie [het verslag ondersteuning en kennis](support-family.nl.md).

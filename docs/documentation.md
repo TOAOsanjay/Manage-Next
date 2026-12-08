@@ -24,3 +24,5 @@ Keep the configuration and publisher storage under trusted operator control. The
 An outdated link or changed copy is reported as stale (409), a missing document as not found (404), and a missing or invalid inventory, or unreadable document, as unavailable (503). Nothing falls back to live files or a different publication. Reopen the list to follow the current approval; if it is still unavailable, ask the publication operator to check the snapshot.
 
 Run the local verification with `python3 -m unittest discover -s tests -p test_documentation.py -v`.
+
+For the family-wide acceptance path and the disposition of every recorded operation, see [the support family record](support-family.md).

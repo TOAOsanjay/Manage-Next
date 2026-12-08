@@ -38,3 +38,5 @@ Keep the manifest, policy and verification source operator-controlled, outside a
 ```sh
 python3 -m unittest discover -s tests -p test_feedback.py -v
 ```
+
+For the family-wide acceptance path and the disposition of every recorded operation, see [the support family record](support-family.md).
