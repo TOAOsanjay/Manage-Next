@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "accounts": {
+    "workshop-owner": {
+      "passkeys": [],
+      "authenticator": {
+        "state": "none",
+        "secret": null,
+        "created": null
+      },
+      "second_factor": false,
+      "recovery": {
+        "digests": [],
+        "created": null
+      },
+      "legacy_scoped": {
+        "enabled": true,
+        "scope": "workshop"
+      },
+      "challenges": []
+    }
+  }
+}

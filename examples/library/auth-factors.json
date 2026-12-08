@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "name": "Library",
+  "factors": "auth-factors-state.json",
+  "events": "auth-factors-events.json",
+  "readers": [
+    "catalog-owner",
+    "catalog-member",
+    "catalog-guest"
+  ],
+  "policy": {
+    "required_strong": 1,
+    "second_factor_required": true
+  }
+}
