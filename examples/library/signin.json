@@ -1,0 +1,23 @@
+{"version": 1,
+ "name": "Library",
+ "identity_owner": "Sanjay",
+ "policy_reference": "signin-policy-library-v1",
+ "activation_decision": "synthetic-decision-library-signin",
+ "methods": ["code", "recovery"],
+ "rate_limit": {"window_seconds": 60, "max_attempts": 5},
+ "code_ttl_seconds": 300,
+ "session_ttl_seconds": 900,
+ "handoff_ttl_seconds": 120,
+ "role_hint_ttl_seconds": 300,
+ "delivery": {"outbox": "delivery/outbox.json"},
+ "state": "signin-state.json",
+ "operators": {"sanjay": {"salt": "9f3c1a52de7b08461c2e5f4a9b7d3068",
+                          "verifier": "9676505741cbd0ffe6f2cd33c4a527b58950bd7af486cd28eb9953b6e34e53319cfd55c99a003d6661a13a500a7d14000a81fbc213e898e2d566c3ca358e8370"}},
+ "readers": ["catalog-reader"],
+ "identities": {
+   "katherine": {"workspace": "Katherine's desk",
+                 "role": "librarian",
+                 "recovery_codes": ["19faf0d0ccf70b4dd46ab575746fd2986229819b31ae8314ebbd929df4d9e376"]}
+ },
+ "scopes": {},
+ "retired_links": []}

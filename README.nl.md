@@ -124,6 +124,8 @@ Gebruik het [lidmaatschapsregister](docs/memberships.nl.md) om fictieve leden, r
 
 Gebruik het [verificatiebesluitenregister](docs/verification-decisions.nl.md) om fictieve verificatiegoedkeuringen en -weigeringen vast te leggen en tijdelijke uitzonderingen te verlenen; besluiten vereisen bevestiging en een verse wachtzin, en een verlopen uitzondering staat niets toe.
 
+Gebruik de [aanmeld- en herstelprocedures](docs/signin-ceremonies.nl.md) om lokale aanmeldprocedures voor fictieve identiteiten uit te voeren — codes, authenticators, herstelcodes en passkeys met een optionele tweede factor, begrensde aanmelding en overdrachten — waar uniforme weigeringen het achterhalen van identiteiten voorkomen, een gedeelde snelheidslimiet en verlopende eenmalige records misbruik beperken, en verouderde links een veilig 410-antwoord krijgen.
+
 Gebruik [ledentoegang](docs/member-access.nl.md) om een fictief lid uit te nodigen, de toegang van dat lid te beperken en sessies in te trekken, waarbij elke weigering zichtbaar is bij het volgende verzoek.
 
 Voor de afstemming van de groep identiteit, uitnodigingen en sessies op de handelingeninventaris en het lokale acceptatiebewijs, zie [het groepsverslag](docs/identity-family.nl.md).

@@ -10,12 +10,12 @@ Scope comes from the inventory's delivery links: an operation is in scope when a
 
 | Disposition | Operations |
 | --- | ---: |
-| Delivered | 31 |
+| Delivered | 52 |
 | Partial: part is delivered and tested, the named remainder stays with its linked issue | 8 |
-| Planned: not delivered here, the linked open issue owns delivery | 61 |
+| Planned: not delivered here, the linked open issue owns delivery | 41 |
 | Domain-only: another family's block executes it, that family's open issue owns delivery | 24 |
 | Retired by project-owner decision | 2 |
-| Retirement proposed in the inspected source, approval not confirmed | 2 |
+| Retirement proposed in the inspected source, approval not confirmed | 1 |
 
 An operation may link more than one delivery issue, so the per-issue counts below overlap. Every operation that is not delivered keeps an open linked issue; no duplicate issue was filed. The acceptance path of #14 is proven end to end in [member access](member-access.md): invite a member, restrict that member's access, revoke a session.
 
@@ -51,9 +51,9 @@ Inspecting, enrolling, renaming and removing personal passkeys, enrolling and di
 
 ## Sign-in and recovery ceremonies
 
-Requesting and redeeming a sign-in code, signing in with an authenticator, a recovery code or a passkey, completing a second-factor sign-in challenge, signing in with a scoped authenticator or a scoped recovery code, inspecting permitted sign-in hints, redeeming a legitimate account-to-scope sign-in handoff, opening a workspace belonging to the signed-in account, purging expired authentication codes and rate-limit records, redeeming a signed role hint for navigation, applying a shared authentication rate limit, and storing, reading and consuming time-limited authentication state are not delivered. All twenty stay in [#130](https://github.com/TOAOsanjay/Manage-Next/issues/130); opening a workspace is also linked to [#140](https://github.com/TOAOsanjay/Manage-Next/issues/140).
+Requesting and redeeming a sign-in code, signing in with an authenticator, a recovery code or a passkey, completing a second-factor sign-in challenge, signing in with a scoped authenticator or a scoped recovery code, inspecting permitted sign-in hints, redeeming a legitimate account-to-scope sign-in handoff, opening a workspace belonging to the signed-in account, purging expired authentication codes and rate-limit records, redeeming a signed role hint for navigation, applying a shared authentication rate limit, and storing, reading and consuming time-limited authentication state are delivered in the isolated Rust addon `rust/crates/addon-signin` (binary `mn-signin`, [#130](https://github.com/TOAOsanjay/Manage-Next/issues/130)), witnessed by `tests/test_signin.py` and the addon's cargo tests, and documented in [sign-in ceremonies](signin-ceremonies.md); opening a workspace is also linked to [#140](https://github.com/TOAOsanjay/Manage-Next/issues/140). All twenty are synthetic and local: uniform denials and solution-level hints prevent identity enumeration, codes, challenges and handoffs are single-use and expire, one shared rate limit guards every credential path, sessions are `SameSite=Strict` cookies behind an Origin check, and each solution keeps its own state store and per-boot signing key, so nothing crosses the solution boundary. Destructive maintenance (purge, consume) requires a typed confirmation word plus an operator scrypt passphrase. The activation gate records an identity owner plus approved policy and decision references; the references are never the approval, which stays open in #41/#42.
 
-Two operations are retirement proposals whose approval is not confirmed: handling a retired sign-in link without creating a session, and handling retired scoped authenticator enrollment. Neither may be reactivated without an explicit decision, and neither is implemented here.
+Handling a retired sign-in link without creating a session is delivered by the same addon as one uniform safe 410 response for every link id, with no configuration field that reactivates anything; the retirement itself remains a proposal whose approval is not confirmed, and reactivation still requires an explicit decision. Handling retired scoped authenticator enrollment is not implemented and its retirement approval remains unconfirmed.
 
 Six operations are domain-only under [#138](https://github.com/TOAOsanjay/Manage-Next/issues/138): requesting and redeeming a scoped operator sign-in, signing out of a scoped operator session, rejecting an identity-match suggestion, recovering a participant identity, issuing a participant recovery code and issuing a cross-device identity handoff.
 

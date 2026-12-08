@@ -15,6 +15,7 @@ members = [
     "crates/addon-reports",
     "crates/addon-retention",
     "crates/addon-analytics",
+    "crates/addon-signin",
     "crates/addon-verification",
 ]
 

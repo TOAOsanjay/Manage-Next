@@ -122,6 +122,8 @@ Use the [membership register](docs/memberships.md) to manage synthetic members, 
 
 Use the [verification decision register](docs/verification-decisions.md) to record synthetic verification approvals and denials and grant time-bounded exceptions; decisions need confirmation and a fresh passphrase, and an expired exception allows nothing.
 
+Use the [sign-in and recovery ceremonies](docs/signin-ceremonies.md) to run local sign-in ceremonies for synthetic identities — codes, authenticators, recovery codes and passkeys with an optional second factor, scoped sign-in and handoffs — where uniform denials prevent enumeration, a shared rate limit and expiring single-use records curb abuse, and retired links answer a safe 410.
+
 Use [member access](docs/member-access.md) to invite a synthetic member, restrict that member's access and revoke sessions, with every refusal visible on the next request.
 
 For the identity, invitations and sessions family's reconciliation against the operation inventory and its local acceptance proof, see [the family record](docs/identity-family.md).

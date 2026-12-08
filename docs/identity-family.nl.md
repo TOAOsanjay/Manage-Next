@@ -10,12 +10,12 @@ De scope komt uit de opleverlinks van de inventaris: een handeling valt binnen s
 
 | Dispositie | Handelingen |
 | --- | ---: |
-| Opgeleverd | 31 |
+| Opgeleverd | 52 |
 | Deels: een deel is opgeleverd en getest, het benoemde restant blijft bij de gekoppelde issue | 8 |
-| Gepland: hier niet opgeleverd, de gekoppelde open issue bezit de oplevering | 61 |
+| Gepland: hier niet opgeleverd, de gekoppelde open issue bezit de oplevering | 41 |
 | Alleen domein: de bouwsteen van een andere familie voert het uit, de open issue van die familie bezit de oplevering | 24 |
 | Vervallen bij besluit van de projecteigenaar | 2 |
-| Verval voorgesteld in de geïnspecteerde bron, goedkeuring niet bevestigd | 2 |
+| Verval voorgesteld in de geïnspecteerde bron, goedkeuring niet bevestigd | 1 |
 
 Een handeling kan meer dan een opleverissue koppelen, dus de aantallen per issue hieronder overlappen. Elke niet-opgeleverde handeling houdt een open gekoppelde issue; er is geen duplicaatissue aangemaakt. Het acceptatiepad van #14 is eind-tot-eind bewezen in [ledentoegang](member-access.nl.md): nodig een lid uit, beperk de toegang van dat lid, trek een sessie in.
 
@@ -51,9 +51,9 @@ Persoonlijke passkeys bekijken, inschrijven, hernoemen en verwijderen, een authe
 
 ## Aanmelden en herstelprocedures
 
-Een aanmeldcode aanvragen en verzilveren, aanmelden met een authenticator, een herstelcode of een passkey, een tweede-factoraanmelduitdaging voltooien, aanmelden met een begrensde authenticator of een begrensde herstelcode, toegestane aanmeldhints bekijken, een legitieme account-naar-bereik aanmeldoverdracht verzilveren, een werkruimte van het aangemelde account openen, verlopen authenticatiecodes en rate-limitregistraties opschonen, een ondertekende rolhint voor navigatie verzilveren, een gedeelde authenticatielimiet toepassen, en tijdelijke authenticatietoestand opslaan, lezen en consumeren zijn niet opgeleverd. Alle twintig blijven in [#130](https://github.com/TOAOsanjay/Manage-Next/issues/130); een werkruimte openen is ook gekoppeld aan [#140](https://github.com/TOAOsanjay/Manage-Next/issues/140).
+Een aanmeldcode aanvragen en verzilveren, aanmelden met een authenticator, een herstelcode of een passkey, een tweede-factoraanmelduitdaging voltooien, aanmelden met een begrensde authenticator of een begrensde herstelcode, toegestane aanmeldhints bekijken, een legitieme account-naar-bereik aanmeldoverdracht verzilveren, een werkruimte van het aangemelde account openen, verlopen authenticatiecodes en rate-limitregistraties opschonen, een ondertekende rolhint voor navigatie verzilveren, een gedeelde authenticatielimiet toepassen, en tijdelijke authenticatietoestand opslaan, lezen en consumeren zijn opgeleverd in de geïsoleerde Rust-addon `rust/crates/addon-signin` (binair `mn-signin`, [#130](https://github.com/TOAOsanjay/Manage-Next/issues/130)), aangetoond door `tests/test_signin.py` en de cargo-tests van de addon, en vastgelegd in [aanmeldprocedures](signin-ceremonies.nl.md); een werkruimte openen is ook gekoppeld aan [#140](https://github.com/TOAOsanjay/Manage-Next/issues/140). Alle twintig zijn fictief en lokaal: uniforme weigeringen en hints op oplossingsniveau voorkomen het achterhalen van identiteiten, codes, challenges en overdrachten zijn eenmalig en verlopen, één gedeelde snelheidslimiet bewaakt elk credentialpad, sessies zijn `SameSite=Strict`-cookies achter een Origin-controle, en elke oplossing houdt zijn eigen toestandsopslag en per-boot-ondertekensleutel, zodat niets de oplossingsgrens overschrijdt. Destructief onderhoud (purge, consume) vereist een getypt bevestigingswoord plus een scrypt-wachtzin van de beheerder. De activeringspoort legt een identiteitseigenaar plus goedgekeurde beleids- en besluitreferenties vast; de referenties zijn nooit de goedkeuring zelf, die open blijft in #41/#42.
 
-Twee handelingen zijn vervalvoorstellen waarvan de goedkeuring niet is bevestigd: een verouderde aanmeldlink afhandelen zonder een sessie aan te maken, en verouderde begrensde authenticatorinschrijving afhandelen. Geen van beide mag zonder expliciet besluit worden geheractiveerd en geen van beide is hier geïmplementeerd.
+Een verouderde aanmeldlink afhandelen zonder een sessie aan te maken is door dezelfde addon opgeleverd als één uniform veilig 410-antwoord voor elke link-id, zonder configuratieveld dat iets kan heractiveren; het verval zelf blijft een voorstel waarvan de goedkeuring niet is bevestigd en heractivering vereist nog steeds een expliciet besluit. Het afhandelen van verouderde begrensde authenticatorinschrijving is niet geïmplementeerd en de goedkeuring van dat verval blijft onbevestigd.
 
 Zes handelingen zijn alleen domein onder [#138](https://github.com/TOAOsanjay/Manage-Next/issues/138): een begrensde operatoraanmelding aanvragen en verzilveren, afmelden van een begrensde operatorsessie, een identiteitsmatchsuggestie afwijzen, een deelnemeridentiteit herstellen, een deelnemerherstelcode uitgeven en een identiteitsoverdracht tussen apparaten uitgeven.
 

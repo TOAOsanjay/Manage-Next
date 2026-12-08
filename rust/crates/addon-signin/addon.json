@@ -1,0 +1,1 @@
+{"id": "signin", "version": "0.1.0", "core_api": "^0.1", "name": {"en": "Sign-in ceremonies", "nl": "Aanmeldprocedures"}, "routes": ["/a/signin"], "grants": {"read": []}, "storage": [], "health": {}, "resources": {"cpu_millis": 200, "mem_mib": 64, "port": 0}, "provides": [], "requires": {"core": ["solution-registry", "identity"]}, "entry": ["mn-signin"]}

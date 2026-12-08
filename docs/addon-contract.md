@@ -16,6 +16,7 @@ Phase 1 of the approved Rust re-foundation fixes the addon contract and builds t
 | `addon-analytics` | The scoped analytics family (Phase 2): pure cores for the operations-export producer contract, the synthetic aggregate release policy and the analytics request/render pipeline, plus the parity launcher (`mn-analytics`) and a hosted mode (`mn-analytics serve`). |
 | `addon-probe` | Contract-conformance probe for the isolation acceptance — acceptance support, not a product family. The risks family joins the isolation matrix at gate G2. |
 | `addon-verification` | The verification decisions and exceptions family (#123): the first write block — journal (flock/atomic/fsync), scrypt confirmation and the terminal ceremony live in-crate; parity CLI plus a read-only hosted mode (`mn-verification serve`). |
+| `addon-signin` | The sign-in and recovery ceremonies family (#130): the ceremony state machine (codes, TOTP, recovery codes, ed25519 passkeys, second factors, scoped sign-in, handoffs, role hints, one shared rate limit) over a flock/atomic time-limited state store; ceremony launcher CLI with scrypt-fresh-auth maintenance subcommands plus a hosted mode (`mn-signin serve`) whose only identity-authorized route is the state-metadata read. |
 
 ## Manifest v2 (`addon.json`)
 
