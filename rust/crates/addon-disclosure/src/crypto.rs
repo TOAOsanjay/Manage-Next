@@ -93,7 +93,12 @@ pub fn open_sealed(secret: &[u8], nonce: &[u8], ciphertext: &[u8], tag: &str) ->
 }
 
 /// Recipient verification response: HMAC over the scoped challenge message.
-pub fn verification_response(secret: &[u8], scope: &str, recipient: &str, challenge: &str) -> String {
+pub fn verification_response(
+    secret: &[u8],
+    scope: &str,
+    recipient: &str,
+    challenge: &str,
+) -> String {
     let message = format!("{scope}:{recipient}:{challenge}");
     to_hex(&hmac_sha256(secret, message.as_bytes()))
 }
@@ -101,7 +106,13 @@ pub fn verification_response(secret: &[u8], scope: &str, recipient: &str, challe
 /// The canonical signed payload: alphabetically sorted keys, compact
 /// separators, raw UTF-8 — byte-identical with Python
 /// `json.dumps(..., sort_keys=True, separators=(",", ":"), ensure_ascii=False)`.
-pub fn artifact_payload(scope: &str, key_id: &str, policy: &str, published: &str, until: &str) -> Vec<u8> {
+pub fn artifact_payload(
+    scope: &str,
+    key_id: &str,
+    policy: &str,
+    published: &str,
+    until: &str,
+) -> Vec<u8> {
     format!(
         "{{\"key_id\":{},\"policy\":{},\"published\":{},\"scope\":{},\"until\":{}}}",
         mn_core::json::dumps_string(key_id),
@@ -140,8 +151,7 @@ mod tests {
         // Python: hmac.new(b"key", b"message", hashlib.sha256).hexdigest()
         assert_eq!(
             hmac_sha256(b"key", b"message"),
-            from_hex("6e9ef29b75fffc5b7abae527d58fdadb2fe42e7219011976917343065f58ed4a")
-                .unwrap()[..]
+            from_hex("6e9ef29b75fffc5b7abae527d58fdadb2fe42e7219011976917343065f58ed4a").unwrap()[..]
         );
         // A 64+ byte key exercises the hash-the-key branch.
         let long = vec![0x41u8; 100];
@@ -174,6 +184,8 @@ mod tests {
     #[test]
     fn non_ascii_payload_stays_raw_utf8() {
         let payload = artifact_payload("s", "k", "café · 日本語", "p", "u");
-        assert!(String::from_utf8(payload).unwrap().contains("café · 日本語"));
+        assert!(String::from_utf8(payload)
+            .unwrap()
+            .contains("café · 日本語"));
     }
 }

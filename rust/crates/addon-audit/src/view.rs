@@ -8,7 +8,7 @@ use mn_core::catalog::Messages;
 use mn_core::escape::html_escape;
 use mn_core::format::format;
 use mn_core::json::dumps_records;
-use mn_core::query::{self, Query};
+use mn_core::query::{self, page_link, Query};
 use mn_core::reply::{Reply, Status};
 use mn_core::template::substitute;
 use sha2::{Digest, Sha256};
@@ -72,25 +72,6 @@ fn values(pairs: &[(&str, String)]) -> HashMap<String, String> {
         map.insert(key.to_string(), value.clone());
     }
     map
-}
-
-/// Python `page_link`: lang first when nl, then non-None selection pairs in
-/// call order; urlencode then HTML-escape.
-fn page_link(lang: &str, selection: &[(&str, Option<String>)]) -> String {
-    let mut pairs: Vec<(String, String)> = Vec::new();
-    if lang != "en" {
-        pairs.push(("lang".to_string(), lang.to_string()));
-    }
-    for (key, value) in selection {
-        if let Some(value) = value {
-            pairs.push((key.to_string(), value.clone()));
-        }
-    }
-    if pairs.is_empty() {
-        "/".to_string()
-    } else {
-        format!("/?{}", html_escape(&query::urlencode(&pairs)))
-    }
 }
 
 fn link(lang: &str, label: &str, selection: &[(&str, Option<String>)]) -> String {

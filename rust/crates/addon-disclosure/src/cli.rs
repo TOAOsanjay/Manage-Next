@@ -81,7 +81,11 @@ fn is_negative_number(value: &str) -> bool {
 
 /// Take the value of `--name value` / `--name=value` like argparse: a
 /// following token that starts with '-' must look like a negative number.
-fn option_value<'a>(arg: &str, name: &str, iter: &mut impl Iterator<Item = &'a String>) -> Result<Option<String>, ParseError> {
+fn option_value<'a>(
+    arg: &str,
+    name: &str,
+    iter: &mut impl Iterator<Item = &'a String>,
+) -> Result<Option<String>, ParseError> {
     if let Some(rest) = arg.strip_prefix(&format!("{name}=")) {
         return Ok(Some(rest.to_string()));
     }
@@ -182,7 +186,8 @@ pub fn parse_args(arguments: &[String]) -> Result<Args, ParseError> {
             }
             Operation::Activate => {
                 if let Some(value) = option_value(arg, "--retention-days", &mut iter)? {
-                    retention_days = Some(value.trim().parse::<i64>().map_err(|_| ParseError::Error)?);
+                    retention_days =
+                        Some(value.trim().parse::<i64>().map_err(|_| ParseError::Error)?);
                     true
                 } else if let Some(value) = option_value(arg, "--decision", &mut iter)? {
                     decision = Some(value);
@@ -234,7 +239,11 @@ fn current_user() -> Option<String> {
         if entry.is_null() || (*entry).pw_name.is_null() {
             return None;
         }
-        Some(std::ffi::CStr::from_ptr((*entry).pw_name).to_string_lossy().into_owned())
+        Some(
+            std::ffi::CStr::from_ptr((*entry).pw_name)
+                .to_string_lossy()
+                .into_owned(),
+        )
     }
 }
 
@@ -261,8 +270,12 @@ impl AuthFailure {
 /// untouched, so this crate carries its own correctly ordered reader.)
 fn read_passphrase(prompt: &str) -> Result<String, AuthFailure> {
     use rustix::termios::{tcgetattr, tcsetattr, LocalModes, OptionalActions};
-    let fd = rustix::fs::open("/dev/tty", rustix::fs::OFlags::RDWR, rustix::fs::Mode::empty())
-        .map_err(|_| AuthFailure::TerminalRequired)?;
+    let fd = rustix::fs::open(
+        "/dev/tty",
+        rustix::fs::OFlags::RDWR,
+        rustix::fs::Mode::empty(),
+    )
+    .map_err(|_| AuthFailure::TerminalRequired)?;
     let mut tty = std::fs::File::from(fd);
     let original = tcgetattr(&tty).map_err(|_| AuthFailure::TerminalRequired)?;
     let mut quiet = original.clone();
@@ -299,9 +312,18 @@ fn read_passphrase(prompt: &str) -> Result<String, AuthFailure> {
 /// from /dev/tty (echoed), then an echo-suppressed passphrase checked
 /// against the salted scrypt verifier. No terminal is an error, never a
 /// fallback.
-fn confirm_and_authenticate(m: &Messages, prompt_key: &str, word_key: &str, credential: &Credential) -> Result<(), AuthFailure> {
-    let fd = rustix::fs::open("/dev/tty", rustix::fs::OFlags::RDWR, rustix::fs::Mode::empty())
-        .map_err(|_| AuthFailure::TerminalRequired)?;
+fn confirm_and_authenticate(
+    m: &Messages,
+    prompt_key: &str,
+    word_key: &str,
+    credential: &Credential,
+) -> Result<(), AuthFailure> {
+    let fd = rustix::fs::open(
+        "/dev/tty",
+        rustix::fs::OFlags::RDWR,
+        rustix::fs::Mode::empty(),
+    )
+    .map_err(|_| AuthFailure::TerminalRequired)?;
     let mut tty = std::fs::File::from(fd);
     eprint!("{} ", m[prompt_key]);
     let _ = std::io::stderr().flush();
@@ -387,7 +409,10 @@ fn key_state(config: &Config, purpose: &str, day: NaiveDate) -> (KeyStatus, Opti
     ) else {
         return (KeyStatus::Unavailable, None);
     };
-    if mode != MODE || scope != config.scope || file_purpose != purpose || !is_id(key_id)
+    if mode != MODE
+        || scope != config.scope
+        || file_purpose != purpose
+        || !is_id(key_id)
         || !is_hex(secret, 64)
     {
         return (KeyStatus::Unavailable, None);
@@ -426,12 +451,22 @@ fn sealed_report(config: &Config, path: &Path) -> Result<Seal, ()> {
     if as_int(&fields["version"]) != Some(1) || fields["scope"].as_str() != Some(&config.scope) {
         return Err(());
     }
-    let key_id = fields["key_id"].as_str().filter(|value| is_id(value)).ok_or(())?;
-    let nonce = fields["nonce"].as_str().filter(|value| is_hex(value, 32)).ok_or(())?;
-    let ciphertext = fields["ciphertext"].as_str().filter(|value| {
-        !value.is_empty() && value.len() % 2 == 0 && is_hex(value, value.len())
-    }).ok_or(())?;
-    let tag = fields["tag"].as_str().filter(|value| is_hex(value, 64)).ok_or(())?;
+    let key_id = fields["key_id"]
+        .as_str()
+        .filter(|value| is_id(value))
+        .ok_or(())?;
+    let nonce = fields["nonce"]
+        .as_str()
+        .filter(|value| is_hex(value, 32))
+        .ok_or(())?;
+    let ciphertext = fields["ciphertext"]
+        .as_str()
+        .filter(|value| !value.is_empty() && value.len() % 2 == 0 && is_hex(value, value.len()))
+        .ok_or(())?;
+    let tag = fields["tag"]
+        .as_str()
+        .filter(|value| is_hex(value, 64))
+        .ok_or(())?;
     Ok(Seal {
         key_id: key_id.to_string(),
         nonce: crypto::from_hex(nonce).ok_or(())?,
@@ -447,7 +482,13 @@ enum ResponseError {
 
 /// Python `_check_response`: the synthetic recipient response, bound to
 /// scope, recipient and the open challenge.
-fn check_response(config: &Config, path: &Path, recipient: &str, challenge: &str, secret: &[u8]) -> Result<NaiveDateTime, ResponseError> {
+fn check_response(
+    config: &Config,
+    path: &Path,
+    recipient: &str,
+    challenge: &str,
+    secret: &[u8],
+) -> Result<NaiveDateTime, ResponseError> {
     let resolved = journal::solution_path(path, &config.config_path, &config.root)
         .ok_or(ResponseError::Failed)?;
     let value = match journal::read_json_file(&resolved) {
@@ -456,7 +497,14 @@ fn check_response(config: &Config, path: &Path, recipient: &str, challenge: &str
         Err(ReadError::Other) => return Err(ResponseError::Failed),
     };
     let fields = value.as_object().ok_or(ResponseError::Failed)?;
-    let expected = ["version", "scope", "recipient", "challenge", "response", "time"];
+    let expected = [
+        "version",
+        "scope",
+        "recipient",
+        "challenge",
+        "response",
+        "time",
+    ];
     if fields.len() != expected.len() || !expected.iter().all(|key| fields.contains_key(*key)) {
         return Err(ResponseError::Failed);
     }
@@ -464,7 +512,9 @@ fn check_response(config: &Config, path: &Path, recipient: &str, challenge: &str
         || fields["scope"].as_str() != Some(config.scope.as_str())
         || fields["recipient"].as_str() != Some(recipient)
         || fields["challenge"].as_str() != Some(challenge)
-        || !fields["response"].as_str().is_some_and(|value| is_hex(value, 64))
+        || !fields["response"]
+            .as_str()
+            .is_some_and(|value| is_hex(value, 64))
     {
         return Err(ResponseError::Failed);
     }
@@ -495,8 +545,15 @@ struct Artifact {
 
 /// Python `_publication`: missing, invalid, key-unavailable, key-expired,
 /// stale and verified stay distinct.
-fn publication(config: &Config, day: NaiveDate, key_status: &KeyStatus, key: Option<&Key>) -> (PublicationStatus, Option<Artifact>) {
-    let Some(resolved) = journal::solution_path(&config.artifact, &config.config_path, &config.root) else {
+fn publication(
+    config: &Config,
+    day: NaiveDate,
+    key_status: &KeyStatus,
+    key: Option<&Key>,
+) -> (PublicationStatus, Option<Artifact>) {
+    let Some(resolved) =
+        journal::solution_path(&config.artifact, &config.config_path, &config.root)
+    else {
         return (PublicationStatus::Invalid, None);
     };
     let value = match journal::read_json_file(&resolved) {
@@ -507,7 +564,15 @@ fn publication(config: &Config, day: NaiveDate, key_status: &KeyStatus, key: Opt
     let Some(fields) = value.as_object() else {
         return (PublicationStatus::Invalid, None);
     };
-    let expected = ["version", "scope", "key_id", "policy", "published", "until", "signature"];
+    let expected = [
+        "version",
+        "scope",
+        "key_id",
+        "policy",
+        "published",
+        "until",
+        "signature",
+    ];
     if fields.len() != expected.len() || !expected.iter().all(|key| fields.contains_key(*key)) {
         return (PublicationStatus::Invalid, None);
     }
@@ -515,8 +580,12 @@ fn publication(config: &Config, day: NaiveDate, key_status: &KeyStatus, key: Opt
         if as_int(&fields["version"]) != Some(1)
             || fields["scope"].as_str() != Some(config.scope.as_str())
             || !fields["key_id"].as_str().is_some_and(is_id)
-            || !fields["policy"].as_str().is_some_and(|value| is_text(value, POLICY_LIMIT))
-            || !fields["signature"].as_str().is_some_and(|value| is_hex(value, 64))
+            || !fields["policy"]
+                .as_str()
+                .is_some_and(|value| is_text(value, POLICY_LIMIT))
+            || !fields["signature"]
+                .as_str()
+                .is_some_and(|value| is_hex(value, 64))
         {
             return None;
         }
@@ -568,11 +637,20 @@ fn publication(config: &Config, day: NaiveDate, key_status: &KeyStatus, key: Opt
     }
 }
 
-fn publication_text(m: &Messages, status: &PublicationStatus, data: Option<&Artifact>, key: Option<&Key>) -> String {
+fn publication_text(
+    m: &Messages,
+    status: &PublicationStatus,
+    data: Option<&Artifact>,
+    key: Option<&Key>,
+) -> String {
     match status {
         PublicationStatus::Verified => {
             let data = data.expect("verified carries the artifact");
-            message(m, "publication", &[("published", &data.published), ("until", &data.until)])
+            message(
+                m,
+                "publication",
+                &[("published", &data.published), ("until", &data.until)],
+            )
         }
         PublicationStatus::Expired => {
             let data = data.expect("expired carries the artifact");
@@ -588,7 +666,10 @@ fn publication_text(m: &Messages, status: &PublicationStatus, data: Option<&Arti
             "key_expired",
             &[
                 ("purpose", &m["purpose_artifact"]),
-                ("expires", &key.expect("expired carries the key").expires.to_string()),
+                (
+                    "expires",
+                    &key.expect("expired carries the key").expires.to_string(),
+                ),
             ],
         ),
     }
@@ -668,7 +749,11 @@ pub fn run(arguments: &[String]) -> ExitCode {
             return fail(&m, "invalid_arguments", 2, &[]);
         }
     }
-    if args.op == Operation::Policy && !args.text.as_deref().is_some_and(|t| is_text(t, POLICY_LIMIT))
+    if args.op == Operation::Policy
+        && !args
+            .text
+            .as_deref()
+            .is_some_and(|t| is_text(t, POLICY_LIMIT))
     {
         return fail(&m, "invalid_policy", 2, &[]);
     }
@@ -707,7 +792,14 @@ pub fn run(arguments: &[String]) -> ExitCode {
             eprintln!("{text}");
             return ExitCode::from(1);
         }
-        println!("{}", message(&m, "heading", &[("name", &config.name), ("date", &day.to_string())]));
+        println!(
+            "{}",
+            message(
+                &m,
+                "heading",
+                &[("name", &config.name), ("date", &day.to_string())]
+            )
+        );
         println!("{}", m["boundary"]);
         println!("{text}");
         println!("{}", data.expect("verified carries the artifact").policy);
@@ -740,7 +832,11 @@ pub fn run(arguments: &[String]) -> ExitCode {
     match args.op {
         Operation::Policy => {
             let text = args.text.clone().expect("validated");
-            if state.policy.as_ref().is_some_and(|policy| policy.text == text) {
+            if state
+                .policy
+                .as_ref()
+                .is_some_and(|policy| policy.text == text)
+            {
                 return fail(&m, "unchanged", 1, &[]);
             }
             action = journal::ACTION_POLICY;
@@ -789,7 +885,12 @@ pub fn run(arguments: &[String]) -> ExitCode {
             }
             let (key_status, key) = key_state(&config, "artifact", now.date_naive());
             if key_status == KeyStatus::Unavailable {
-                return fail(&m, "key_unavailable", 1, &[("purpose", &m["purpose_artifact"].clone())]);
+                return fail(
+                    &m,
+                    "key_unavailable",
+                    1,
+                    &[("purpose", &m["purpose_artifact"].clone())],
+                );
             }
             if key_status == KeyStatus::Expired {
                 let expired = key.as_ref().expect("expired carries the key");
@@ -843,7 +944,12 @@ pub fn run(arguments: &[String]) -> ExitCode {
             };
             let (key_status, key) = key_state(&config, "custody", now.date_naive());
             if key_status == KeyStatus::Unavailable {
-                return fail(&m, "key_unavailable", 1, &[("purpose", &m["purpose_custody"].clone())]);
+                return fail(
+                    &m,
+                    "key_unavailable",
+                    1,
+                    &[("purpose", &m["purpose_custody"].clone())],
+                );
             }
             if key_status == KeyStatus::Expired {
                 let expired = key.as_ref().expect("expired carries the key");
@@ -861,7 +967,8 @@ pub fn run(arguments: &[String]) -> ExitCode {
             if seal.key_id != key.key_id {
                 return fail(&m, "invalid_seal", 1, &[]);
             }
-            let Some(opened) = crypto::open_sealed(&key.secret, &seal.nonce, &seal.ciphertext, &seal.tag)
+            let Some(opened) =
+                crypto::open_sealed(&key.secret, &seal.nonce, &seal.ciphertext, &seal.tag)
             else {
                 return fail(&m, "invalid_seal", 1, &[]);
             };
@@ -923,7 +1030,11 @@ pub fn run(arguments: &[String]) -> ExitCode {
             println!("{}", plaintext.expect("decrypted above"));
             println!(
                 "{}",
-                message(&m, action, &[("report", args.report.as_deref().unwrap_or_default())])
+                message(
+                    &m,
+                    action,
+                    &[("report", args.report.as_deref().unwrap_or_default())]
+                )
             );
         }
         Operation::Verify => {
@@ -933,7 +1044,10 @@ pub fn run(arguments: &[String]) -> ExitCode {
                 message(
                     &m,
                     "challenge",
-                    &[("recipient", recipient), ("challenge", challenge.as_deref().unwrap_or_default())]
+                    &[
+                        ("recipient", recipient),
+                        ("challenge", challenge.as_deref().unwrap_or_default())
+                    ]
                 )
             );
             println!(
@@ -941,7 +1055,14 @@ pub fn run(arguments: &[String]) -> ExitCode {
                 message(
                     &m,
                     "response_path",
-                    &[("path", &config.responses.join(format!("{recipient}.json")).display().to_string())]
+                    &[(
+                        "path",
+                        &config
+                            .responses
+                            .join(format!("{recipient}.json"))
+                            .display()
+                            .to_string()
+                    )]
                 )
             );
             println!("{}", message(&m, action, &[("recipient", recipient)]));
@@ -949,13 +1070,21 @@ pub fn run(arguments: &[String]) -> ExitCode {
         Operation::Activate => {
             println!(
                 "{}",
-                message(&m, action, &[("days", &args.retention_days.unwrap_or_default().to_string())])
+                message(
+                    &m,
+                    action,
+                    &[("days", &args.retention_days.unwrap_or_default().to_string())]
+                )
             );
         }
         Operation::Renew => {
             println!(
                 "{}",
-                message(&m, action, &[("until", args.until.as_deref().unwrap_or_default())])
+                message(
+                    &m,
+                    action,
+                    &[("until", args.until.as_deref().unwrap_or_default())]
+                )
             );
         }
         _ => println!("{}", m[action]),
@@ -965,7 +1094,14 @@ pub fn run(arguments: &[String]) -> ExitCode {
 
 /// Python `_show`: the full custody evidence page in journal order.
 fn show(m: &Messages, config: &Config, day: NaiveDate, state: &journal::State) -> ExitCode {
-    println!("{}", message(m, "heading", &[("name", &config.name), ("date", &day.to_string())]));
+    println!(
+        "{}",
+        message(
+            m,
+            "heading",
+            &[("name", &config.name), ("date", &day.to_string())]
+        )
+    );
     println!("{}", m["boundary"]);
     match &state.activation {
         None => println!("{}", m["activation_none"]),
@@ -989,7 +1125,11 @@ fn show(m: &Messages, config: &Config, day: NaiveDate, state: &journal::State) -
         Some(policy) => {
             println!(
                 "{}",
-                message(m, "policy_saved", &[("time", &policy.time), ("actor", &policy.actor)])
+                message(
+                    m,
+                    "policy_saved",
+                    &[("time", &policy.time), ("actor", &policy.actor)]
+                )
             );
             println!("{}", policy.text);
         }
@@ -1029,7 +1169,11 @@ fn show(m: &Messages, config: &Config, day: NaiveDate, state: &journal::State) -
                 message(
                     m,
                     "key_state_expired",
-                    &[("purpose", word), ("key_id", &key.key_id), ("expires", &key.expires.to_string())]
+                    &[
+                        ("purpose", word),
+                        ("key_id", &key.key_id),
+                        ("expires", &key.expires.to_string())
+                    ]
                 )
             ),
             (KeyStatus::Ok, Some(key)) => println!(
@@ -1037,7 +1181,11 @@ fn show(m: &Messages, config: &Config, day: NaiveDate, state: &journal::State) -
                 message(
                     m,
                     "key_state",
-                    &[("purpose", word), ("key_id", &key.key_id), ("expires", &key.expires.to_string())]
+                    &[
+                        ("purpose", word),
+                        ("key_id", &key.key_id),
+                        ("expires", &key.expires.to_string())
+                    ]
                 )
             ),
             (_, None) => unreachable!("only unavailable lacks a key"),
@@ -1049,7 +1197,11 @@ fn show(m: &Messages, config: &Config, day: NaiveDate, state: &journal::State) -
     for (report, time, actor) in &state.handled {
         println!(
             "{}",
-            message(m, "report_handled", &[("report", report), ("time", time), ("actor", actor)])
+            message(
+                m,
+                "report_handled",
+                &[("report", report), ("time", time), ("actor", actor)]
+            )
         );
     }
     ExitCode::SUCCESS
@@ -1057,7 +1209,13 @@ fn show(m: &Messages, config: &Config, day: NaiveDate, state: &journal::State) -
 
 /// Python `_recipient_lines`: missing, failed, stale and verified stay
 /// distinct; an expired or unavailable verification key is reported as such.
-fn recipient_lines(m: &Messages, config: &Config, day: NaiveDate, state: &journal::State, key: &(KeyStatus, Option<Key>)) {
+fn recipient_lines(
+    m: &Messages,
+    config: &Config,
+    day: NaiveDate,
+    state: &journal::State,
+    key: &(KeyStatus, Option<Key>),
+) {
     if state.challenges.is_empty() {
         println!("{}", m["recipients_none"]);
         return;
@@ -1065,7 +1223,11 @@ fn recipient_lines(m: &Messages, config: &Config, day: NaiveDate, state: &journa
     if key.0 == KeyStatus::Unavailable {
         println!(
             "{}",
-            message(m, "key_unavailable", &[("purpose", &m["purpose_verification"])])
+            message(
+                m,
+                "key_unavailable",
+                &[("purpose", &m["purpose_verification"])]
+            )
         );
         return;
     }
@@ -1078,7 +1240,10 @@ fn recipient_lines(m: &Messages, config: &Config, day: NaiveDate, state: &journa
                 message(
                     m,
                     "recipient_key_expired",
-                    &[("recipient", recipient), ("expires", &key.expires.to_string())]
+                    &[
+                        ("recipient", recipient),
+                        ("expires", &key.expires.to_string())
+                    ]
                 )
             );
             continue;
@@ -1086,10 +1251,16 @@ fn recipient_lines(m: &Messages, config: &Config, day: NaiveDate, state: &journa
         let path: PathBuf = config.responses.join(format!("{recipient}.json"));
         match check_response(config, &path, recipient, challenge, &key.secret) {
             Err(ResponseError::NotFound) => {
-                println!("{}", message(m, "recipient_missing", &[("recipient", recipient)]))
+                println!(
+                    "{}",
+                    message(m, "recipient_missing", &[("recipient", recipient)])
+                )
             }
             Err(ResponseError::Failed) => {
-                println!("{}", message(m, "recipient_failed", &[("recipient", recipient)]))
+                println!(
+                    "{}",
+                    message(m, "recipient_failed", &[("recipient", recipient)])
+                )
             }
             Ok(responded) => {
                 let time = responded.format("%Y-%m-%dT%H:%M:%SZ").to_string();
@@ -1110,7 +1281,11 @@ fn recipient_lines(m: &Messages, config: &Config, day: NaiveDate, state: &journa
                 } else {
                     println!(
                         "{}",
-                        message(m, "recipient_verified", &[("recipient", recipient), ("time", &time)])
+                        message(
+                            m,
+                            "recipient_verified",
+                            &[("recipient", recipient), ("time", &time)]
+                        )
                     );
                 }
             }
@@ -1131,12 +1306,23 @@ mod tests {
         let parsed = parse_args(&args(&["solution.json", "show"])).unwrap();
         assert_eq!(parsed.op, Operation::Show);
         assert!(parsed.as_of.is_none());
-        let parsed = parse_args(&args(&["solution.json", "--as-of", "2026-12-08", "read"])).unwrap();
+        let parsed =
+            parse_args(&args(&["solution.json", "--as-of", "2026-12-08", "read"])).unwrap();
         assert_eq!(parsed.as_of.as_deref(), Some("2026-12-08"));
-        let parsed = parse_args(&args(&["solution.json", "policy", "--text", "Some policy"])).unwrap();
+        let parsed =
+            parse_args(&args(&["solution.json", "policy", "--text", "Some policy"])).unwrap();
         assert_eq!(parsed.text.as_deref(), Some("Some policy"));
-        let parsed = parse_args(&args(&["solution.json", "activate", "--retention-days", "30",
-                                       "--decision", "d-1", "--reason", "r"])).unwrap();
+        let parsed = parse_args(&args(&[
+            "solution.json",
+            "activate",
+            "--retention-days",
+            "30",
+            "--decision",
+            "d-1",
+            "--reason",
+            "r",
+        ]))
+        .unwrap();
         assert_eq!(parsed.retention_days, Some(30));
         let parsed = parse_args(&args(&["solution.json", "renew", "--until=2026-12-10"])).unwrap();
         assert_eq!(parsed.until.as_deref(), Some("2026-12-10"));
@@ -1144,25 +1330,73 @@ mod tests {
 
     #[test]
     fn rejects_broken_invocations() {
-        assert!(matches!(parse_args(&args(&["solution.json"])), Err(ParseError::Error)));
-        assert!(matches!(parse_args(&args(&["solution.json", "bogus"])), Err(ParseError::Error)));
-        assert!(matches!(parse_args(&args(&["solution.json", "show", "extra"])), Err(ParseError::Error)));
-        assert!(matches!(parse_args(&args(&["solution.json", "show", "--as-of", "x"])), Err(ParseError::Error)));
-        assert!(matches!(parse_args(&args(&["solution.json", "policy"])), Err(ParseError::Error)));
-        assert!(matches!(parse_args(&args(&["solution.json", "verify"])), Err(ParseError::Error)));
-        assert!(matches!(parse_args(&args(&["solution.json", "verify", "a", "b"])), Err(ParseError::Error)));
-        assert!(matches!(parse_args(&args(&["solution.json", "activate", "--retention-days", "x",
-                                            "--decision", "d", "--reason", "r"])), Err(ParseError::Error)));
-        assert!(matches!(parse_args(&args(&["solution.json", "policy", "--tex", "x"])), Err(ParseError::Error)));
-        assert!(matches!(parse_args(&args(&["solution.json", "policy", "--text"])), Err(ParseError::Error)));
-        assert!(matches!(parse_args(&args(&["--help"])), Err(ParseError::Help)));
-        assert!(matches!(parse_args(&args(&["solution.json", "read", "-h"])), Err(ParseError::Help)));
+        assert!(matches!(
+            parse_args(&args(&["solution.json"])),
+            Err(ParseError::Error)
+        ));
+        assert!(matches!(
+            parse_args(&args(&["solution.json", "bogus"])),
+            Err(ParseError::Error)
+        ));
+        assert!(matches!(
+            parse_args(&args(&["solution.json", "show", "extra"])),
+            Err(ParseError::Error)
+        ));
+        assert!(matches!(
+            parse_args(&args(&["solution.json", "show", "--as-of", "x"])),
+            Err(ParseError::Error)
+        ));
+        assert!(matches!(
+            parse_args(&args(&["solution.json", "policy"])),
+            Err(ParseError::Error)
+        ));
+        assert!(matches!(
+            parse_args(&args(&["solution.json", "verify"])),
+            Err(ParseError::Error)
+        ));
+        assert!(matches!(
+            parse_args(&args(&["solution.json", "verify", "a", "b"])),
+            Err(ParseError::Error)
+        ));
+        assert!(matches!(
+            parse_args(&args(&[
+                "solution.json",
+                "activate",
+                "--retention-days",
+                "x",
+                "--decision",
+                "d",
+                "--reason",
+                "r"
+            ])),
+            Err(ParseError::Error)
+        ));
+        assert!(matches!(
+            parse_args(&args(&["solution.json", "policy", "--tex", "x"])),
+            Err(ParseError::Error)
+        ));
+        assert!(matches!(
+            parse_args(&args(&["solution.json", "policy", "--text"])),
+            Err(ParseError::Error)
+        ));
+        assert!(matches!(
+            parse_args(&args(&["--help"])),
+            Err(ParseError::Help)
+        ));
+        assert!(matches!(
+            parse_args(&args(&["solution.json", "read", "-h"])),
+            Err(ParseError::Help)
+        ));
         // argparse takes the last duplicate option.
-        let parsed = parse_args(&args(&["s.json", "policy", "--text", "a", "--text", "b"])).unwrap();
+        let parsed =
+            parse_args(&args(&["s.json", "policy", "--text", "a", "--text", "b"])).unwrap();
         assert_eq!(parsed.text.as_deref(), Some("b"));
         // Negative numbers are positionals, other dash tokens are errors.
         let parsed = parse_args(&args(&["s.json", "verify", "-5"])).unwrap();
         assert_eq!(parsed.recipient.as_deref(), Some("-5"));
-        assert!(matches!(parse_args(&args(&["s.json", "verify", "-x"])), Err(ParseError::Error)));
+        assert!(matches!(
+            parse_args(&args(&["s.json", "verify", "-x"])),
+            Err(ParseError::Error)
+        ));
     }
 }

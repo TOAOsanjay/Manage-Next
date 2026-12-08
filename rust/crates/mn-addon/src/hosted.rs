@@ -102,6 +102,30 @@ pub fn authenticate(headers: &HeaderMap, expected_token: &str) -> Result<String,
     Ok(user.to_string())
 }
 
+/// Authenticate a hosted data request for a block whose parity contract
+/// answers a *missing* identity itself (the read-only reporting blocks return
+/// their own 403, exactly like the Python WSGI `create_app`). The host token
+/// stays mandatory and constant-time compared; only the injected identity
+/// becomes optional, so `Ok(None)` reaches the block's grant check instead of
+/// being turned into a transport 401.
+pub fn authenticate_optional(
+    headers: &HeaderMap,
+    expected_token: &str,
+) -> Result<Option<String>, HostedError> {
+    let token = headers
+        .get(HOST_TOKEN_HEADER)
+        .and_then(|value| value.to_str().ok())
+        .unwrap_or("");
+    if !bool::from(token.as_bytes().ct_eq(expected_token.as_bytes())) {
+        return Err(HostedError);
+    }
+    Ok(headers
+        .get(REMOTE_USER_HEADER)
+        .and_then(|value| value.to_str().ok())
+        .filter(|user| !user.is_empty())
+        .map(str::to_string))
+}
+
 /// Liveness and readiness routes. Readiness means "the adapter can serve";
 /// per-request data problems stay honest per-request responses, not unready.
 pub fn health_routes<S>(readiness: Arc<dyn Fn() -> bool + Send + Sync>) -> Router<S>
@@ -172,7 +196,10 @@ pub fn run_server(app: Router, port: u16) -> ExitCode {
 
 #[cfg(test)]
 mod tests {
-    use super::{authenticate, parse_serve_args, HOST_TOKEN_HEADER, REMOTE_USER_HEADER};
+    use super::{
+        authenticate, authenticate_optional, parse_serve_args, HOST_TOKEN_HEADER,
+        REMOTE_USER_HEADER,
+    };
     use axum::http::HeaderMap;
 
     fn args(values: &[&str]) -> Vec<String> {
@@ -212,5 +239,24 @@ mod tests {
         headers.insert(HOST_TOKEN_HEADER, "secret".parse().unwrap());
         headers.remove(REMOTE_USER_HEADER);
         assert!(authenticate(&headers, "secret").is_err());
+    }
+
+    #[test]
+    fn optional_identity_keeps_the_token_gate_and_allows_absence() {
+        let mut headers = HeaderMap::new();
+        headers.insert(HOST_TOKEN_HEADER, "secret".parse().unwrap());
+        // No injected identity: the block's own grant check decides.
+        assert_eq!(authenticate_optional(&headers, "secret"), Ok(None));
+        headers.insert(REMOTE_USER_HEADER, "".parse().unwrap());
+        assert_eq!(authenticate_optional(&headers, "secret"), Ok(None));
+        headers.insert(REMOTE_USER_HEADER, "reader".parse().unwrap());
+        assert_eq!(
+            authenticate_optional(&headers, "secret"),
+            Ok(Some("reader".into()))
+        );
+        // A wrong or missing token never reaches the block.
+        assert!(authenticate_optional(&headers, "other").is_err());
+        headers.remove(HOST_TOKEN_HEADER);
+        assert!(authenticate_optional(&headers, "secret").is_err());
     }
 }

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Oplossingsanalyse · Library</title>
+  <style>
+    :root { color-scheme: light dark; font: 100%/1.5 system-ui, sans-serif; }
+    body { max-width: 62rem; margin: auto; padding: clamp(1rem, 5vw, 4rem); overflow-wrap: anywhere; }
+    h1 { margin: 0; font-size: 1.75rem; line-height: 1.25; }
+    h2 { margin: 0; font-size: 1.25rem; text-wrap: balance; }
+    p { max-width: 70ch; margin: .5rem 0; }
+    section, footer { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid GrayText; }
+    form, details { margin-top: 1rem; }
+    label { display: block; font-weight: 600; }
+    input, button { margin: .25rem .25rem .25rem 0; padding: .35rem; font: inherit; }
+    summary { width: fit-content; padding-block: .4rem; cursor: pointer; }
+    table { width: 100%; max-width: 38rem; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+    caption { text-align: start; font-weight: 600; margin-block: .75rem .25rem; }
+    dt { font-weight: 600; }
+    dd { margin: 0 0 .75rem; font-variant-numeric: tabular-nums; }
+    td, th { text-align: end; padding: .5rem .3rem; border-bottom: 1px solid GrayText; }
+    th:first-child, td[colspan] { text-align: start; }
+    a { text-underline-offset: .2em; }
+    :focus-visible { outline: 2px solid Highlight; outline-offset: 3px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Oplossingsanalyse · Library</h1>
+    <p>Kies een peildatum om de laatste rapportageperiode te bekijken die toen al was afgesloten.</p>
+    <form method="get" action="/">
+      <input type="hidden" name="lang" value="nl">
+      <label for="as-of">Peildatum (UTC)</label>
+      <input id="as-of" type="date" name="as_of" value="2026-07-13" max="2026-07-13" required>
+      <button type="submit">Toon periode</button>
+    </form>
+    <section>
+      <h2>Van 2026-07-06 tot 2026-07-13 (einddatum niet inbegrepen, UTC)</h2>
+      <h3>Trends in handelingen</h3>
+      <p><strong>Periodetotalen afgeschermd om een kleine groep te beschermen. De dagtrend toont de dagen waarvoor tellingen beschikbaar zijn.</strong></p><details><summary>Toon dagtrend</summary><table><caption>Handelingen per dag</caption><thead><tr><th scope="col">Dag (UTC)</th><th scope="col">Handelingen</th><th scope="col">Mislukt</th></tr></thead><tbody><tr><th scope="row">2026-07-06</th><td>0</td><td>0</td></tr><tr><th scope="row">2026-07-07</th><td colspan="2">Afgeschermd: kleine groep</td></tr><tr><th scope="row">2026-07-08</th><td>0</td><td>0</td></tr><tr><th scope="row">2026-07-09</th><td>0</td><td>0</td></tr><tr><th scope="row">2026-07-10</th><td>0</td><td>0</td></tr><tr><th scope="row">2026-07-11</th><td>0</td><td>0</td></tr><tr><th scope="row">2026-07-12</th><td>0</td><td>0</td></tr></tbody></table></details>
+    </section>
+    <section>
+      <h2>Doelgroep en bezoeken</h2>
+      <p>Deze afzonderlijke lokale testexports tellen unieke personen in de doelgroep en externe bezoeken, geen vastgelegde handelingen. Iemand kan vaker dan één keer op bezoek komen. Nul betekent dat de export de periode dekt en geen overeenkomsten meldt.</p>
+      <dl><dt>Unieke personen in de doelgroep</dt><dd>0</dd><dt>Externe bezoeken</dt><dd>0</dd></dl>
+      <p>Een totaal boven nul is alleen zichtbaar als ten minste 5 unieke personen aan die telling hebben bijgedragen. De hele periode moet binnen de afgelopen 14 dagen vallen (UTC). Deze grenzen gelden alleen voor fictieve tests.</p>
+    </section>
+    <section>
+      <h2>Berekeningsbron</h2>
+      <p><code>catalog-operations.json</code></p>
+      <p>Elk exportrecord telt als één handeling op de bijbehorende UTC-dag. Mislukt telt records met outcome = failed. Nul betekent volledige dekking zonder overeenkomende handelingen.</p>
+      <p>Bij een niet-nul aantal kleiner dan 4 voor een van beide uitkomsten worden alle tellingen voor die dag en de periodetotalen afgeschermd.</p>
+    </section>
+  </main>
+  <footer><a href="/?as_of=2026-07-13" lang="en" hreflang="en">English</a></footer>
+</body>
+</html>

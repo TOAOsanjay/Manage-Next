@@ -67,9 +67,29 @@ pub fn urlencode(pairs: &[(String, String)]) -> String {
         .join("&")
 }
 
+/// Python `auditlog.page_link`: `lang` first when it is not English, then the
+/// non-`None` selection pairs in call order; urlencoded and HTML-escaped.
+/// Returns `/` when there is nothing to carry.
+pub fn page_link(language: &str, selection: &[(&str, Option<String>)]) -> String {
+    let mut pairs: Vec<(String, String)> = Vec::new();
+    if language != "en" {
+        pairs.push(("lang".to_string(), language.to_string()));
+    }
+    for (key, value) in selection {
+        if let Some(value) = value {
+            pairs.push(((*key).to_string(), value.clone()));
+        }
+    }
+    if pairs.is_empty() {
+        "/".to_string()
+    } else {
+        format!("/?{}", crate::escape::html_escape(&urlencode(&pairs)))
+    }
+}
+
 #[cfg(test)]
 mod tests {
-    use super::{get, parse_qs, pop, quote_plus, urlencode};
+    use super::{get, page_link, parse_qs, pop, quote_plus, urlencode};
 
     #[test]
     fn duplicates_collect_in_order_and_blanks_are_kept() {
@@ -104,6 +124,32 @@ mod tests {
         assert_eq!(pop(&mut query, "lang").unwrap(), vec!["nl".to_string()]);
         assert!(get(&query, "lang").is_none());
         assert_eq!(pop(&mut query, "missing"), None);
+    }
+
+    #[test]
+    fn page_link_carries_language_and_selection() {
+        assert_eq!(page_link("en", &[]), "/");
+        assert_eq!(page_link("nl", &[]), "/?lang=nl");
+        assert_eq!(
+            page_link("en", &[("as_of", Some("2026-07-08".into()))]),
+            "/?as_of=2026-07-08"
+        );
+        assert_eq!(
+            page_link("nl", &[("as_of", Some("2026-07-08".into()))]),
+            "/?lang=nl&amp;as_of=2026-07-08"
+        );
+        // A None selection drops out, keeping the call order for the rest.
+        assert_eq!(
+            page_link(
+                "nl",
+                &[
+                    ("outcome", None),
+                    ("group", Some("abc".into())),
+                    ("page", Some("2".into())),
+                ]
+            ),
+            "/?lang=nl&amp;group=abc&amp;page=2"
+        );
     }
 
     #[test]

@@ -8,12 +8,15 @@ primitive is re-exported from the real Python module, so unported blocks keep
 their exact semantics. Ported CLI blocks (``CLI_BLOCKS``, currently the
 reports block) are remapped at the ``subprocess.Popen`` seam: an unmodified
 test spawning ``[sys.executable, ROOT/<block>.py, ...]`` judges the Rust
-addon binary instead. Run other families on the default backend until
-they port (per-block parity matrix, design report section 14).
+addon binary instead. The analytics block's ``create_app`` is served by a
+spawned hosted addon that the harness drives as the core would. Run other
+families on the default backend until they port (per-block parity matrix,
+design report section 14).
 
 Usage (from the project root):
     python3 tests/harness.py discover -s tests -p test_auditlog.py
     MN_BACKEND=rust python3 tests/harness.py discover -s tests -p test_auditlog.py
+    MN_BACKEND=rust python3 tests/harness.py discover -s tests -p test_analytics.py
 
 ``python3 -m unittest discover ...`` remains the default-backend command.
 The stdlib unittest runner has no pre-import hook under ``-m``, so this
@@ -310,7 +313,8 @@ def _cleanup():
 #   * an active ``unittest.mock.patch`` fault -> ``X-MN-Fault`` (test seam)
 # The Rust child honors the fault/verify headers only with ``MN_TEST_SEAMS=1``.
 
-BLOCK_BINARIES = {"resources": "mn-resources", "service-catalog": "mn-service-catalog"}
+BLOCK_BINARIES = {"resources": "mn-resources", "service-catalog": "mn-service-catalog",
+                  "analytics": "mn-analytics"}
 
 
 def rust_block_binary(block):
@@ -355,9 +359,11 @@ def _extract_password(body):
 class _HostedForwarder:
     """WSGI app forwarding each request to a spawned hosted Rust addon."""
 
-    def __init__(self, block, config_path):
+    def __init__(self, block, config_path, clock_var=None, today=None):
         self.block = block
         self.config = Path(config_path)
+        self.clock_var = clock_var
+        self.today = today
         self.token = secrets.token_hex(16)
         self.closed = False
         self.proc, self.port = self._spawn()
@@ -365,6 +371,9 @@ class _HostedForwarder:
 
     def _spawn(self):
         env = _child_env(MN_HOST_TOKEN=self.token, MN_TEST_SEAMS="1")
+        if self.today is not None:
+            # The judge's fixed clock travels through the addon's test seam.
+            env[self.clock_var] = self.today
         command = [str(rust_block_binary(self.block)), "serve",
                    "--config", str(self.config), "--port", "0"]
         proc = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
@@ -457,9 +466,24 @@ class _HostedForwarder:
             pass
 
 
-def _rust_block_create_app(block):
-    def create_app(config_path):
-        return _HostedForwarder(block, config_path)
+def _rust_block_create_app(block, clock_var=None):
+    """A `create_app` proxy for one hosted Rust block.
+
+    `clock_var` names the addon's test-only calendar seam, the stand-in for the
+    Python `create_app(config, clock=…)` injection. A block without such a seam
+    refuses a clock instead of silently ignoring it, so a fixed-clock test can
+    never pass against a live clock.
+    """
+    def create_app(config_path, **kwargs):
+        clock = kwargs.pop("clock", None)
+        if kwargs:
+            raise TypeError(f"unexpected create_app arguments: {sorted(kwargs)}")
+        today = None
+        if clock is not None:
+            if clock_var is None:
+                raise RuntimeError(f"the Rust {block} addon has no clock seam")
+            today = clock().date().isoformat()
+        return _HostedForwarder(block, config_path, clock_var=clock_var, today=today)
     return create_app
 
 
@@ -496,6 +520,10 @@ def _install_proxy():
                  _rust_block_create_app("resources"))
     _block_proxy("service_catalog", "_service_catalog_python", "service_catalog.py",
                  _rust_block_create_app("service-catalog"))
+    # The analytics proxy imports the auditlog proxy above, so the primitives it
+    # re-exports are the real Python ones. Its judge injects a fixed clock.
+    _block_proxy("analytics", "_analytics_python", "analytics.py",
+                 _rust_block_create_app("analytics", clock_var="MN_TODAY_UTC"))
 
 
 def main():
@@ -507,6 +535,7 @@ def main():
         _install_proxy()
         _install_cli_map()
         print(f"harness: MN_BACKEND=rust, audit block served by {rust_binary()}; "
+              f"analytics block served by {rust_binary('mn-analytics')}; "
               f"CLI blocks remapped: {', '.join(sorted(CLI_BLOCKS))}", file=sys.stderr)
     elif BACKEND != "python":
         raise SystemExit(f"Unknown MN_BACKEND: {BACKEND!r} (use 'python' or 'rust')")

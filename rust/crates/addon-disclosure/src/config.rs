@@ -65,8 +65,12 @@ fn valid_verifier(value: &Value) -> Option<Credential> {
     if salt.len() != 32 || verifier.len() != 128 {
         return None;
     }
-    if !salt.bytes().all(|b| b.is_ascii_hexdigit() && !b.is_ascii_uppercase())
-        || !verifier.bytes().all(|b| b.is_ascii_hexdigit() && !b.is_ascii_uppercase())
+    if !salt
+        .bytes()
+        .all(|b| b.is_ascii_hexdigit() && !b.is_ascii_uppercase())
+        || !verifier
+            .bytes()
+            .all(|b| b.is_ascii_hexdigit() && !b.is_ascii_uppercase())
     {
         return None;
     }
@@ -217,7 +221,10 @@ pub fn validate(raw: Raw) -> Result<Config, ()> {
         return Err(());
     }
     let valid_days = option("valid_days")?;
-    let valid_days = valid_days.as_i64().filter(|_| valid_days.is_i64()).ok_or(())?;
+    let valid_days = valid_days
+        .as_i64()
+        .filter(|_| valid_days.is_i64())
+        .ok_or(())?;
     if valid_days < 1 {
         return Err(());
     }
@@ -248,7 +255,9 @@ pub fn validate(raw: Raw) -> Result<Config, ()> {
     let keys_value = option("keys")?;
     let keys = keys_value.as_object().ok_or(())?;
     if keys.len() != KEY_PURPOSES.len()
-        || !KEY_PURPOSES.iter().all(|purpose| keys.contains_key(*purpose))
+        || !KEY_PURPOSES
+            .iter()
+            .all(|purpose| keys.contains_key(*purpose))
     {
         return Err(());
     }
@@ -372,8 +381,11 @@ mod tests {
         // A duplicate key anywhere is refused.
         let path = base_config(&dir, json!({}));
         let raw = std::fs::read_to_string(&path).unwrap();
-        std::fs::write(&path, raw.replacen("\"version\":1", "\"version\":1,\"version\":1", 1))
-            .unwrap();
+        std::fs::write(
+            &path,
+            raw.replacen("\"version\":1", "\"version\":1,\"version\":1", 1),
+        )
+        .unwrap();
         assert!(load_raw(&path).is_err());
         // A missing journal still loads (reported on authorized reads).
         let path = base_config(&dir, json!({}));

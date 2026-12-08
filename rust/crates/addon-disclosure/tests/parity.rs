@@ -23,7 +23,10 @@ fn hex(value: &str) -> Vec<u8> {
 fn hmac_matches_python() {
     let f = fixtures();
     let h = &f["hmac"];
-    let digest = crypto::hmac_sha256(h["key"].as_str().unwrap().as_bytes(), h["message"].as_str().unwrap().as_bytes());
+    let digest = crypto::hmac_sha256(
+        h["key"].as_str().unwrap().as_bytes(),
+        h["message"].as_str().unwrap().as_bytes(),
+    );
     assert_eq!(crypto::to_hex(&digest), h["digest"].as_str().unwrap());
 }
 
@@ -44,7 +47,10 @@ fn sealed_report_round_trips_against_python() {
     // A tampered tag never decrypts.
     let mut bad = tag.to_string();
     bad.replace_range(0..1, if bad.starts_with('0') { "1" } else { "0" });
-    assert_eq!(crypto::open_sealed(&secret, &nonce, &ciphertext, &bad), None);
+    assert_eq!(
+        crypto::open_sealed(&secret, &nonce, &ciphertext, &bad),
+        None
+    );
 }
 
 #[test]

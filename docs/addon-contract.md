@@ -10,9 +10,10 @@ Phase 1 of the approved Rust re-foundation fixes the addon contract and builds t
 | --- | --- |
 | `mn-cluster` | The hosting core: solution registry, addon lifecycle (pure state machine), readiness-gated updates with auto-rollback, failure ceilings and quarantine, the decision register, and the out-of-process supervisor. The bootstrap orchestrator layers arrive at gate G4 in this crate. |
 | `mn-gateway` | The core edge and binary (`mn-gateway serve`): identity ownership, addon routing with the circuit breaker, honest absence responses, and the operator admin API. |
-| `mn-addon` | The addon SDK: manifest v2 parse/validate, the capability model, and the hosted adapter (host-token + injected-identity authentication, health routes, loopback serve lifecycle). |
+| `mn-addon` | The addon SDK: manifest v2 parse/validate, the capability model, the hosted adapter (host-token + injected-identity authentication, health routes, loopback serve lifecycle), and the shared `parity` module holding the workstation-launcher scaffold every block CLI is built from (argparse-compatible parsing, bilingual catalog selection, the tty password prompt with `getpass` parity, the loopback constant-time Basic-auth gateway, and the bind / ready-line / graceful-shutdown lifecycle). `addon-audit` and `addon-analytics` are built on that scaffold, so there is one launcher convention rather than a copy per family. |
 | `addon-audit` | The audit-log family: unchanged parity CLI plus a hosted mode (`mn audit serve`). |
 | `addon-reports` | The reporting and delivery adapters family (Phase 2): parity CLI (`mn-reports`) over the validated operations-export producer contract, with the solution-local Unix-socket delivery adapter; CLI-only, synchronous, least-privilege. |
+| `addon-analytics` | The scoped analytics family (Phase 2): pure cores for the operations-export producer contract, the synthetic aggregate release policy and the analytics request/render pipeline, plus the parity launcher (`mn-analytics`) and a hosted mode (`mn-analytics serve`). |
 | `addon-probe` | Contract-conformance probe for the isolation acceptance — acceptance support, not a product family. The risks family joins the isolation matrix at gate G2. |
 | `addon-verification` | The verification decisions and exceptions family (#123): the first write block — journal (flock/atomic/fsync), scrypt confirmation and the terminal ceremony live in-crate; parity CLI plus a read-only hosted mode (`mn-verification serve`). |
 
@@ -52,6 +53,7 @@ A **bundle** is a versioned directory: `addon.json` + the entry executable (+ sh
 - The addon binds 127.0.0.1 only and prints the fixed machine-parsed line `Ready: http://127.0.0.1:<port>/`.
 - `GET /healthz` → 200 while the process lives; `GET /readyz` → 200 when the adapter can serve. Readiness means "can serve": a missing data file stays an honest per-request 503, exactly like the parity contract.
 - Identity: the gateway authenticates the operator (loopback Basic auth, constant-time compare, catalog realm), strips **all** browser-supplied identity headers, and injects `X-Remote-User`. The addon accepts that identity only behind the per-spawn `X-MN-Host-Token` (constant-time); without both, 401. Grants then apply: a non-reader gets 403, read-only addons answer non-GET with 405 + `Allow: GET`.
+- Optional identity: `addon-analytics` authenticates with `hosted::authenticate_optional`. The per-spawn host token stays mandatory and constant-time compared (no valid token, no block — 401), but the gateway-injected identity may be absent, because the read-only analytics contract answers a missing reader with its own `403`, exactly like the Python WSGI `create_app`. `addon-audit` keeps `hosted::authenticate` and its 401.
 - Responses pass through the gateway verbatim (status, headers, body) — including the addon's honest 503s.
 
 ## Failure semantics and the circuit breaker
@@ -103,7 +105,7 @@ python3 -m unittest discover -s tests -p test_addon_isolation.py
 
 `tests/test_addon_isolation.py` (additive; no existing test modified) proves, with audit + probe as two independent failure domains: identity/grants/forged-header refusal; kill -9 mid-request → core and the other addon serve, failed routes 503 with the real reason and an `exit` decision; failing-readiness update → auto-rollback, last-good serving, decision recorded; healthy update → atomic switch, old process retired; partition → breaker opens, honest absent, half-open recovery; malformed manifests (bad range, duplicate keys, path escape, bad entry, foreign mount) → refused before bind, instance unchanged, no process spawned; startup refusal → core serves the rest; ceiling → quarantine → operator release. `cargo test` covers the pure cores (breaker, lifecycle, registry, manifest, decision register) with fixed clocks.
 
-Test-only seams (siblings of the sanctioned `MN_FAULT_INJECT` pattern): `MN_PROBE_READY_FILE` (readiness fails while the file exists), `MN_PROBE_PARTITION_FILE` (accepted connections held silent — the local analogue of a default-deny partition), `MN_GATEWAY_CREDENTIALS`.
+Test-only seams (siblings of the sanctioned `MN_FAULT_INJECT` pattern): `MN_PROBE_READY_FILE` (readiness fails while the file exists), `MN_PROBE_PARTITION_FILE` (accepted connections held silent — the local analogue of a default-deny partition), `MN_GATEWAY_CREDENTIALS`. `MN_TODAY_UTC=YYYY-MM-DD` (fixes the analytics block's UTC calendar date — the seam the acceptance judge uses for the Python `create_app(config, clock=…)` injection).
 
 ## Limits (recorded, not hidden)
 
