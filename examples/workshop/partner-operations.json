@@ -1,0 +1,12 @@
+{
+ "version": 1,
+ "name": "Workshop",
+ "mode": "synthetic-test-only",
+ "scope": "synthetic-workshop",
+ "readers": [
+  "workshop-reader"
+ ],
+ "reviewers": {},
+ "events": "partner-operations-events.json",
+ "devices": "partner-operations-devices.json"
+}

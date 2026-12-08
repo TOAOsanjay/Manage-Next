@@ -1,0 +1,12 @@
+[
+  {
+    "id": "panel-loft",
+    "kind": "display",
+    "online": true
+  },
+  {
+    "id": "door-loft",
+    "kind": "door",
+    "online": true
+  }
+]
