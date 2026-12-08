@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "name": "Workshop",
+  "members": "access-members.json",
+  "invitations": "access-invitations.json",
+  "sessions": "access-sessions.json",
+  "journal": "access-journal.json",
+  "readers": [
+    "workshop-owner",
+    "workshop-member",
+    "workshop-guest",
+    "workshop-newcomer"
+  ],
+  "operators": {
+    "workshop-owner": [
+      "invite",
+      "restrict",
+      "revoke"
+    ]
+  },
+  "roles": [
+    "viewer",
+    "editor",
+    "owner"
+  ],
+  "owner_role": "owner",
+  "invitation_hours": 48,
+  "session_hours": 12
+}

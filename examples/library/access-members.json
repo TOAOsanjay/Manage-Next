@@ -1,0 +1,10 @@
+{
+  "catalog-owner": {
+    "role": "owner",
+    "status": "active"
+  },
+  "catalog-member": {
+    "role": "curator",
+    "status": "active"
+  }
+}

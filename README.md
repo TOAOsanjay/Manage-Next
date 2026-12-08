@@ -106,6 +106,10 @@ Use the [invitation register](docs/invitation-register.md) to review synthetic i
 
 Use the [membership register](docs/memberships.md) to manage synthetic members, roles and partner relationships per solution; role changes need confirmation and a fresh passphrase, removal ends a member's relationships, and a reused ID starts a fresh membership.
 
+Use [member access](docs/member-access.md) to invite a synthetic member, restrict that member's access and revoke sessions, with every refusal visible on the next request.
+
+For the identity, invitations and sessions family's reconciliation against the operation inventory and its local acceptance proof, see [the family record](docs/identity-family.md).
+
 For the early first-value measurement, use the [trial protocol and local evidence](docs/first-value.md). Independent observation on an installed platform remains open.
 
 ## Planned onboarding

@@ -1,0 +1,10 @@
+{
+  "workshop-owner": {
+    "role": "owner",
+    "status": "active"
+  },
+  "workshop-member": {
+    "role": "editor",
+    "status": "active"
+  }
+}

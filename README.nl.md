@@ -108,6 +108,10 @@ Gebruik het [uitnodigingenregister](docs/invitation-register.nl.md) om fictieve 
 
 Gebruik het [lidmaatschapsregister](docs/memberships.nl.md) om fictieve leden, rollen en partnerrelaties per oplossing te beheren; rolwijzigingen vereisen bevestiging en een verse wachtzin, verwijdering beëindigt de relaties van een lid en een hergebruikt ID begint een nieuw lidmaatschap.
 
+Gebruik [ledentoegang](docs/member-access.nl.md) om een fictief lid uit te nodigen, de toegang van dat lid te beperken en sessies in te trekken, waarbij elke weigering zichtbaar is bij het volgende verzoek.
+
+Voor de afstemming van de groep identiteit, uitnodigingen en sessies op de handelingeninventaris en het lokale acceptatiebewijs, zie [het groepsverslag](docs/identity-family.nl.md).
+
 Gebruik voor de vroege meting van de eerste waarde het [proefprotocol en lokale bewijs](docs/first-value.nl.md). Onafhankelijke observatie op een geïnstalleerd platform staat nog open.
 
 ## Beoogde onboarding

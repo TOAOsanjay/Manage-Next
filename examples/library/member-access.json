@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "name": "Library",
+  "members": "access-members.json",
+  "invitations": "access-invitations.json",
+  "sessions": "access-sessions.json",
+  "journal": "access-journal.json",
+  "readers": [
+    "catalog-owner",
+    "catalog-member",
+    "catalog-guest",
+    "catalog-newcomer"
+  ],
+  "operators": {
+    "catalog-owner": [
+      "invite",
+      "restrict",
+      "revoke"
+    ],
+    "catalog-member": [
+      "revoke"
+    ]
+  },
+  "roles": [
+    "reader",
+    "curator",
+    "owner"
+  ],
+  "owner_role": "owner",
+  "invitation_hours": 24,
+  "session_hours": 8
+}
