@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="nl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mislukte pogingen · Auditlog · Workshop</title>
+<style>
+  :root { color-scheme: light dark; font: 100%/1.5 system-ui, sans-serif; }
+  body { max-width: 62rem; margin: auto; padding: clamp(1rem, 5vw, 4rem); }
+  h1 { margin: 0; font-size: clamp(1.7rem, 5vw, 2.5rem); }
+  h2 { margin: 2.25rem 0 .25rem; font-size: 1.25rem; }
+  a { text-underline-offset: .2em; }
+  nav { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem 1rem; margin-block: .75rem; }
+  nav a { display: inline-block; padding-block: .35rem; }
+  h1, h2 { overflow-wrap: anywhere; }
+  .summary h3 { margin-block: 0 .25rem; font-size: 1rem; }
+  .summary p { margin-block: .25rem; max-width: 65ch; }
+  .scroll { margin-top: 1.5rem; overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; text-align: left; }
+  th, td { padding: .65rem .85rem .65rem 0; border-bottom: 1px solid GrayText; }
+  td:first-child { font-variant-numeric: tabular-nums; }
+  td { overflow-wrap: anywhere; }
+  :focus-visible { outline: 2px solid Highlight; outline-offset: 3px; }
+</style>
+<main>
+  <h1>Auditlog · Workshop</h1>
+  <h2 id="selection">Mislukte pogingen</h2>
+  <nav aria-label="Gebeurtenisfilters"><a href="/?lang=nl">Toon alle gebeurtenissen</a> <a href="/?lang=nl&amp;outcome=success">Toon geslaagde pogingen</a></nav>
+  <section class="summary" aria-labelledby="summary">
+    <h3 id="summary">Gefilterd overzicht</h3>
+    <p>Exact aantal in de momentopname: 24 (mislukt: 24; geslaagd: 0).</p><p>Geschat aantal in de bron: 96. Elke vastgelegde gebeurtenis staat voor ongeveer 4 brongebeurtenissen. Een schatting van nul betekent dat niets in de steekproef is vastgelegd, niet dat er niets is gebeurd.</p>
+  </section>
+  <div class="scroll" tabindex="0" role="region" aria-labelledby="selection"><table><thead><tr><th scope="col">Tijd (UTC)</th><th scope="col">Uitgevoerd door</th><th scope="col">Handeling</th><th scope="col">Uitkomst</th></tr></thead><tbody><tr><td>2026-03-01 12:00:00</td><td>Workshop-19</td><td><a href="/?lang=nl&amp;outcome=failed&amp;group=8b2a81882b8ab90c7170aadb736ffa4166aaa857fcab560e5d7fdb773ec15382&amp;snapshot=f5dcff6531ab5079b85491aa588aa19b5e24a633acf77ada55d5cda6de3a69c6">Review &lt;Workshop&gt;</a></td><td>Mislukt</td></tr><tr><td>2026-03-01 12:00:00</td><td>Workshop-20</td><td><a href="/?lang=nl&amp;outcome=failed&amp;group=8b2a81882b8ab90c7170aadb736ffa4166aaa857fcab560e5d7fdb773ec15382&amp;snapshot=f5dcff6531ab5079b85491aa588aa19b5e24a633acf77ada55d5cda6de3a69c6">Review &lt;Workshop&gt;</a></td><td>Mislukt</td></tr><tr><td>2026-03-01 12:00:00</td><td>Workshop-21</td><td><a href="/?lang=nl&amp;outcome=failed&amp;group=8b2a81882b8ab90c7170aadb736ffa4166aaa857fcab560e5d7fdb773ec15382&amp;snapshot=f5dcff6531ab5079b85491aa588aa19b5e24a633acf77ada55d5cda6de3a69c6">Review &lt;Workshop&gt;</a></td><td>Mislukt</td></tr><tr><td>2026-03-01 12:00:00</td><td>Workshop-other</td><td><a href="/?lang=nl&amp;outcome=failed&amp;group=14490b75a4a648c653d0857491260bc474fd0e273155bd78bf564ecef3b9a64a&amp;snapshot=f5dcff6531ab5079b85491aa588aa19b5e24a633acf77ada55d5cda6de3a69c6">Separate action</a></td><td>Mislukt</td></tr></tbody></table></div>
+  <nav aria-label="Gebeurtenispagina’s"><a href="/?lang=nl&amp;outcome=failed&amp;page=1&amp;snapshot=f5dcff6531ab5079b85491aa588aa19b5e24a633acf77ada55d5cda6de3a69c6">Vorige pagina</a> Pagina 2 van 2</nav>
+  <p><a href="/?outcome=failed&amp;page=2&amp;snapshot=f5dcff6531ab5079b85491aa588aa19b5e24a633acf77ada55d5cda6de3a69c6" lang="en" hreflang="en">English</a></p>
+</main>
+</html>

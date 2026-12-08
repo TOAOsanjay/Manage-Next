@@ -1,0 +1,53 @@
+# Rust-herfundament spike (poorten G0 + G1)
+
+[English](rust-spike.md)
+
+Dit is de begrensde eerste spike van het goedgekeurde TOAO Rust-herfundamentontwerp: hij bewijst het addon-patroon op het kleinste volledige contract voordat er een familie wordt geport. De Python-acceptatiesuite blijft de rechter — asserties, catalogi, voorbeelden en doccontracten zijn ongewijzigd; alleen de startlaag past zich aan.
+
+## Wat er in de workspace staat
+
+De Cargo-workspace staat in `rust/`, naast de Python-boom (de mapnaam `manage-next/` uit het ontwerp is al in gebruik door het dev-launcherbestand):
+
+| Crate | Rol |
+| --- | --- |
+| `mn-core` | Gedeelde contractprimitieven: cataloguslader, oplossingconfiguratie v1-validatie en padbegrenzing, `string.Template`-substitutie, HTML-escape, catalogusformattering, querygrammatica, canonieke UTC, JSON-projectieformaat, antwoordheaders, tty-wachtwoordinvoer |
+| `mn-addon` | Addon-SDK-voorbereiding: manifestcontract v2 (parse/validatie, `core_api`-bereikcontrole bij installatie) en het capability/beschikbaarheidsmodel |
+| `addon-audit` | De auditlog-addon: pure getypte kern (snapshotvalidatie, selectie, stabiele ordening, content-geadresseerde groepen, paginering, tweetalige rendering) plus de CLI/HTTP-adapter; bouwt de multi-call binary `mn` |
+
+De toolchain is vastgezet in `rust/rust-toolchain.toml`; `Cargo.lock` is meegecommit. Journal-, flock/atomic/fsync- en scrypt-bevestigingsprimitieven komen mee met het eerste schrijfblok (poort G2).
+
+## Lokaal bouwen en verifiëren
+
+Vanaf de projectroot (geen GitHub Actions; alle controles zijn lokaal):
+
+```sh
+(cd rust && cargo build && cargo test)
+python3 -m unittest discover -s tests -p test_auditlog.py            # Python-backend (standaard)
+MN_BACKEND=rust python3 tests/harness.py discover -s tests -p test_auditlog.py   # Rust-backend
+```
+
+`cargo test` dekt de pure kern met vaste snapshots en tijdstempels, inclusief een byte-pariteitsmatrix gegenereerd uit het echte Python-blok (`rust/crates/addon-audit/tests/fixtures/`).
+
+## De harness-adapter
+
+`tests/harness.py` is additief. Met `MN_BACKEND=rust` bedient hij de `create_app`/`local_login` van het auditblok vanuit de Rust-binary (`MN_RUST_BIN`, standaard `rust/target/debug/mn`): de configuratie wordt gevalideerd door de binary zelf, de launcher draait onder een PTY waarbij het wachtwoord bij de prompt wordt ingevoerd, en de gereed-URL wordt geparseerd — de eigen HTTP-requests van de test beoordelen Rust dan end-to-end (Basic-auth, vervalste identiteitsheaders, HTML-bytes, JSON, statussen, beide talen). Elk ander `auditlog`-primitief wordt opnieuw geëxporteerd uit de echte Python-module, zodat niet-geporte blokken hun exacte semantiek behouden; draai andere families op de standaardbackend tot ze porten.
+
+De stdlib-unittest-runner heeft geen pre-import-hook onder `python3 -m`, dus de additieve runner is de startnaad voor de Rust-backend; `python3 -m unittest discover ...` blijft de standaardbackendopdracht.
+
+## Addon-contractvoorbereiding (Fase 1 legt het contract vast)
+
+- **Manifest v2** (`addon.json`, zie `rust/crates/addon-audit/addon.json`): id, semver-versie, `core_api`-bereik, tweetalige naam, mounts, grants met exacte namen, begrensde opslagpaden, health-endpoints, resourcebudget, geleverde poorten, core-only-vereisten. Dubbele sleutels en padontsnappingen worden geweigerd; `core_api` wordt bij installatie gecontroleerd, nooit tijdens runtime.
+- **Capability-bewust UI-contract**: elke installatie exposeert `InstallCapabilities` (nodes, control planes, geïnstalleerde addons, basisdiensten, kernel/eBPF, CPU/geheugen). Een feature declareert een `FeatureRequirement`; de pure evaluatie geeft beschikbaarheid of concrete redenen, elk met een upgradepad (nodes toevoegen, control plane uitbreiden, een addon/basisdienst installeren, eBPF-capabele kernel, grotere VPS). De manage-app grijst niet-beschikbare features uit met de reden en het upgradepad — nooit een nep lege staat. Het model is nu committed en getest; live installatie-introspectie (Fase 1) en de tweetalige UI-rendering (Fase 3) zijn later werk.
+
+### Magere 1-VPS-keepers voor de bootstrapfase
+
+Vastgelegd voor Fase 1 (committed richting tenzij gemarkeerd): één statische binary met een mager releaseprofiel (staat vandaag al in de workspace); `current_thread`-tokio voor kleine addons; luie/on-demand addon-installatie; single-replica workloads en afgestelde resourcebudgetten op 1 control plane; K3s embedded etcd met behouden uitbreidingspad; lichte/optionele basisdiensten op 1 VPS met Retina optioneel op eBPF-capabele kernels (anders eerlijk `absent`). Speculatief tot meting bij G8: SQLite/Kine ultramager datastore (single-writer-afweging tegen uitbreidingsquorum), zram/swap op kleine VPS, exacte request/limit-waarden.
+
+## Grenzen van deze spike
+
+- De CLI-cases van de suite hardcoden het Python-launcherpad, dus die blijven Python beoordelen; Rust-CLI-pariteit (help, argument-/configuratiefouten, exitcodes 0/1/2, PTY-aanmelding, Ctrl+C exit 0, beide talen) wordt bewezen met directe vergelijkingsruns die bij het poortbewijs zijn vastgelegd.
+- Addon-isolatieacceptatie (kill/update/partitie/ongeldig manifest) is poort G3, niet deze spike.
+- Dependency-vendoring en `cargo-deny` zijn release-engineeringwerk (Fase 4); builds halen het vastgezette register één keer op, testruns zijn offline.
+- Geen deployment, geen VM, geen productietoegang.
+
+Zie [het auditblokcontract](audit-log.md) voor het ongewijzigde acceptatieoppervlak.

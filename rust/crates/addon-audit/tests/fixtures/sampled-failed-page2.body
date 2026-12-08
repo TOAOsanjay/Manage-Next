@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Failed attempts · Audit log · Workshop</title>
+<style>
+  :root { color-scheme: light dark; font: 100%/1.5 system-ui, sans-serif; }
+  body { max-width: 62rem; margin: auto; padding: clamp(1rem, 5vw, 4rem); }
+  h1 { margin: 0; font-size: clamp(1.7rem, 5vw, 2.5rem); }
+  h2 { margin: 2.25rem 0 .25rem; font-size: 1.25rem; }
+  a { text-underline-offset: .2em; }
+  nav { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem 1rem; margin-block: .75rem; }
+  nav a { display: inline-block; padding-block: .35rem; }
+  h1, h2 { overflow-wrap: anywhere; }
+  .summary h3 { margin-block: 0 .25rem; font-size: 1rem; }
+  .summary p { margin-block: .25rem; max-width: 65ch; }
+  .scroll { margin-top: 1.5rem; overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; text-align: left; }
+  th, td { padding: .65rem .85rem .65rem 0; border-bottom: 1px solid GrayText; }
+  td:first-child { font-variant-numeric: tabular-nums; }
+  td { overflow-wrap: anywhere; }
+  :focus-visible { outline: 2px solid Highlight; outline-offset: 3px; }
+</style>
+<main>
+  <h1>Audit log · Workshop</h1>
+  <h2 id="selection">Failed attempts</h2>
+  <nav aria-label="Event filters"><a href="/">Show all events</a> <a href="/?outcome=success">Show successful attempts</a></nav>
+  <section class="summary" aria-labelledby="summary">
+    <h3 id="summary">Filtered summary</h3>
+    <p>Exact snapshot count: 24 (failed: 24; succeeded: 0).</p><p>Estimated source count: 96. Each recorded event represents about 4 source events. A zero estimate means none were recorded in the sample, not that none occurred.</p>
+  </section>
+  <div class="scroll" tabindex="0" role="region" aria-labelledby="selection"><table><thead><tr><th scope="col">Time (UTC)</th><th scope="col">Actor</th><th scope="col">Action</th><th scope="col">Outcome</th></tr></thead><tbody><tr><td>2026-03-01 12:00:00</td><td>Workshop-19</td><td><a href="/?outcome=failed&amp;group=8b2a81882b8ab90c7170aadb736ffa4166aaa857fcab560e5d7fdb773ec15382&amp;snapshot=f5dcff6531ab5079b85491aa588aa19b5e24a633acf77ada55d5cda6de3a69c6">Review &lt;Workshop&gt;</a></td><td>Failed</td></tr><tr><td>2026-03-01 12:00:00</td><td>Workshop-20</td><td><a href="/?outcome=failed&amp;group=8b2a81882b8ab90c7170aadb736ffa4166aaa857fcab560e5d7fdb773ec15382&amp;snapshot=f5dcff6531ab5079b85491aa588aa19b5e24a633acf77ada55d5cda6de3a69c6">Review &lt;Workshop&gt;</a></td><td>Failed</td></tr><tr><td>2026-03-01 12:00:00</td><td>Workshop-21</td><td><a href="/?outcome=failed&amp;group=8b2a81882b8ab90c7170aadb736ffa4166aaa857fcab560e5d7fdb773ec15382&amp;snapshot=f5dcff6531ab5079b85491aa588aa19b5e24a633acf77ada55d5cda6de3a69c6">Review &lt;Workshop&gt;</a></td><td>Failed</td></tr><tr><td>2026-03-01 12:00:00</td><td>Workshop-other</td><td><a href="/?outcome=failed&amp;group=14490b75a4a648c653d0857491260bc474fd0e273155bd78bf564ecef3b9a64a&amp;snapshot=f5dcff6531ab5079b85491aa588aa19b5e24a633acf77ada55d5cda6de3a69c6">Separate action</a></td><td>Failed</td></tr></tbody></table></div>
+  <nav aria-label="Event pages"><a href="/?outcome=failed&amp;page=1&amp;snapshot=f5dcff6531ab5079b85491aa588aa19b5e24a633acf77ada55d5cda6de3a69c6">Previous page</a> Page 2 of 2</nav>
+  <p><a href="/?lang=nl&amp;outcome=failed&amp;page=2&amp;snapshot=f5dcff6531ab5079b85491aa588aa19b5e24a633acf77ada55d5cda6de3a69c6" lang="nl" hreflang="nl">Nederlands</a></p>
+</main>
+</html>

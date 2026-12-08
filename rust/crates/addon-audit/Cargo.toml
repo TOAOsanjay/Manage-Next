@@ -1,0 +1,21 @@
+[package]
+name = "addon-audit"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+mn-core.workspace = true
+axum.workspace = true
+tokio.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+base64.workspace = true
+subtle.workspace = true
+
+[dev-dependencies]
+semver.workspace = true
+mn-addon.workspace = true
+
+[[bin]]
+name = "mn"
+path = "src/main.rs"

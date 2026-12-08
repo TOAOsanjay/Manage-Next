@@ -1,0 +1,10 @@
+[package]
+name = "mn-addon"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+mn-core.workspace = true
+semver = { workspace = true, features = ["serde"] }
+serde = { workspace = true }
+serde_json.workspace = true

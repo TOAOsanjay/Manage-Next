@@ -124,6 +124,10 @@ Use the [provider onboarding CLI](onboarding/README.md) to review resources, app
 
 Before ordering a VPS, review the [single-server K3s plan, installation instructions and local pod-loss test](profiles/k3s-single-server/README.md).
 
+## Rust re-foundation
+
+The approved TOAO design rebuilds the platform in Rust as isolated addons on a stable core, with Kubernetes as the product core. The first bounded spike (gates G0+G1) proves the pattern on the audit-log block: the Cargo workspace in `rust/`, the `mn` addon binary and the additive test harness adapter. The Python acceptance suite remains the judge. See [the Rust spike record](docs/rust-spike.md) for build commands, the addon-contract groundwork and the limits.
+
 ## Design criteria
 
 - Start small on a single VPS. Each additional service needs a demonstrated purpose.
