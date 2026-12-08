@@ -100,6 +100,8 @@ Gebruik [lokale releasenotities](docs/release-notes.nl.md) om fictieve tweetalig
 
 Gebruik het [lokale opdrachtenregister](docs/work-requests.nl.md) om projectopdrachten in te dienen, te bekijken en te annuleren, los van goedkeuring om een fictieve controle uit te voeren.
 
+Gebruik de [noodstop voor automatisering](docs/automation-stop.nl.md) om per oplossing een actieve, inactieve of onbekende stopstatus waar te nemen en de stop in te schakelen of op te heffen als afzonderlijke, bevestigde handelingen die fictieve automatisering weigeren zolang de stop actief is.
+
 Gebruik [herstel van vastgelopen uploads](docs/upload-recovery.nl.md) om de fictieve vastgelopen uploads van een oplossing te bekijken, ze opnieuw in de wachtrij te zetten voor een lokaal hervatting, of ze onomkeerbaar af te voeren onder een goedgekeurd bewaarbeleid.
 
 Gebruik het [persoonlijke profiel en activiteitenoverzicht](docs/personal-profile.nl.md) om je weergavenaam te wijzigen en je eigen recente activiteiten te bekijken.
