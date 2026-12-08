@@ -15,7 +15,7 @@ Het control plane en de workloads delen één server. Als een pod uitvalt, kan e
 3. Voer **op die server** vanuit de map `sudo ./install --accept-single-node` uit. Gebruik `sudo MANAGE_NEXT_LANG=nl ./install --accept-single-node` voor Nederlands. De installer controleert de vastgepinde K3s-binary en het upstream installatiescript met SHA-256. Herhaal na een onderbreking hetzelfde commando op dezelfde node. Verwijder de datastore of het servertoken niet.
 4. Controleer via SSH met `sudo k3s kubectl get nodes` of er één server `Ready` is. Houd de beheerkubeconfig en het servertoken op de node; kopieer ze niet naar de onboarding.
 
-Dit profiel start één embedded-etcd-lid in plaats van SQLite. Later kunnen servers aan **hetzelfde** cluster worden toegevoegd zonder conversie van de datastore. Uitbreiding vereist een back-up en een stabiel API-eindpunt; dit profiel voert de uitbreiding niet uit.
+Dit profiel start één embedded-etcd-lid in plaats van SQLite. Volg [Uitbreiden naar drie servers](expand.nl.md) om twee servers toe te voegen aan **dezelfde** installatie.
 
 ## Lokaal toetsen
 

@@ -23,6 +23,7 @@ for doc in "$profile/README.md" "$profile/README.nl.md"; do
     grep -Fq '](README.nl.md)' "$doc"
 done
 diff -u <(commands "$profile/README.md") <(commands "$profile/README.nl.md")
+diff -u <(commands "$profile/expand.md") <(commands "$profile/expand.nl.md" | sed 's/^sudo MANAGE_NEXT_LANG=nl /sudo /')
 rejected() { local result; if result=$("$@" 2>&1); then return 1; fi; printf '%s\n' "$result"; }
 for language in en nl; do
     if [[ $language == en ]]; then unset MANAGE_NEXT_LANG; else export MANAGE_NEXT_LANG=nl; fi
@@ -30,6 +31,11 @@ for language in en nl; do
     . "$here/locale/$language.sh"
     [[ $("$profile/plan") == "$plan_text" ]]
     [[ $(rejected "$profile/install") == "$plan_text"$'\n'"$consent_required" ]]
+    [[ $(rejected "$profile/expand") == "$expansion_plan" ]]
+    [[ $(rejected "$profile/expand" --wrong api.lab.test /dev/null 192.0.2.2 192.0.2.3) == "$expansion_plan" ]]
+    if [[ $EUID != 0 ]]; then
+        [[ $(rejected "$profile/expand" --accept-expansion api.lab.test /dev/null 192.0.2.2 192.0.2.3) == "$bad_seed" ]]
+    fi
     if [[ $EUID != 0 ]]; then [[ $(rejected "$profile/install" --accept-single-node) == "$root_required" ]]; fi
     [[ $(rejected "$here/run") == "$usage" ]]
     [[ $(rejected "$here/run" /dev/null) == "$unexpected_image" ]]

@@ -15,7 +15,7 @@ The control plane and workloads share one server. If a pod fails, another health
 3. **On that server**, run `sudo ./install --accept-single-node` from the directory. Use `sudo MANAGE_NEXT_LANG=nl ./install --accept-single-node` for Dutch. The installer verifies the pinned K3s binary and upstream installer by SHA-256. After interruption, repeat the same command on the same node. Do not delete the datastore or server token.
 4. Check `sudo k3s kubectl get nodes` over SSH. Expect one `Ready` server. Keep the admin kubeconfig and server token on the node; do not copy them to onboarding.
 
-This profile starts one embedded-etcd member instead of SQLite. Additional servers can later join the **same** cluster without a datastore conversion. Expansion requires a backup and a stable API endpoint; this profile does not perform it.
+This profile starts one embedded-etcd member instead of SQLite. To add two servers to the **same** installation, follow [Expand to three servers](expand.md).
 
 ## Verify locally
 

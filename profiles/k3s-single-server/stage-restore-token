@@ -1,0 +1,28 @@
+#!/bin/bash
+# File staging only, on a fresh isolated recovery target. Never invoke K3s here.
+set -euo pipefail
+umask 077
+profile=$(dirname "$0")
+. "$profile/messages"
+refuse() { printf '%s\n' "$bad_restore_token" >&2; exit 1; }
+private_token() { [[ -f $1 && ! -L $1 && -O $1 && -s $1 && $(stat -c %a -- "$1") == 600 ]]; }
+[[ $# == 2 ]] || refuse
+saved=$1; data=$2; server=$data/server; dest=$server/token
+private_token "$saved" || refuse
+[[ $data == /* && $data != / && $(realpath -m -- "$server") == "$server" ]] || refuse
+[[ ! -e $server/db && ! -L $server/db ]] || refuse
+for dir in "$data" "$server"; do
+    if [[ -e $dir ]]; then
+        [[ -d $dir && -O $dir ]] && (( (8#$(stat -c %a -- "$dir") & 0022) == 0 )) || refuse
+    fi
+done
+mkdir -p -- "$server"
+if [[ -e $dest || -L $dest ]]; then
+    private_token "$dest" && cmp -s -- "$saved" "$dest" || refuse
+    exit 0
+fi
+# Publish a complete, independent copy without replacing even a racing writer.
+tmp=$(mktemp -- "$server/.restore-token.XXXXXXXX")
+trap 'rm -f -- "$tmp"' EXIT
+cat -- "$saved" > "$tmp"
+cmp -s -- "$saved" "$tmp" && ln -T -- "$tmp" "$dest" || refuse

@@ -1,0 +1,27 @@
+#!/bin/bash
+# Private synthetic files only; no K3s, cluster or system data directory.
+set -euo pipefail
+umask 077
+stage=$(dirname "$(readlink -f "$0")")/../../profiles/k3s-single-server/stage-restore-token
+work=$(mktemp -d); trap 'rm -rf -- "$work"' EXIT
+saved=$work/saved; data=$work/var/lib/rancher/k3s; dest=$data/server/token
+printf 'synthetic-only-A\n' > "$saved"
+success() { "$stage" "$saved" "$1" > "$work/log" 2>&1 && [[ ! -s $work/log ]]; }
+reject() {
+    if "$stage" "$saved" "$1" > "$work/log" 2>&1; then return 1; fi
+    ! grep -Fq 'synthetic-only-' "$work/log"
+}
+success "$data"
+[[ -f $dest && ! -L $dest && $(stat -c %a "$dest") == 600 && ! $dest -ef $saved ]]
+cmp -s "$saved" "$dest"
+inode=$(stat -c %i "$dest"); success "$data"; [[ $(stat -c %i "$dest") == "$inode" ]]
+printf 'synthetic-only-B\n' > "$saved"; reject "$data"
+[[ $(stat -c %i "$dest") == "$inode" ]]; cmp -s "$dest" <(printf 'synthetic-only-A\n')
+custom="$work/isolated data"; success "$custom"; cmp -s "$saved" "$custom/server/token"
+chmod 0644 "$custom/server/token"; reject "$custom"; [[ $(stat -c %a "$custom/server/token") == 644 ]]
+rm "$saved"; reject "$work/fresh"; [[ ! -e $work/fresh ]]
+: > "$saved"; reject "$work/fresh"; [[ ! -e $work/fresh ]]
+printf 'synthetic-only-C\n' > "$saved"; chmod 0644 "$saved"; reject "$work/fresh"; [[ ! -e $work/fresh ]]; chmod 0600 "$saved"
+mkdir -p "$work/linked/server"; ln -s "$work/outside" "$work/linked/server/token"; reject "$work/linked"; [[ -L $work/linked/server/token && ! -e $work/outside ]]
+mkdir -p "$work/live/server/db"; reject "$work/live"; [[ ! -e $work/live/server/token ]]
+printf 'PASS: fresh and custom paths, idempotence, token preservation and unsafe inputs\n'
