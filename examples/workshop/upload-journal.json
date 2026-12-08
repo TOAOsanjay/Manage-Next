@@ -1,0 +1,56 @@
+{
+  "scope": "workshop",
+  "uploads": {
+    "0a1b2c3d4e5f60718293a4b5c6d7e8f0": [
+      {
+        "action": "intake",
+        "actor": "platform-intake",
+        "name": "backup-manifest.json",
+        "kind": "sample-resumable",
+        "bytes": 20480,
+        "stalled_at": "2025-11-01T09:00:00Z"
+      }
+    ],
+    "1b2c3d4e5f60718293a4b5c6d7e8f0a1": [
+      {
+        "action": "intake",
+        "actor": "platform-intake",
+        "name": "media-segment-07.bin",
+        "kind": "sample-corrupt",
+        "bytes": 1048576,
+        "stalled_at": "2025-11-02T12:30:00Z"
+      }
+    ],
+    "2c3d4e5f60718293a4b5c6d7e8f0a1b2": [
+      {
+        "action": "intake",
+        "actor": "platform-intake",
+        "name": "catalog-export.csv",
+        "kind": "sample-resumable",
+        "bytes": 4096,
+        "stalled_at": "2025-10-20T07:45:00Z"
+      },
+      {
+        "action": "recover",
+        "actor": "operator-w",
+        "reason": "Earlier exercise re-queued this upload.",
+        "outcome": "success"
+      }
+    ],
+    "3d4e5f60718293a4b5c6d7e8f0a1b2c3": [
+      {
+        "action": "intake",
+        "actor": "platform-intake",
+        "name": "orphaned-batch.zip",
+        "kind": "sample-corrupt",
+        "bytes": 512000,
+        "stalled_at": "2025-09-15T16:20:00Z"
+      },
+      {
+        "action": "dispose",
+        "actor": "operator-r",
+        "reason": "Retention period elapsed; disposed under the approved policy."
+      }
+    ]
+  }
+}
