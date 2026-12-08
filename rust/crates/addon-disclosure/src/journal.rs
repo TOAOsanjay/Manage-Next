@@ -128,7 +128,8 @@ pub fn resolve_lenient(path: &Path) -> PathBuf {
                 }
                 return resolved;
             }
-            Err(error) if error.kind() == std::io::ErrorKind::NotFound => match current.file_name() {
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => match current.file_name()
+            {
                 Some(name) => {
                     tail.push(name.to_os_string());
                     current.pop();
@@ -186,7 +187,9 @@ fn exact_fields<'a>(value: &'a Value, fields: &[&str]) -> Option<&'a Map<String,
 fn validate(operation: &str, data: &Value, day: NaiveDate, valid_days: i64) -> bool {
     match operation {
         "policy" => match exact_fields(data, &["text"]) {
-            Some(fields) => fields["text"].as_str().is_some_and(|t| is_text(t, POLICY_LIMIT)),
+            Some(fields) => fields["text"]
+                .as_str()
+                .is_some_and(|t| is_text(t, POLICY_LIMIT)),
             None => false,
         },
         "verify" => match exact_fields(data, &["recipient", "challenge"]) {
@@ -227,7 +230,10 @@ pub fn history(raw: &Value, scope: &str, valid_days: i64) -> Option<State> {
     let events = raw.as_array()?;
     let mut state = State::default();
     for event in events {
-        let fields = exact_fields(event, &["scope", "time", "actor", "action", "outcome", "data"])?;
+        let fields = exact_fields(
+            event,
+            &["scope", "time", "actor", "action", "outcome", "data"],
+        )?;
         if fields["scope"].as_str()? != scope {
             return None;
         }
@@ -352,7 +358,7 @@ pub fn append(
     if let Some(publication) = publication {
         let age = (report_date(&publication.until).unwrap_or_else(|| now.date_naive())
             - now.date_naive())
-            .num_days();
+        .num_days();
         if !(0..valid_days).contains(&age) {
             return Ok(Some(Failure::DateWindow));
         }
@@ -392,7 +398,10 @@ pub fn append(
         artifact.insert("until".into(), Value::String(publication.until.clone()));
         artifact.insert(
             "signature".into(),
-            Value::String(crate::crypto::artifact_signature(&publication.key_secret, &payload)),
+            Value::String(crate::crypto::artifact_signature(
+                &publication.key_secret,
+                &payload,
+            )),
         );
         let serialized = match dumps_pretty(&Value::Object(artifact)) {
             Some(text) => text + "\n",

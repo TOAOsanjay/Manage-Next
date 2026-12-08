@@ -17,7 +17,8 @@ use mn_core::format::format_with;
 use mn_core::reply::{Reply, Status};
 use mn_core::solution::{load_solution, Solution};
 
-use crate::audit::{challenge_language, to_response};
+use mn_addon::parity::{challenge_language, to_response};
+
 use crate::view::{self, Context, Request as ViewRequest};
 
 struct HostedState {

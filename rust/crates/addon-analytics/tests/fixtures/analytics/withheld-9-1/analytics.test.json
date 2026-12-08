@@ -1,0 +1,1 @@
+{"version": 1, "name": "Workshop", "readers": ["workshop-analyst"], "operations": "trend-operations.json", "anchor": "2026-07-06", "period_days": 2, "minimum_group_size": 3, "synthetic_aggregates": {"mode": "synthetic-test-only", "audience": "workshop-audience.test.json", "visits": "workshop-visits.test.json", "minimum_group_size": 3, "retention_days": 7}}

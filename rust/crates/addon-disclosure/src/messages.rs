@@ -9,12 +9,9 @@ use std::path::Path;
 pub type Messages = HashMap<String, String>;
 
 pub fn load_block(root: &Path, block: &str, lang: &str) -> Result<Messages, String> {
-    let path = root
-        .join("locales")
-        .join(format!("{block}.{lang}.json"));
+    let path = root.join("locales").join(format!("{block}.{lang}.json"));
     let raw = std::fs::read_to_string(&path).map_err(|error| error.to_string())?;
-    let value: serde_json::Value =
-        serde_json::from_str(&raw).map_err(|error| error.to_string())?;
+    let value: serde_json::Value = serde_json::from_str(&raw).map_err(|error| error.to_string())?;
     let object = value
         .as_object()
         .ok_or_else(|| "catalog is not an object".to_string())?;

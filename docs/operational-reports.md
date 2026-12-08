@@ -75,3 +75,5 @@ python3 -m unittest discover -s tests -p test_reports.py -v
 ```
 
 The tests run the operator command in English and Dutch, exercise two independent schedules and exports, and send only to a temporary local test receiver.
+
+For the family-wide acceptance path, the Rust addons that now also serve this block and the analytics page, and the disposition of every recorded operation, see [the reporting family record](reporting-family.md).

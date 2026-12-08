@@ -75,3 +75,5 @@ python3 -m unittest discover -s tests -p test_reports.py -v
 ```
 
 De tests voeren het commando uit in het Engels en Nederlands, controleren twee onafhankelijke planningen en exports, en sturen alleen naar een tijdelijke lokale testontvanger.
+
+Voor het acceptatiepad van de hele groep, de Rust-addons die dit blok en de analysepagina nu ook bedienen, en de bestemming van elke vastgelegde handeling, zie [het groepsverslag rapportage](reporting-family.nl.md).

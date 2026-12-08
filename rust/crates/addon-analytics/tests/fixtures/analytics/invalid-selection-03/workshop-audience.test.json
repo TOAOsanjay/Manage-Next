@@ -1,0 +1,9 @@
+{
+  "mode": "synthetic-test-only",
+  "scope": "Workshop",
+  "metric": "audience",
+  "periods": {
+    "2026-07-06": {"end": "2026-07-08", "count": 4},
+    "2026-07-08": {"end": "2026-07-10", "count": 2}
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "coverage_start": "2026-07-05T00:00:00Z",
+  "coverage_end": "2026-07-10T00:00:00Z",
+  "operations": [
+    {"time": "2026-07-05T23:59:59Z", "outcome": "failed"},
+    {"time": "2026-07-06T00:00:00Z", "outcome": "success"},
+    {"time": "2026-07-06T08:30:00Z", "outcome": "success"},
+    {"time": "2026-07-06T23:59:59Z", "outcome": "success"},
+    {"time": "2026-07-07T00:00:00Z", "outcome": "failed"},
+    {"time": "2026-07-07T12:00:00Z", "outcome": "failed"},
+    {"time": "2026-07-07T23:59:59Z", "outcome": "failed"},
+    {"time": "2026-07-08T00:00:00Z", "outcome": "failed"},
+    {"time": "2026-07-08T11:00:00Z", "outcome": "success"},
+    {"time": "2026-07-08T12:00:00Z", "outcome": "success"},
+    {"time": "2026-07-08T13:00:00Z", "outcome": "success"}
+  ]
+}

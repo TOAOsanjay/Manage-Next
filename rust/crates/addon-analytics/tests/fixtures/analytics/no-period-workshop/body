@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scoped analytics · Workshop</title>
+  <style>
+    :root { color-scheme: light dark; font: 100%/1.5 system-ui, sans-serif; }
+    body { max-width: 62rem; margin: auto; padding: clamp(1rem, 5vw, 4rem); overflow-wrap: anywhere; }
+    h1 { margin: 0; font-size: 1.75rem; line-height: 1.25; }
+    h2 { margin: 0; font-size: 1.25rem; text-wrap: balance; }
+    p { max-width: 70ch; margin: .5rem 0; }
+    section, footer { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid GrayText; }
+    form, details { margin-top: 1rem; }
+    label { display: block; font-weight: 600; }
+    input, button { margin: .25rem .25rem .25rem 0; padding: .35rem; font: inherit; }
+    summary { width: fit-content; padding-block: .4rem; cursor: pointer; }
+    table { width: 100%; max-width: 38rem; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+    caption { text-align: start; font-weight: 600; margin-block: .75rem .25rem; }
+    dt { font-weight: 600; }
+    dd { margin: 0 0 .75rem; font-variant-numeric: tabular-nums; }
+    td, th { text-align: end; padding: .5rem .3rem; border-bottom: 1px solid GrayText; }
+    th:first-child, td[colspan] { text-align: start; }
+    a { text-underline-offset: .2em; }
+    :focus-visible { outline: 2px solid Highlight; outline-offset: 3px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Scoped analytics · Workshop</h1>
+    <p>Choose a date to review the last reporting period that had closed by then.</p>
+    <form method="get" action="/">
+      <input type="hidden" name="lang" value="en">
+      <label for="as-of">As of (UTC)</label>
+      <input id="as-of" type="date" name="as_of" value="2026-07-07" max="2026-07-13" required>
+      <button type="submit">Show period</button>
+    </form>
+    <section>
+      <h2>Reporting period</h2>
+      <h3>Operation trends</h3>
+      <p>No reporting period had closed by this date. Choose a later date.</p>
+    </section>
+    <section>
+      <h2>Audience and visits</h2>
+      <p>These separate local test exports count distinct audience members and external visits, not operation records. A person can visit more than once. Zero means the export covers the period and reports no matches.</p>
+      <p>No reporting period had closed by this date. Choose a later date.</p>
+      <p>A nonzero total is shown only when at least 3 distinct people contributed to that metric. The entire period must be within the last 7 days (UTC). These limits are for synthetic tests only.</p>
+    </section>
+    <section>
+      <h2>Calculation source</h2>
+      <p><code>trend-operations.json</code></p>
+      <p>Each export record counts as one operation on its UTC day. Failed counts records with outcome = failed. Zero means complete coverage with no matching operations.</p>
+      <p>If either outcome has a nonzero count below 3, all counts for that day and the period totals are withheld.</p>
+    </section>
+  </main>
+  <footer><a href="/?lang=nl&amp;as_of=2026-07-07" lang="nl" hreflang="nl">Nederlands</a></footer>
+</body>
+</html>
