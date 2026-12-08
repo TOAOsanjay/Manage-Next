@@ -62,6 +62,8 @@ Voor de afstemming van de groep financiën, kosten en leveranciers op de handeli
 
 Gebruik het [risicoregister](docs/risk-register.nl.md) om fictieve risico's en bewijs te bekijken, risico's te herbeoordelen en tijdelijke acceptatie vast te leggen.
 
+Gebruik [bewaring van kwetsbaarheidsmeldingen](docs/vulnerability-disclosure.nl.md) om het gewenste disclosurebeleid, ontvangerverificatie, de ondertekende publicatie en de verwerking van beschermde rapporten als afzonderlijk bewijs te houden, waarbij de bewaring pas opent na activering door de maatregeleigenaar.
+
 Voor de afstemming van de groep beveiligingsbeleid, risico en audit op de handelingeninventaris en het lokale acceptatiebewijs, zie [het groepsverslag](docs/security-family.nl.md). Voor de afstemming van de groep ondersteuning en kennis, zie [haar groepsverslag](docs/support-family.nl.md).
 
 Voor de afstemming van de groep communicatie en moderatie op de handelingeninventaris en het lokale acceptatiebewijs, zie [het groepsverslag](docs/communication-family.nl.md).
