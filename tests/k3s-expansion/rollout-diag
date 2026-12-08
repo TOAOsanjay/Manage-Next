@@ -1,0 +1,182 @@
+#!/bin/bash
+# Offline only: synthetic bundles and a stub kubectl. No cluster, VM or secret.
+set -euo pipefail
+here=$(cd "$(dirname "$0")" && pwd -P)
+TOOL="$here/rollout_diag.py" python3 -B - <<'PY'
+import json, os, stat, subprocess, sys, tempfile
+TOOL = os.environ["TOOL"]
+SECRET = "TOPSECRET-do-not-leak"
+
+def run_stdin(obj=None, raw=None):
+    inp = raw if raw is not None else json.dumps(obj)
+    p = subprocess.run([sys.executable, TOOL], input=inp, capture_output=True, text=True)
+    return p.returncode, p.stdout, p.stderr
+
+def dep(gen=3, obs=3, rep=2, upd=2, rdy=2, av=2):
+    return {"metadata": {"generation": gen, "uid": "d1", "name": "echo-" + SECRET},
+            "spec": {"replicas": rep},
+            "status": {"observedGeneration": obs, "updatedReplicas": upd,
+                       "readyReplicas": rdy, "availableReplicas": av}}
+
+def pod(name, node="n1", phase="Running", ready=True, waiting=None, scheduled=True):
+    state = {"waiting": {"reason": waiting}} if waiting else {"running": {}}
+    cs = [{"ready": ready, "state": state, "image": "reg/" + SECRET + "@sha256:dead"}]
+    conds = [] if scheduled else [{"type": "PodScheduled", "status": "False"}]
+    spec = {"nodeName": node} if node else {}
+    return {"metadata": {"name": name, "ownerReferences": [{"uid": "rs1"}]},
+            "spec": spec, "status": {"phase": phase, "containerStatuses": cs, "conditions": conds}}
+
+def pvc(phase="Bound"):
+    return {"metadata": {"name": "probe-" + SECRET}, "spec": {"volumeName": "pv1"}, "status": {"phase": phase}}
+
+def pv(host="n1"):
+    return {"metadata": {"name": "pv-" + SECRET},
+            "spec": {"nodeAffinity": {"required": {"nodeSelectorTerms": [
+                {"matchExpressions": [{"key": "kubernetes.io/hostname", "values": [host]}]}]}}}}
+
+def bundle(**kw):
+    b = {"api_ok": True, "deployment": dep(), "ready_nodes": ["n1"],
+         "pods": [pod("a"), pod("b")], "pvc": pvc(), "pv": pv(),
+         "event_reasons": [], "expected_dir_present": True}
+    b.update(kw)
+    return b
+
+def expect(obj, lines, raw=None):
+    rc, out, err = run_stdin(obj, raw)
+    got = out.splitlines()
+    assert rc == 0 and not err, (rc, err)
+    assert got == lines, f"\nwant {lines}\ngot  {got}"
+    assert SECRET not in out and SECRET not in err, out
+    return out
+
+# 1. Healthy seed sample (the paired baseline) -> fully ready, no leak.
+expect(bundle(), [
+    "ROLLOUT_DIAG api=ok",
+    "ROLLOUT_DIAG deployment=present generation=matched desired=2 updated=2 ready=2 available=2",
+    "ROLLOUT_DIAG pods total=2 ready=2 state=ready",
+    "ROLLOUT_DIAG storage claim_bound=true node_matches_pv=true expected_dir_present=true",
+])
+print("PASS seed-healthy sample")
+
+# 2. Each failure label, including the trial-012 mount/rollout family.
+cases = {
+    "unscheduled": bundle(pods=[pod("a", node=None, phase="Pending", ready=False, scheduled=False)]),
+    "wrong-node": bundle(pods=[pod("a", node="nX", phase="Pending", ready=False)]),
+    "mount-failed": bundle(pods=[pod("a", phase="Pending", ready=False)], event_reasons=["FailedMount"]),
+    "image-wait": bundle(pods=[pod("a", phase="Pending", ready=False, waiting="ImagePullBackOff")]),
+    "running-not-ready": bundle(pods=[pod("a", phase="Running", ready=False)]),
+    "unknown": bundle(pods=[pod("a", phase="Pending", ready=False)]),
+    "none": bundle(pods=[]),
+}
+for state, b in cases.items():
+    rc, out, _ = run_stdin(b)
+    line = [l for l in out.splitlines() if l.startswith("ROLLOUT_DIAG pods")][0]
+    assert line.endswith("state=" + state), (state, line)
+    assert SECRET not in out
+print("PASS pod-state labels:", ",".join(cases))
+
+# 3. Precedence: worst owned pod wins (mount beats image beats running-not-ready).
+mixed = bundle(pods=[pod("a", phase="Running", ready=False),
+                     pod("b", phase="Pending", ready=False, waiting="ErrImagePull")],
+               event_reasons=["FailedAttachVolume", "FailedMount"])
+rc, out, _ = run_stdin(mixed)
+assert [l for l in out.splitlines() if "pods" in l][0].endswith("state=mount-failed"), out
+print("PASS precedence worst-pod")
+
+# 4. Deployment absent / API unavailable / malformed / invalid JSON.
+expect(bundle(deployment=None, pods=[]), [
+    "ROLLOUT_DIAG api=ok",
+    "ROLLOUT_DIAG deployment=absent generation=unknown desired=0 updated=0 ready=0 available=0",
+    "ROLLOUT_DIAG pods total=0 ready=0 state=none",
+    "ROLLOUT_DIAG storage claim_bound=true node_matches_pv=true expected_dir_present=true",
+])
+expect(bundle(api_ok=False), [
+    "ROLLOUT_DIAG api=unavailable",
+    "ROLLOUT_DIAG deployment=unknown generation=unknown desired=0 updated=0 ready=0 available=0",
+    "ROLLOUT_DIAG pods total=0 ready=0 state=unknown",
+    "ROLLOUT_DIAG storage claim_bound=unknown node_matches_pv=unknown expected_dir_present=unknown",
+])
+rc, out, _ = run_stdin(raw="[]")
+assert rc == 0 and out.splitlines()[0] == "ROLLOUT_DIAG api=unknown" and SECRET not in out
+rc, out, _ = run_stdin(raw="{not json")
+assert rc == 2 and out.splitlines()[0] == "ROLLOUT_DIAG api=unknown"
+print("PASS absent / unavailable / malformed / invalid-json")
+
+# 5. Stale generation, unbound claim, PV on the wrong node, dir absent.
+rc, out, _ = run_stdin(bundle(deployment=dep(gen=4, obs=3, rdy=1, av=1, upd=1),
+                              pods=[pod("a", phase="Running", ready=False)],
+                              pvc=pvc("Pending"), pv=pv("nX"), expected_dir_present=False))
+lines = out.splitlines()
+assert lines[1].endswith("generation=stale desired=2 updated=1 ready=1 available=1"), lines[1]
+assert lines[3] == "ROLLOUT_DIAG storage claim_bound=false node_matches_pv=false expected_dir_present=false", lines[3]
+print("PASS stale-generation / unbound / wrong-pv-node / dir-absent")
+
+# 6. Bounds: oversized counts clamp, non-int counts coerce, huge pod list caps.
+big = bundle(deployment=dep(rep=999999, upd="3", rdy=2.9, av=None),
+             pods=[pod(f"p{i}") for i in range(5000)])
+rc, out, _ = run_stdin(big)
+lines = out.splitlines()
+assert lines[1].endswith("desired=4096 updated=3 ready=2 available=0"), lines[1]
+assert lines[2] == "ROLLOUT_DIAG pods total=4096 ready=4096 state=ready", lines[2]
+print("PASS bounds clamp/coerce/cap")
+
+# 7. Free-text in allowlist-only fields never reaches output.
+rc, out, _ = run_stdin(bundle(event_reasons=[SECRET, "FailedMount"]))
+assert SECRET not in out and "state=mount-failed" not in out  # SECRET is not a real reason
+assert [l for l in out.splitlines() if "pods" in l][0].endswith("state=ready")
+print("PASS event-reason allowlist drops free text")
+
+# 8. --collect against a stub kubectl: assembles the bundle, leaks nothing.
+with tempfile.TemporaryDirectory() as work:
+    fix = os.path.join(work, "fix"); os.mkdir(fix)
+    write = lambda n, o: open(os.path.join(fix, n), "w").write(json.dumps(o))
+    write("deploy.json", {"metadata": {"uid": "d1", "generation": 2, "name": "echo"},
+                          "spec": {"replicas": 2, "template": {"spec": {"volumes": [
+                              {"persistentVolumeClaim": {"claimName": "probe"}}]}}},
+                          "status": {"observedGeneration": 2, "updatedReplicas": 2,
+                                     "readyReplicas": 1, "availableReplicas": 1}})
+    write("nodes.json", {"items": [
+        {"metadata": {"name": "n1"}, "status": {"conditions": [{"type": "Ready", "status": "True"}]}},
+        {"metadata": {"name": "n2"}, "status": {"conditions": [{"type": "Ready", "status": "False"}]}}]})
+    write("rs.json", {"items": [{"metadata": {"uid": "rs1", "ownerReferences": [{"uid": "d1"}]}}]})
+    write("pods.json", {"items": [
+        pod("good", node="n1", phase="Running", ready=True),
+        pod("stuck", node="n1", phase="Pending", ready=False)]})
+    write("pvc.json", pvc("Bound"))
+    write("pv.json", pv("n1"))
+    write("events.json", {"items": [
+        {"involvedObject": {"kind": "Pod", "name": "stuck"}, "reason": "FailedMount",
+         "message": "mount " + SECRET + " failed at /var/secret/path"},
+        {"involvedObject": {"kind": "Pod", "name": "unrelated"}, "reason": "FailedMount",
+         "message": SECRET}]})
+    stub = os.path.join(work, "kubectl")
+    open(stub, "w").write(f'''#!/bin/bash
+while [ "${{1:-}}" = --kubeconfig ]; do shift 2; done
+ns=default; if [ "${{1:-}}" = -n ]; then ns=$2; shift 2; fi
+[ "${{1:-}}" = get ] || exit 9; shift
+kind=$1; shift; name=${{1:-}}; case $name in -*) name=;; esac
+case "$kind/$name" in
+  deployment/echo) cat "{fix}/deploy.json";; nodes/) cat "{fix}/nodes.json";;
+  replicasets/) cat "{fix}/rs.json";; pods/) cat "{fix}/pods.json";;
+  pvc/probe) cat "{fix}/pvc.json";; pv/pv1) cat "{fix}/pv.json";;
+  events/) cat "{fix}/events.json";; *) echo '{{}}';;
+esac
+''')
+    os.chmod(stub, os.stat(stub).st_mode | stat.S_IXUSR)
+    p = subprocess.run([sys.executable, TOOL, "--collect", "--kubectl", stub,
+                        "--kubeconfig", "/x", "--namespace", "mn-expand-probe",
+                        "--deployment", "echo", "--expected-dir-present", "false"],
+                       capture_output=True, text=True)
+    assert p.returncode == 0 and not p.stderr, (p.returncode, p.stderr)
+    lines = p.stdout.splitlines()
+    assert lines == [
+        "ROLLOUT_DIAG api=ok",
+        "ROLLOUT_DIAG deployment=present generation=matched desired=2 updated=2 ready=1 available=1",
+        "ROLLOUT_DIAG pods total=2 ready=1 state=mount-failed",
+        "ROLLOUT_DIAG storage claim_bound=true node_matches_pv=true expected_dir_present=false",
+    ], lines
+    assert SECRET not in p.stdout
+print("PASS --collect via stub kubectl (no message/path leak)")
+
+print("PASS rollout-diag: paired samples, all labels, precedence, bounds, redaction, collect")
+PY

@@ -15,6 +15,10 @@ cluster=$(uid local_api)
 [[ -n $cluster && $(uid k) == "$cluster" ]]
 work=/var/lib/manage-next/expansion-probe
 roles=node-role.kubernetes.io/etcd,node-role.kubernetes.io/control-plane
+# Bounded, redaction-safe rollout sample; never fails the probe on its own.
+diag() { python3 "$here/rollout_diag.py" --collect --kubectl "/usr/local/bin/k3s kubectl" \
+    --kubeconfig /etc/rancher/k3s/k3s.yaml --namespace mn-expand-probe --deployment echo "$@" || true; }
+rollout() { p rollout status deployment/echo --timeout="$1" || { diag; return 1; }; }
 fingerprint() {
     for obj in deployment/echo service/echo pvc/probe; do p get "$obj" -o jsonpath='{.metadata.uid}{.spec}'; done
     for obj in secret/probe configmap/probe; do p get "$obj" -o jsonpath='{.metadata.uid}{.data}'; done
@@ -38,7 +42,8 @@ spec:
 YAML
     p apply -f "$here/../k3s-single-server/workload.yaml"
     p patch deployment echo --type=strategic -p '{"spec":{"template":{"spec":{"volumes":[{"name":"probe","persistentVolumeClaim":{"claimName":"probe"}}],"containers":[{"name":"echo","volumeMounts":[{"name":"probe","mountPath":"/probe"}]}]}}}}'
-    p rollout status deployment/echo --timeout=8m
+    rollout 8m
+    diag
     p exec deploy/echo -- /agnhost mounttest --new_file_0644=/probe/data
     fingerprint | sha256sum > "$work/before"
     printf '%s\n' "$cluster $endpoint" > "$work/identity"
@@ -47,7 +52,7 @@ outage)
     [[ $(cat "$work/identity") == "$cluster $endpoint" ]]
     [[ $(k get nodes -l "$roles" -o name | wc -l) == 3 ]]
     k wait --for=condition=Ready nodes -l "$roles" --timeout=60s
-    p rollout status deployment/echo --timeout=90s
+    rollout 90s
     fingerprint | sha256sum | cmp - "$work/before"
     trap 'systemctl start k3s' EXIT
     systemctl stop k3s
