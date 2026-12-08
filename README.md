@@ -64,6 +64,8 @@ Use [vulnerability-disclosure custody](docs/vulnerability-disclosure.md) to keep
 
 For the security-policy, risk and audit family's reconciliation against the operation inventory and its local acceptance proof, see [the family record](docs/security-family.md). For the support and knowledge family's reconciliation, see [its family record](docs/support-family.md).
 
+Use [protected participation workflows](docs/participation.md) to run synthetic invitations with scoped access links shown once, consent-gated responses, submissions and calendar access, rate-limited local reminders, revocation, and participant data rights, with private content exported or erased only behind a typed confirmation and a fresh passphrase.
+
 For the communication and moderation family's reconciliation against the operation inventory and its local acceptance proof, see [the family record](docs/communication-family.md).
 
 Use the [alert register](docs/alert-register.md) to inspect a monitoring snapshot and follow related incident links without changing either system.

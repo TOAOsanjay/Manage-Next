@@ -30,7 +30,7 @@ De 28 vastgelegde postbushandelingen — verbinden, opnieuw verbinden en verbrek
 
 ### Deelnemersprocessen, partner- en inhoudsinname, gegenereerde inhoud, beeldfocus
 
-De 48 vastgelegde deelnemershandelingen (toegangslinks en codeafbeeldingen, aanmeldbewijzen, uitnodigingen met capabilities, antwoorden en instellingen, herinneringen inclusief geautomatiseerde indiening, deelnemersberichten, reacties, wanden, uitnodigingskaarten en -ontwerpen, gedeelde bulklinks, tevredenheidsverzoeken en -antwoorden) blijven gesplitst in [#138](https://github.com/TOAOsanjay/Manage-Next/issues/138). De 34 partnerinnamehandelingen (apparaatkoppeling en -levenscyclus, beperkte intakelinks en capabilities, bestemmingen, opslag- en operatieinspectie, verhuur, voorbereiding, werkverwerking, verwijdering en afwijzingsberichten) blijven in [#136](https://github.com/TOAOsanjay/Manage-Next/issues/136). De 53 inhoudsinnamehandelingen (chunksgewijze uploads met hervatten en afbreken, apparaatkoppeling, gevolgde mappen, lokale editor- en plug-inintegratie, transferclients met eigen credentials, werkboeksynchronisatie, externe imports) blijven in [#132](https://github.com/TOAOsanjay/Manage-Next/issues/132); één plug-ininstallatiehandeling is gedeeld met [#35](https://github.com/TOAOsanjay/Manage-Next/issues/35). De 10 handelingen voor gegenereerde inhoud (inspectie van beleid en toestemming, sessies, aanvragen met budget, werkercapaciteit, ontvangst, annulering en verlopen, retentieopschoning) blijven in [#142](https://github.com/TOAOsanjay/Manage-Next/issues/142), en de vijf geautomatiseerde beeldfocushandelingen blijven in [#186](https://github.com/TOAOsanjay/Manage-Next/issues/186), beide eerst goedgekeurd privacy- en verwerkingsbeleid vereisend. De vastgelegde governance van begrensde toestemmingskeuzes blijft in [#141](https://github.com/TOAOsanjay/Manage-Next/issues/141); de regels ervan zijn eigendom van de rollen voor identiteit, gegevensrechten en werkruimte-instellingen.
+Van de 48 vastgelegde deelnemershandelingen is het governance-deel — toegangslinks, uitnodigingen met capabilities, antwoorden en instellingen, herinneringen, deelnemersberichten, tevredenheidsverzoeken en -antwoorden, registerimport en -export, agendatoegang, intrekking en gegevensrechten van deelnemers — opgeleverd in `participation.py` ([#138](https://github.com/TOAOsanjay/Manage-Next/issues/138)), getoetst door `tests/test_participation.py`; hetzelfde acceptatiebestand beoordeelt ook de Rust-addon `rust/crates/addon-participation` via de harness-adapter (`MN_BACKEND=rust`). Bezit van een toegangsrecht blijft gevoelig: toegangslinks worden één keer getoond, alleen als SHA-256-digest vastgelegd, en zijn oplossingsgebonden, vervallend en intrekbaar; deelnemersinhoud blijft standaard privé en het exporteren of verwijderen ervan vereist een getypte bevestiging en een verse wachtzin. De vastgelegde reacties, wanden, uitnodigingskaarten en codeafbeeldingen en de geautomatiseerde indiening van herinneringen zijn gesplitst in [#251](https://github.com/TOAOsanjay/Manage-Next/issues/251); aanmeldbewijzen blijven domeinspecifiek (een meting aan providerzijde die nooit als geconfigureerde status wordt gepresenteerd) en de gedeelde bulklink is door de #138-oplevering vervallen — bulkuitgifte verloopt via `import` als per-deelnemer begrensde links, nooit één gedeelde link. De 34 partnerinnamehandelingen (apparaatkoppeling en -levenscyclus, beperkte intakelinks en capabilities, bestemmingen, opslag- en operatieinspectie, verhuur, voorbereiding, werkverwerking, verwijdering en afwijzingsberichten) blijven in [#136](https://github.com/TOAOsanjay/Manage-Next/issues/136). De 53 inhoudsinnamehandelingen (chunksgewijze uploads met hervatten en afbreken, apparaatkoppeling, gevolgde mappen, lokale editor- en plug-inintegratie, transferclients met eigen credentials, werkboeksynchronisatie, externe imports) blijven in [#132](https://github.com/TOAOsanjay/Manage-Next/issues/132); één plug-ininstallatiehandeling is gedeeld met [#35](https://github.com/TOAOsanjay/Manage-Next/issues/35). De 10 handelingen voor gegenereerde inhoud (inspectie van beleid en toestemming, sessies, aanvragen met budget, werkercapaciteit, ontvangst, annulering en verlopen, retentieopschoning) blijven in [#142](https://github.com/TOAOsanjay/Manage-Next/issues/142), en de vijf geautomatiseerde beeldfocushandelingen blijven in [#186](https://github.com/TOAOsanjay/Manage-Next/issues/186), beide eerst goedgekeurd privacy- en verwerkingsbeleid vereisend. De vastgelegde governance van begrensde toestemmingskeuzes blijft in [#141](https://github.com/TOAOsanjay/Manage-Next/issues/141); de regels ervan zijn eigendom van de rollen voor identiteit, gegevensrechten en werkruimte-instellingen.
 
 ### Externe interacties
 
@@ -53,6 +53,7 @@ Externe vermeldingen inspecteren, beantwoorden, verbergen, negeren, heropenen, o
 - **Moderatie.** Aan de digest gebonden toestemming plus onafhankelijke goedkeuring publiceert met een ontvangstbewijs; een afgewezen item en ingetrokken toestemming houden publicatie tegen; de auditprojectie blijft vier velden breed zonder bitmapbytes; een werkplaats-beoordelaar wordt op de bibliotheekwachtrij in het Nederlands geweigerd.
 - **Feedback.** Een ledeninzending gooit de bestandsnaam van de bijlage weg, alleen beoordelaars bereiken de inbox, het besluit verschijnt in de inhoudsvrije auditprojectie, levering koppelt alleen aan onafhankelijk geslaagd bewijs, een bibliotheekbeoordelaar wordt op de werkplaatsinbox geweigerd, en de Nederlandse pagina toont Nederlandse labels.
 - **Berichten- en kennisgevingsoppervlakken.** `deliver_local` bevestigt een afgeleverd bericht precies één keer per idempotentiesleutel, bevestigt nooit een strijdige payload en kan geen socket buiten de oplossing adresseren; de kennisgevingsinbox bedient elke account met grants tweetalig, houdt de leesstatus per account en weigert een vreemde identiteit.
+- **Deelname.** `tests/test_participation.py` bewijst het deelnemersgovernancepad in twee onafhankelijke oplossingsconfiguraties: afgebakende organisatorgrants met hun weigerings-tegenhangers, capability-links die één keer worden getoond en alleen als digest worden vastgelegd, weigering van vreemde en ingetrokken tokens ononderscheidbaar van onbekende tokens, weigering van verlopen links en dubbele antwoorden, aan toestemming gebonden inzending en agendatoegang met feedback gebonden aan het ontwerp, alles-of-niets import, herinneringen met snelheidslimiet via een lokale ontvanger met een eerlijke mislukking bij onbeschikbare berichten, geminimaliseerde exports met de ceremonie-gebonden inhoudsexport, gegevensexport door de deelnemer zelf via `rights`, de verwijderceremonie die opgeslagen inhoud verwijdert terwijl het logboek zijn inhoudsvrije spoor houdt, en EN `ERASE`/`EXPORT` en NL `VERWIJDEREN`/`EXPORTEREN` terminalbevestiging met scrypt verse authenticatie — mislukkingen laten het logboek byte-identiek en geheimen verschijnen in geen transcript.
 
 Uitvoeren vanaf de projectroot met Python 3; pakketinstallatie of netwerktoegang is niet nodig:
 
@@ -63,9 +64,16 @@ python3 -m unittest discover -s tests -p test_publications.py -v
 python3 -m unittest discover -s tests -p test_media_review.py -v
 python3 -m unittest discover -s tests -p test_feedback.py -v
 python3 -m unittest discover -s tests -p test_notifications.py -v
+python3 -m unittest discover -s tests -p test_participation.py -v
 ```
 
-De blokcontracten zelf zijn gedocumenteerd in [campaigns.nl.md](campaigns.nl.md), [publications.nl.md](publications.nl.md), [media-review.nl.md](media-review.nl.md), [feedback.nl.md](feedback.nl.md) en [notification-inbox.nl.md](notification-inbox.nl.md).
+De deelnemerssuite draait ook tegen de Rust-addon na `(cd rust && cargo build --workspace)`:
+
+```sh
+MN_BACKEND=rust python3 tests/harness.py discover -s tests -p test_participation.py -v
+```
+
+De blokcontracten zelf zijn gedocumenteerd in [campaigns.nl.md](campaigns.nl.md), [publications.nl.md](publications.nl.md), [media-review.nl.md](media-review.nl.md), [feedback.nl.md](feedback.nl.md), [notification-inbox.nl.md](notification-inbox.nl.md) en [participation.nl.md](participation.nl.md).
 
 ## Resterende oplevering
 
@@ -78,7 +86,6 @@ De zelfstandig opleverbare handelingen blijven gesplitst in gekoppelde issues; d
 - [#94](https://github.com/TOAOsanjay/Manage-Next/issues/94): begrensde postbusbewerkingen.
 - [#132](https://github.com/TOAOsanjay/Manage-Next/issues/132): beschermde begrensde inhoudsinname.
 - [#136](https://github.com/TOAOsanjay/Manage-Next/issues/136): beschermde partnerinhoudsinname.
-- [#138](https://github.com/TOAOsanjay/Manage-Next/issues/138): beschermde deelnemersprocessen.
 - [#141](https://github.com/TOAOsanjay/Manage-Next/issues/141): beheerde begrensde toestemmingskeuzes.
 - [#142](https://github.com/TOAOsanjay/Manage-Next/issues/142): beheerde verzoeken om gegenereerde inhoud.
 - [#165](https://github.com/TOAOsanjay/Manage-Next/issues/165): beschermde sjabloonberichtbezorging.
@@ -87,6 +94,7 @@ De zelfstandig opleverbare handelingen blijven gesplitst in gekoppelde issues; d
 - [#189](https://github.com/TOAOsanjay/Manage-Next/issues/189): beheerde geautomatiseerde veiligheidsscreening.
 - [#224](https://github.com/TOAOsanjay/Manage-Next/issues/224): resterende governance van gedeelde inhoudsbibliotheken, gevonden door deze afstemming.
 - [#225](https://github.com/TOAOsanjay/Manage-Next/issues/225): governance van deelnemerscollecties, archieven en etalages, gevonden door deze afstemming.
+- [#251](https://github.com/TOAOsanjay/Manage-Next/issues/251): sociale deelnemersoppervlakken en uitnodigingspresentatie — reacties, wanden, kaarten, codeafbeeldingen en geautomatiseerde herinneringsplanning, gevonden door de #138-oplevering.
 
 ## Grenzen
 

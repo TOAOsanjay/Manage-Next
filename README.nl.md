@@ -66,6 +66,8 @@ Gebruik [bewaring van kwetsbaarheidsmeldingen](docs/vulnerability-disclosure.nl.
 
 Voor de afstemming van de groep beveiligingsbeleid, risico en audit op de handelingeninventaris en het lokale acceptatiebewijs, zie [het groepsverslag](docs/security-family.nl.md). Voor de afstemming van de groep ondersteuning en kennis, zie [haar groepsverslag](docs/support-family.nl.md).
 
+Gebruik [beschermde deelnameprocessen](docs/participation.nl.md) om synthetische uitnodigingen met begrensde toegangslinks te draaien — één keer getoond, antwoorden op basis van toestemming, inzendingen en agendatoegang, herinneringen met snelheidslimiet via een lokale ontvanger, intrekking en gegevensrechten van deelnemers — waarbij privéinhoud alleen achter een getypte bevestiging en een verse wachtzin wordt geëxporteerd of verwijderd.
+
 Voor de afstemming van de groep communicatie en moderatie op de handelingeninventaris en het lokale acceptatiebewijs, zie [het groepsverslag](docs/communication-family.nl.md).
 
 Gebruik het [alarmregister](docs/alert-register.nl.md) om een momentopname van de monitoring te bekijken en links naar incidenten te volgen zonder een van beide systemen te wijzigen.

@@ -30,7 +30,7 @@ The 28 recorded mailbox operations — connecting, reconnecting and disconnectin
 
 ### Participation, partner and content ingestion, generated content, image focus
 
-The 48 recorded participation operations (access links and code images, sign-in proofs, invitations with capabilities, responses and settings, reminders including automated submission, participant messages, reactions, walls, invitation cards and designs, shared bulk links, satisfaction requests and responses) stay split into [#138](https://github.com/TOAOsanjay/Manage-Next/issues/138). The 34 partner-ingestion operations (device pairing and lifecycle, limited intake links and capabilities, destinations, storage and operations inspection, rentals, preparation, worker processing, disposal and rejection notices) stay in [#136](https://github.com/TOAOsanjay/Manage-Next/issues/136). The 53 content-ingestion operations (chunked uploads with resume and abort, device pairing, watched folders, local editor and plugin integration, transfer clients with their own credentials, workbook sync, external imports) stay in [#132](https://github.com/TOAOsanjay/Manage-Next/issues/132); one plugin-installation operation is shared with [#35](https://github.com/TOAOsanjay/Manage-Next/issues/35). The 10 generated-content operations (policy and consent inspection, sessions, budgeted requests, worker capability, receipt, cancellation and expiry, retention purge) stay in [#142](https://github.com/TOAOsanjay/Manage-Next/issues/142), and the five automated image-focus operations stay in [#186](https://github.com/TOAOsanjay/Manage-Next/issues/186), both requiring approved privacy and processing policy first. The recorded scoped-consent governance stays in [#141](https://github.com/TOAOsanjay/Manage-Next/issues/141); its rows are owned by the identity, data-rights and workspace-settings roles.
+Of the 48 recorded participation operations, the governance subset — access links, invitations with capabilities, responses and settings, reminders, participant messages, satisfaction requests and responses, register import and export, calendar access, revocation and participant data rights — is delivered in `participation.py` ([#138](https://github.com/TOAOsanjay/Manage-Next/issues/138)), witnessed by `tests/test_participation.py`; the same acceptance file also judges the Rust addon `rust/crates/addon-participation` through the harness adapter (`MN_BACKEND=rust`). Capability possession stays sensitive: access links are shown once, journaled only as SHA-256 digests, scoped, expiring and revocable; participant content stays private by default, and exporting or erasing it requires a typed confirmation and a fresh passphrase. The recorded reactions, walls, invitation cards and code images and the automated submission of reminders are split into [#251](https://github.com/TOAOsanjay/Manage-Next/issues/251); sign-in proofs stay domain-only (a provider-side measurement never presented as configured state), and the shared bulk link is retired by the #138 delivery — bulk issuance happens through `import` as per-participant scoped links, never one shared link. The 34 partner-ingestion operations (device pairing and lifecycle, limited intake links and capabilities, destinations, storage and operations inspection, rentals, preparation, worker processing, disposal and rejection notices) stay in [#136](https://github.com/TOAOsanjay/Manage-Next/issues/136). The 53 content-ingestion operations (chunked uploads with resume and abort, device pairing, watched folders, local editor and plugin integration, transfer clients with their own credentials, workbook sync, external imports) stay in [#132](https://github.com/TOAOsanjay/Manage-Next/issues/132); one plugin-installation operation is shared with [#35](https://github.com/TOAOsanjay/Manage-Next/issues/35). The 10 generated-content operations (policy and consent inspection, sessions, budgeted requests, worker capability, receipt, cancellation and expiry, retention purge) stay in [#142](https://github.com/TOAOsanjay/Manage-Next/issues/142), and the five automated image-focus operations stay in [#186](https://github.com/TOAOsanjay/Manage-Next/issues/186), both requiring approved privacy and processing policy first. The recorded scoped-consent governance stays in [#141](https://github.com/TOAOsanjay/Manage-Next/issues/141); its rows are owned by the identity, data-rights and workspace-settings roles.
 
 ### External engagement
 
@@ -53,6 +53,7 @@ Inspecting external mentions, replying, hiding, ignoring, reopening, handing off
 - **Moderation.** Digest-bound consent plus independent approval publishes with a receipt; a rejected item and withdrawn consent withhold publication; the audit projection stays four fields wide without bitmap bytes; a workshop reviewer is denied on the library queue in Dutch.
 - **Feedback.** A member submission discards the attachment name, only reviewers reach the inbox, the decision appears in the content-free audit projection, delivery links only to independent passing evidence, a library reviewer is denied on the workshop inbox, and the Dutch page renders Dutch labels.
 - **Messaging and notification surfaces.** `deliver_local` acknowledges a delivered message exactly once per idempotency key, never acknowledges a conflicting payload, and cannot address a socket outside the solution; the notification inbox serves each granted account bilingually, keeps read state per account, and denies a foreign identity.
+- **Participation.** `tests/test_participation.py` proves the participation governance path in two independent solution configurations: scoped organizer grants with their denial twins, capability links shown once and journaled as digests only, cross-solution and revoked-token refusal indistinguishable from unknown tokens, expired-link and duplicate-response refusal, consent-gated submission and calendar access with feedback bound to the design, all-or-nothing import, rate-limited reminders through a local receiver with an honest unavailable-messaging failure, minimized exports with the ceremony-gated content export, participant self-export through `rights`, the erasure ceremony removing stored content while the journal keeps its content-free trail, and EN `ERASE`/`EXPORT` and NL `VERWIJDEREN`/`EXPORTEREN` terminal confirmation with scrypt fresh authentication — failures leaving the journal byte-identical and secrets in no transcript.
 
 Run from the project root with Python 3; no package installation or network access is needed:
 
@@ -63,9 +64,16 @@ python3 -m unittest discover -s tests -p test_publications.py -v
 python3 -m unittest discover -s tests -p test_media_review.py -v
 python3 -m unittest discover -s tests -p test_feedback.py -v
 python3 -m unittest discover -s tests -p test_notifications.py -v
+python3 -m unittest discover -s tests -p test_participation.py -v
 ```
 
-The block contracts themselves are documented in [campaigns.md](campaigns.md), [publications.md](publications.md), [media-review.md](media-review.md), [feedback.md](feedback.md) and [notification-inbox.md](notification-inbox.md).
+The participation suite also runs against the Rust addon after `(cd rust && cargo build --workspace)`:
+
+```sh
+MN_BACKEND=rust python3 tests/harness.py discover -s tests -p test_participation.py -v
+```
+
+The block contracts themselves are documented in [campaigns.md](campaigns.md), [publications.md](publications.md), [media-review.md](media-review.md), [feedback.md](feedback.md), [notification-inbox.md](notification-inbox.md) and [participation.md](participation.md).
 
 ## Remaining delivery
 
@@ -78,7 +86,6 @@ The independently deliverable operations stay split into linked issues; this rec
 - [#94](https://github.com/TOAOsanjay/Manage-Next/issues/94): scoped mailbox operations.
 - [#132](https://github.com/TOAOsanjay/Manage-Next/issues/132): protected scoped content ingestion.
 - [#136](https://github.com/TOAOsanjay/Manage-Next/issues/136): protected partner content intake.
-- [#138](https://github.com/TOAOsanjay/Manage-Next/issues/138): protected participation workflows.
 - [#141](https://github.com/TOAOsanjay/Manage-Next/issues/141): governed scoped consent choices.
 - [#142](https://github.com/TOAOsanjay/Manage-Next/issues/142): governed generated-content requests.
 - [#165](https://github.com/TOAOsanjay/Manage-Next/issues/165): protected templated message delivery.
@@ -87,6 +94,7 @@ The independently deliverable operations stay split into linked issues; this rec
 - [#189](https://github.com/TOAOsanjay/Manage-Next/issues/189): governed automated safety screening.
 - [#224](https://github.com/TOAOsanjay/Manage-Next/issues/224): remaining shared-content library governance, found by this reconciliation.
 - [#225](https://github.com/TOAOsanjay/Manage-Next/issues/225): participant collection, archive and showcase governance, found by this reconciliation.
+- [#251](https://github.com/TOAOsanjay/Manage-Next/issues/251): participant social surfaces and invitation presentation — reactions, walls, cards, code images and automated reminder scheduling, found by the #138 delivery.
 
 ## Limits
 
