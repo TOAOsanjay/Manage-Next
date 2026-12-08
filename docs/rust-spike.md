@@ -11,8 +11,11 @@ The Cargo workspace lives in `rust/`, beside the Python tree (the design's `mana
 | Crate | Role |
 | --- | --- |
 | `mn-core` | Shared contract primitives: catalog loader, solution config v1 validation and path confinement, `string.Template` substitute, HTML escape, catalog format, query grammar, canonical UTC, JSON projection format, reply headers, tty password read |
-| `mn-addon` | Addon SDK groundwork: manifest contract v2 (parse/validate, install-time `core_api` range check) and the capability/feature-availability model |
+| `mn-addon` | Addon SDK: manifest contract v2 (parse/validate, install-time `core_api` range check), the capability/feature-availability model, and the hosted adapter (Phase 1) |
 | `addon-audit` | The audit-log addon: pure typed core (snapshot validation, selection, stable ordering, content-addressed groups, pagination, bilingual rendering) plus the CLI/HTTP adapter; builds the multi-call binary `mn` |
+| `mn-cluster` | Phase 1: the hosting core — registry, lifecycle, readiness-gated updates with auto-rollback, ceilings/quarantine, decision register, out-of-process supervisor |
+| `mn-gateway` | Phase 1: the core edge and binary — identity, addon routing with the circuit breaker, honest absence, operator admin API |
+| `addon-probe` | Phase 1: contract-conformance probe for the isolation acceptance (acceptance support, not a product family) |
 
 The toolchain is pinned in `rust/rust-toolchain.toml`; `Cargo.lock` is committed. Journal, flock/atomic/fsync and scrypt confirmation primitives arrive with the first write block (gate G2).
 
@@ -46,8 +49,8 @@ Recorded for Phase 1 (committed direction unless marked): single static binary w
 ## Limits of this spike
 
 - The suite's CLI cases hardcode the Python launcher path, so they keep judging Python; Rust CLI parity (help, argument/config errors, exit codes 0/1/2, PTY sign-in, Ctrl+C exit 0, both languages) is proven by direct comparison runs recorded with the gate evidence.
-- Addon isolation acceptance (kill/update/partition/malformed manifest) is gate G3, not this spike.
+- Addon isolation acceptance (kill/update/partition/malformed manifest) is gate G3, not this spike; Phase 1 proves it — see [the addon contract](addon-contract.md).
 - Dependency vendoring and `cargo-deny` are release-engineering work (Phase 4); builds fetch the pinned registry once, test runs are offline.
 - No deployment, no VM, no production access.
 
-See [the audit block contract](audit-log.md) for the unchanged acceptance surface.
+See [the audit block contract](audit-log.md) for the unchanged acceptance surface and [the addon contract](addon-contract.md) for the Phase-1 core.

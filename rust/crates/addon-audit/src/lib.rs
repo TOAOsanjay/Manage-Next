@@ -3,6 +3,7 @@
 //! tests run with fixed snapshots and timestamps.
 
 pub mod audit;
+pub mod hosted;
 pub mod snapshot;
 pub mod view;
 

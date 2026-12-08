@@ -12,7 +12,13 @@ fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     match args.first().map(String::as_str) {
         Some("hello") => hello::run(&args[1..]),
-        Some("audit") => addon_audit::audit::run(&args[1..]),
+        Some("audit") => {
+            if args.get(1).map(String::as_str) == Some("serve") {
+                addon_audit::hosted::run(&args[2..])
+            } else {
+                addon_audit::audit::run(&args[1..])
+            }
+        }
         Some(other) => {
             eprintln!("Unknown block: {other}. Known blocks: hello, audit.");
             ExitCode::from(2)
