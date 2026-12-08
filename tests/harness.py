@@ -5,8 +5,11 @@ untouched; only the launch layer adapts. With ``MN_BACKEND=rust`` the audit
 block's ``create_app``/``local_login`` are served by the Rust addon binary
 (``MN_RUST_BIN``, default ``rust/target/debug/mn``); every other ``auditlog``
 primitive is re-exported from the real Python module, so unported blocks keep
-their exact semantics. Run other families on the default backend until they
-port (per-block parity matrix, design report section 14).
+their exact semantics. Ported CLI blocks (``CLI_BLOCKS``, currently the
+reports block) are remapped at the ``subprocess.Popen`` seam: an unmodified
+test spawning ``[sys.executable, ROOT/<block>.py, ...]`` judges the Rust
+multi-call binary instead. Run other families on the default backend until
+they port (per-block parity matrix, design report section 14).
 
 Usage (from the project root):
     python3 tests/harness.py discover -s tests -p test_auditlog.py
@@ -42,6 +45,12 @@ BACKEND = os.environ.get("MN_BACKEND", "python")
 CATALOGS = {lang: json.loads((ROOT / "locales" / f"{lang}.json").read_text(encoding="utf-8"))
             for lang in ("en", "nl")}
 
+# Ported CLI blocks: script name -> multi-call block name. Acceptance tests
+# that spawn `[sys.executable, ROOT/<block>.py, ...]` keep judging the Rust
+# addon unmodified because the launch is remapped here (design report §10.2:
+# "Command map only").
+CLI_BLOCKS = {"reports.py": "reports"}
+
 
 def rust_binary():
     """The multi-call Rust addon binary (MN_RUST_BIN override)."""
@@ -58,6 +67,40 @@ def block_command(block, config, *args):
     if BACKEND == "rust":
         return [rust_binary(), block, str(config), *args]
     return [sys.executable, str(ROOT / f"{block}.py"), str(config), *args]
+
+
+def _map_command(command):
+    """Remap a ported block's Python launch onto the Rust multi-call binary."""
+    if BACKEND != "rust" or not isinstance(command, (list, tuple)) or len(command) < 2:
+        return command
+    if str(command[0]) != sys.executable:
+        return command
+    try:
+        script = Path(os.fspath(command[1]))
+    except TypeError:
+        return command
+    block = CLI_BLOCKS.get(script.name)
+    if block is None or script != ROOT / script.name:
+        return command
+    return [rust_binary(), block, *command[2:]]
+
+
+def _install_cli_map():
+    """subprocess.run/call/check_* all funnel through the module-level Popen,
+    so one wrapper remaps every ported CLI launch, including Popen users.
+    Remapped launches also get MN_ROOT so the addon finds the shared catalogs
+    regardless of the caller's working directory."""
+    real_popen = subprocess.Popen
+
+    def popen(command, *args, **kwargs):
+        mapped = _map_command(command)
+        if mapped is not command:
+            env = dict(kwargs.get("env") or os.environ)
+            env.setdefault("MN_ROOT", str(ROOT))
+            kwargs["env"] = env
+        return real_popen(mapped, *args, **kwargs)
+
+    subprocess.Popen = popen
 
 
 def _child_env(**extra):
@@ -245,7 +288,9 @@ def main():
         sys.path.insert(0, str(ROOT))
     if BACKEND == "rust":
         _install_proxy()
-        print(f"harness: MN_BACKEND=rust, audit block served by {rust_binary()}", file=sys.stderr)
+        _install_cli_map()
+        print(f"harness: MN_BACKEND=rust, audit block served by {rust_binary()}; "
+              f"CLI blocks remapped: {', '.join(sorted(CLI_BLOCKS))}", file=sys.stderr)
     elif BACKEND != "python":
         raise SystemExit(f"Unknown MN_BACKEND: {BACKEND!r} (use 'python' or 'rust')")
     unittest.main(module=None, argv=["harness", *sys.argv[1:]])

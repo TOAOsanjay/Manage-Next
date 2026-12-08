@@ -1,0 +1,14 @@
+[package]
+name = "addon-reports"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+mn-core.workspace = true
+serde_json.workspace = true
+chrono.workspace = true
+rustix.workspace = true
+
+[dev-dependencies]
+mn-addon.workspace = true
+semver.workspace = true

@@ -6,6 +6,7 @@ version = 4
 name = "addon-audit"
 version = "0.1.0"
 dependencies = [
+ "addon-reports",
  "axum",
  "base64",
  "mn-addon",
@@ -26,6 +27,18 @@ dependencies = [
  "mn-core",
  "serde_json",
  "tokio",
+]
+
+[[package]]
+name = "addon-reports"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "mn-addon",
+ "mn-core",
+ "rustix",
+ "semver",
+ "serde_json",
 ]
 
 [[package]]

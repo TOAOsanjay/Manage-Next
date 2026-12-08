@@ -40,7 +40,7 @@ pub fn py_strip(value: &str) -> &str {
 
 /// Resolve a path following symlinks where they exist; missing tail components
 /// are appended lexically (Python `Path.resolve(strict=False)`).
-fn resolve_lenient(path: &Path) -> std::io::Result<PathBuf> {
+pub fn resolve_lenient(path: &Path) -> std::io::Result<PathBuf> {
     let mut tail: Vec<std::ffi::OsString> = Vec::new();
     let mut current = path.to_path_buf();
     loop {
