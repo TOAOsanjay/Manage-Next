@@ -1,0 +1,93 @@
+[
+  {
+    "actor": "library-lead",
+    "reason": "Synthetic onboarding",
+    "action": "partner.unit.registered",
+    "unit": "room-loft",
+    "kind": "room",
+    "name": "Loft",
+    "scope": "synthetic-library",
+    "outcome": "success",
+    "time": "2026-07-01T09:00:00Z"
+  },
+  {
+    "actor": "library-lead",
+    "reason": "Synthetic onboarding",
+    "action": "partner.unit.registered",
+    "unit": "group-beta",
+    "kind": "group",
+    "name": "Beta",
+    "scope": "synthetic-library",
+    "outcome": "success",
+    "time": "2026-07-01T09:05:00Z"
+  },
+  {
+    "actor": "library-lead",
+    "reason": "Synthetic partner onboarding",
+    "action": "partner.grant.issued",
+    "account": "sam",
+    "org": "south-org",
+    "role": "operator",
+    "scope": "synthetic-library",
+    "outcome": "success",
+    "time": "2026-07-01T10:00:00Z"
+  },
+  {
+    "actor": "library-lead",
+    "reason": "Synthetic partner onboarding",
+    "action": "partner.grant.issued",
+    "account": "jip",
+    "org": "south-org",
+    "role": "pairing",
+    "scope": "synthetic-library",
+    "outcome": "success",
+    "time": "2026-07-01T10:05:00Z"
+  },
+  {
+    "actor": "library-lead",
+    "reason": "Synthetic workspace setup",
+    "action": "partner.assignment.recorded",
+    "item": "projector",
+    "kind": "display",
+    "target": "room-loft",
+    "name": "Synthetic projector",
+    "scope": "synthetic-library",
+    "outcome": "success",
+    "time": "2026-07-01T11:00:00Z"
+  },
+  {
+    "actor": "jip",
+    "reason": "Synthetic device pairing",
+    "action": "partner.pairing.requested",
+    "account": "jip",
+    "device": "panel-loft",
+    "room": "room-loft",
+    "expires": "2026-07-05T00:00:00Z",
+    "scope": "synthetic-library",
+    "outcome": "success",
+    "time": "2026-07-02T09:00:00Z"
+  },
+  {
+    "actor": "jip",
+    "reason": "Synthetic device pairing",
+    "action": "partner.pairing.completed",
+    "account": "jip",
+    "device": "panel-loft",
+    "room": "room-loft",
+    "scope": "synthetic-library",
+    "outcome": "success",
+    "time": "2026-07-02T10:00:00Z"
+  },
+  {
+    "actor": "sam",
+    "reason": "Synthetic incident report",
+    "action": "partner.incident.opened",
+    "account": "sam",
+    "incident": "inc-lock",
+    "room": "room-loft",
+    "summary": "Synthetic lock fault",
+    "scope": "synthetic-library",
+    "outcome": "success",
+    "time": "2026-07-03T09:00:00Z"
+  }
+]

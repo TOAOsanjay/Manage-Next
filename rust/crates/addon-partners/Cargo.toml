@@ -1,0 +1,22 @@
+[package]
+name = "addon-partners"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+mn-core.workspace = true
+mn-addon.workspace = true
+axum.workspace = true
+serde_json.workspace = true
+subtle.workspace = true
+chrono.workspace = true
+rustix.workspace = true
+scrypt = "0.11"
+libc = "0.2"
+
+[dev-dependencies]
+semver.workspace = true
+
+[[bin]]
+name = "mn-partners"
+path = "src/main.rs"

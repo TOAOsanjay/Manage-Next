@@ -122,6 +122,8 @@ Use the [membership register](docs/memberships.md) to manage synthetic members, 
 
 Use the [verification decision register](docs/verification-decisions.md) to record synthetic verification approvals and denials and grant time-bounded exceptions; decisions need confirmation and a fresh passphrase, and an expired exception allows nothing.
 
+Use the [scoped partner operations workspace](docs/partner-operations.md) to govern synthetic partner grants, room and group assignments, device pairing, display and physical control commands, incidents and reviewed shift handoffs; scoped actions need an active grant of the right authority class and room scope, every change needs confirmation and a fresh passphrase, offline devices are recorded as unavailable, and recorded commands never activate physical controls.
+
 Use [member access](docs/member-access.md) to invite a synthetic member, restrict that member's access and revoke sessions, with every refusal visible on the next request.
 
 For the identity, invitations and sessions family's reconciliation against the operation inventory and its local acceptance proof, see [the family record](docs/identity-family.md).

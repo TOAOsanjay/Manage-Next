@@ -124,6 +124,8 @@ Gebruik het [lidmaatschapsregister](docs/memberships.nl.md) om fictieve leden, r
 
 Gebruik het [verificatiebesluitenregister](docs/verification-decisions.nl.md) om fictieve verificatiegoedkeuringen en -weigeringen vast te leggen en tijdelijke uitzonderingen te verlenen; besluiten vereisen bevestiging en een verse wachtzin, en een verlopen uitzondering staat niets toe.
 
+Gebruik de [begrensde partnerhandelingenwerkruimte](docs/partner-operations.nl.md) om fictieve partnermandaten, ruimte- en groepstoewijzingen, apparaatkoppeling, scherm- en fysieke-besturingscommando's, incidenten en beoordeelde dienstoverdrachten te beheren; begrensde handelingen vereisen een actief mandaat met de juiste bevoegdheidsklasse en ruimtescope, elke wijziging vereist bevestiging en een verse wachtzin, offline apparaten worden als niet beschikbaar vastgelegd en vastgelegde commando's activeren nooit fysieke besturing.
+
 Gebruik [ledentoegang](docs/member-access.nl.md) om een fictief lid uit te nodigen, de toegang van dat lid te beperken en sessies in te trekken, waarbij elke weigering zichtbaar is bij het volgende verzoek.
 
 Voor de afstemming van de groep identiteit, uitnodigingen en sessies op de handelingeninventaris en het lokale acceptatiebewijs, zie [het groepsverslag](docs/identity-family.nl.md).

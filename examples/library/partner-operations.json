@@ -1,0 +1,12 @@
+{
+ "version": 1,
+ "name": "Library",
+ "mode": "synthetic-test-only",
+ "scope": "synthetic-library",
+ "readers": [
+  "library-reader"
+ ],
+ "reviewers": {},
+ "events": "partner-operations-events.json",
+ "devices": "partner-operations-devices.json"
+}

@@ -105,6 +105,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "addon-partners"
+version = "0.1.0"
+dependencies = [
+ "axum",
+ "chrono",
+ "libc",
+ "mn-addon",
+ "mn-core",
+ "rustix",
+ "scrypt",
+ "semver",
+ "serde_json",
+ "subtle",
+]
+
+[[package]]
 name = "addon-probe"
 version = "0.1.0"
 dependencies = [

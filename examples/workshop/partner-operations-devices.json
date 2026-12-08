@@ -1,0 +1,32 @@
+[
+  {
+    "id": "display-north",
+    "kind": "display",
+    "online": true
+  },
+  {
+    "id": "display-west",
+    "kind": "display",
+    "online": false
+  },
+  {
+    "id": "display-south",
+    "kind": "display",
+    "online": false
+  },
+  {
+    "id": "display-stage",
+    "kind": "display",
+    "online": true
+  },
+  {
+    "id": "door-main",
+    "kind": "door",
+    "online": true
+  },
+  {
+    "id": "door-stage",
+    "kind": "door",
+    "online": false
+  }
+]
