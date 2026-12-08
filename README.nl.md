@@ -98,6 +98,8 @@ Gebruik de [notificatie-inbox](docs/notification-inbox.nl.md) om fictieve notifi
 
 Gebruik het [uitnodigingenregister](docs/invitation-register.nl.md) om fictieve uitnodigingen te bekijken en geplande herinneringen te pauzeren of hervatten zonder berichten naar genodigden te sturen.
 
+Gebruik het [lidmaatschapsregister](docs/memberships.nl.md) om fictieve leden, rollen en partnerrelaties per oplossing te beheren; rolwijzigingen vereisen bevestiging en een verse wachtzin, verwijdering beëindigt de relaties van een lid en een hergebruikt ID begint een nieuw lidmaatschap.
+
 Gebruik voor de vroege meting van de eerste waarde het [proefprotocol en lokale bewijs](docs/first-value.nl.md). Onafhankelijke observatie op een geïnstalleerd platform staat nog open.
 
 ## Beoogde onboarding
