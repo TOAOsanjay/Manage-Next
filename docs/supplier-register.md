@@ -50,3 +50,5 @@ Use the [version 1 solution access contract](audit-log.md#audit-block-contract-v
 - The first successful review creates `review_events` in an existing directory. Statuses are `pending`, `reviewed` and `follow-up`; provide a reason of 1–200 printable characters. Each recorded decision carries the solution, supplier, document revision, status, reason and the [audit log fields](audit-log.md#audit-block-contract-version-1). The journal is also the status store: do not edit or delete it to change a status. It is an operational audit trail, not a tamper-proof store. Missing or invalid risk and cost evidence is reported independently of review status.
 
 Exit code `0` means the register was shown or a decision was recorded. `1` means access was denied, the register or journal could not be used, or no decision was recorded. `2` means invalid arguments or configuration. Run the synthetic CLI and terminal acceptance tests with `python3 -m unittest discover -s tests -p test_suppliers.py -v`.
+
+For the family-wide acceptance path and the disposition of every recorded operation, see [the finance family record](finance-family.md).

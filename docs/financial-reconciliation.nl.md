@@ -68,3 +68,5 @@ python3 -m unittest discover -s tests -p test_reconciliation.py -v
 ```
 
 De tests gebruiken alleen fictieve bestanden, onafhankelijke oplossingen en lokale processen. Ze controleren beide talen, afgebakende besluiten, ongeldige gegevens, dubbele imports, gelijktijdige herhalingen en fouten vóór en na vervanging van het logboek.
+
+Voor het acceptatiepad van de hele groep en de bestemming van elke vastgelegde handeling, zie [het verslag financiën, kosten en leveranciers](finance-family.nl.md).

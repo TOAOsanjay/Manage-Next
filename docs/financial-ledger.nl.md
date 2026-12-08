@@ -48,3 +48,5 @@ python3 ledger.py "$ledger" --audit
 - `--audit` toont een lijst met gebeurtenissen voor het [auditlogboek](audit-log.nl.md). Een wijziging vereist een reden en legt de gebruiker en het UTC-tijdstip vast. Is het wegschrijven niet bevestigd? Controleer het journaal en probeer het opnieuw met dezelfde argumenten en hetzelfde bronpakket. Een nieuwe poging verdubbelt een vastgelegd besluit niet. Afsluitcode `0` betekent geslaagd, `1` betekent geweigerd, niet beschikbaar of afgewezen en `2` betekent ongeldige opdrachtinstellingen of bevestiging.
 
 Voer de lokale scenario’s uit met `python3 -m unittest discover -s tests -p test_ledger.py -v`.
+
+Voor het acceptatiepad van de hele groep en de bestemming van elke vastgelegde handeling, zie [het verslag financiën, kosten en leveranciers](finance-family.nl.md).

@@ -84,3 +84,5 @@ python3 -m unittest discover -s tests -p test_finance.py -v
 ```
 
 The tests invoke the actual CLI in both languages on private copies of the synthetic fixtures. No account, payment, submission or live service is used.
+
+For the family-wide acceptance path and the disposition of every recorded operation, see [the finance family record](finance-family.md).

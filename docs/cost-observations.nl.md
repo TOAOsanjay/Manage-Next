@@ -58,3 +58,5 @@ Afsluitcode `0` betekent dat de gevraagde handeling gelukt is, ook als het rappo
 ```sh
 python3 -m unittest discover -s tests -p test_costs.py -v
 ```
+
+Voor het acceptatiepad van de hele groep en de bestemming van elke vastgelegde handeling, zie [het verslag financiën, kosten en leveranciers](finance-family.nl.md).

@@ -58,3 +58,5 @@ Exit code `0` means the requested action succeeded, including a report explicitl
 ```sh
 python3 -m unittest discover -s tests -p test_costs.py -v
 ```
+
+For the family-wide acceptance path and the disposition of every recorded operation, see [the finance family record](finance-family.md).

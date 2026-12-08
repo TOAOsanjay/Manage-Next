@@ -54,6 +54,8 @@ Use [cost observations and budgets](docs/cost-observations.md) to compare synthe
 
 Use the [supplier register](docs/supplier-register.md) to check contract expiry, trace linked risk and cost evidence, and record operational review decisions.
 
+For the finance, costs and suppliers family's reconciliation against the operation inventory and its local acceptance proof, see [the family record](docs/finance-family.md).
+
 Use the [risk register](docs/risk-register.md) to review synthetic risks and evidence, reassess risks, and record time-limited acceptance.
 
 For the security-policy, risk and audit family's reconciliation against the operation inventory and its local acceptance proof, see [the family record](docs/security-family.md).
