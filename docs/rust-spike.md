@@ -17,8 +17,9 @@ The Cargo workspace lives in `rust/`, beside the Python tree (the design's `mana
 | `mn-cluster` | Phase 1: the hosting core — registry, lifecycle, readiness-gated updates with auto-rollback, ceilings/quarantine, decision register, out-of-process supervisor |
 | `mn-gateway` | Phase 1: the core edge and binary — identity, addon routing with the circuit breaker, honest absence, operator admin API |
 | `addon-probe` | Phase 1: contract-conformance probe for the isolation acceptance (acceptance support, not a product family) |
+| `addon-catalog-resources` | Phase 2: the service-catalog and resources family ([#21](https://github.com/TOAOsanjay/Manage-Next/issues/21)) as two isolated addons — `mn-resources` (read-only resource inspection from solution-scoped observations) and `mn-service-catalog` (service health + audited loopback handoff). Pure cores (bounded synthetic-JSON read, field projection and observation states; destination/form/token grammar; flock journal) plus a shared CLI/hosted adapter. Adds the `mn-core` journal (flock + atomic replace) and test-seam primitives |
 
-The toolchain is pinned in `rust/rust-toolchain.toml`; `Cargo.lock` is committed. Journal, flock/atomic/fsync and scrypt confirmation primitives arrive with the first write block (gate G2).
+The toolchain is pinned in `rust/rust-toolchain.toml`; `Cargo.lock` is committed. The flock + atomic-replace journal primitive arrived with the service-catalog handoff (Phase 2); fsync crash-consistency and scrypt confirmation arrive with the next write block (gate G2).
 
 ## Build and verify locally
 
@@ -35,6 +36,8 @@ MN_BACKEND=rust python3 tests/harness.py discover -s tests -p test_auditlog.py  
 ## The harness adapter
 
 `tests/harness.py` is additive. With `MN_BACKEND=rust` it serves the audit block's `create_app`/`local_login` from the Rust binary (`MN_RUST_BIN`, default `rust/target/debug/mn`): configuration is validated through the binary itself, the launcher runs under a PTY with the password fed at the prompt, and the ready URL is parsed — the test's own HTTP requests then judge Rust end to end (Basic auth, forged identity headers, HTML bytes, JSON, statuses, both languages). Every other `auditlog` primitive is re-exported from the real Python module, so unported blocks keep their exact semantics; run other families on the default backend until they port. Ported CLI blocks are remapped at the `subprocess.Popen` seam (`CLI_BLOCKS`, currently the reports block): an unmodified test spawning `[sys.executable, <block>.py, …]` judges the Rust multi-call binary instead, with `MN_ROOT` injected so the shared catalogs resolve from any working directory.
+
+The service-catalog and resources family (Phase 2) bridges the same way, but through the hosted contract instead of a PTY: their tests call `create_app(config)` in process, so the proxy returns a forwarder that spawns `mn-resources serve`/`mn-service-catalog serve` behind a per-spawn host token and relays each WSGI environ as an HTTP request — `REMOTE_USER` becomes the injected identity, the gateway's request-local password verifier is relayed as a verdict, and an active `unittest.mock.patch` fault is translated to a test-only seam header (honored solely under `MN_TEST_SEAMS=1`). Assertions, catalogs and examples stay untouched.
 
 The stdlib unittest runner has no pre-import hook under `python3 -m`, so the additive runner is the launch seam for the Rust backend; `python3 -m unittest discover ...` remains the default-backend command.
 

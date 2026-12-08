@@ -24,6 +24,10 @@ Choose different temporary passwords for the two launchers. Sign in at the print
 
 For read-only inspection, start the catalog as `catalog-reader`: there is no opening control, and navigating directly to the review page is denied. For an independent solution use `examples/workshop`, `workshop-operator`, `workshop-reader` and destination port `18782`. If the chosen port is occupied, pick another free loopback port and update the copied manifest to match; do not approve an unknown listener.
 
+## Rust addon
+
+This block is also delivered as an isolated Rust addon, `mn-service-catalog` (crate `addon-catalog-resources`), on the merged Phase-1 core — the same governed handoff, journal and destination confinement, judged by the same tests. Build it with `(cd rust && cargo build)`; run the acceptance suite against it with `MN_BACKEND=rust python3 tests/harness.py discover -s tests -p test_service_catalog.py` (assertions unchanged). The standalone launcher parity is `mn-service-catalog CONFIG --user NAME [--port PORT]`; the hosted addon (`mn-service-catalog serve --config CONFIG --port PORT`) is spawned by the core gateway. In a hosted cluster the request-local password verifier is supplied by the session gateway (later-phase work); the acceptance judge supplies it through the loopback gateway, so a handoff never opens without it. See [rust-spike.md](rust-spike.md) and the [family record](catalog-resources-family.md).
+
 ## Configuration and trust
 
 - The version-1 manifest binds solution `readers`, a relative `health` snapshot and a `services` map. Each service ID has `en` and `nl` display names, one exact `destination`, and `openers` drawn from that solution's readers. An empty opener list makes a service inspection-only. Restart the catalog after changing grants or destinations.

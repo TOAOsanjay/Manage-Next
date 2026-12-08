@@ -8,9 +8,11 @@
 pub mod catalog;
 pub mod escape;
 pub mod format;
+pub mod journal;
 pub mod json;
 pub mod query;
 pub mod reply;
+pub mod seams;
 pub mod solution;
 pub mod template;
 pub mod time;

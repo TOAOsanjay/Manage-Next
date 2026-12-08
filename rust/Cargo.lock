@@ -33,6 +33,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "addon-catalog-resources"
+version = "0.1.0"
+dependencies = [
+ "axum",
+ "base64",
+ "chrono",
+ "mn-addon",
+ "mn-core",
+ "serde_json",
+ "sha2",
+ "subtle",
+ "tokio",
+]
+
+[[package]]
 name = "addon-factors"
 version = "0.1.0"
 dependencies = [

@@ -24,6 +24,10 @@ Kies voor de twee starters verschillende tijdelijke wachtwoorden. Meld je aan op
 
 Start de catalogus als `catalog-reader` om alleen te lezen: de optie om te openen ontbreekt en rechtstreeks naar de beoordelingspagina gaan wordt geweigerd. Gebruik voor de onafhankelijke werkplaatsoplossing `examples/workshop`, `workshop-operator`, `workshop-reader` en bestemmingspoort `18782`. Kies bij een bezette poort een andere vrije loopbackpoort en pas het gekopieerde manifest daarop aan; keur geen onbekend luisterend proces goed.
 
+## Rust-addon
+
+Dit blok wordt ook opgeleverd als een geïsoleerde Rust-addon, `mn-service-catalog` (crate `addon-catalog-resources`), op de samengevoegde Phase-1-kern — dezelfde bestuurde overdracht, hetzelfde journaal en dezelfde bestemmingsafbakening, beoordeeld door dezelfde tests. Bouw met `(cd rust && cargo build)`; draai de acceptatiesuite ertegen met `MN_BACKEND=rust python3 tests/harness.py discover -s tests -p test_service_catalog.py` (beweringen ongewijzigd). De zelfstandige starter-pariteit is `mn-service-catalog CONFIG --user NAAM [--port POORT]`; de gehoste addon (`mn-service-catalog serve --config CONFIG --port PORT`) wordt door de core-gateway gestart. In een gehost cluster wordt de per-aanvraag lokale wachtwoordverifier geleverd door de sessiegateway (werk voor een latere fase); de acceptatietoets levert die via de loopback-gateway, zodat een overdracht nooit zonder verifier opent. Zie [rust-spike.nl.md](rust-spike.nl.md) en het [groepsverslag](catalog-resources-family.nl.md).
+
 ## Configuratie en vertrouwensgrens
 
 - Het manifest (versie 1) koppelt `readers`, een relatief pad naar de momentopname `health` en een verzameling `services` aan één oplossing. Elke dienst-ID heeft de weergavenamen `en` en `nl`, één exacte `destination` en `openers` uit de lezers van die oplossing. Met een lege lijst `openers` is de dienst alleen te bekijken. Herstart de catalogus na wijzigingen aan rechten of bestemmingen.
