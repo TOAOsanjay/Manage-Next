@@ -1,0 +1,13 @@
+{
+  "scope": "workshop",
+  "records": {
+    "booking-001": {"title": "Synthetic morning session", "seats": 4, "status": "confirmed"},
+    "booking-002": {"title": "Synthetic afternoon session", "seats": 2, "status": "pending"},
+    "booking-003": {"title": "Synthetic evening session", "seats": 6, "status": "confirmed"}
+  },
+  "access": {
+    "workshop-reader": ["read"],
+    "workshop-operator": ["read", "backup"],
+    "workshop-restorer": ["read", "restore"]
+  }
+}

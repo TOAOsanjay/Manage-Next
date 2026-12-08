@@ -1,0 +1,13 @@
+{
+  "scope": "library",
+  "records": {
+    "catalog-001": {"title": "Synthetic reference manual", "copies": 3, "status": "available"},
+    "catalog-002": {"title": "Synthetic field guide", "copies": 1, "status": "loaned"},
+    "catalog-003": {"title": "Synthetic atlas", "copies": 2, "status": "available"}
+  },
+  "access": {
+    "catalog-reader": ["read"],
+    "catalog-operator": ["read", "backup"],
+    "catalog-restorer": ["read", "restore"]
+  }
+}

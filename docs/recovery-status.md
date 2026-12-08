@@ -2,7 +2,7 @@
 
 English | [Nederlands](recovery-status.nl.md)
 
-Open the status page to inspect backup coverage and the last recovery test separately. The page does not run or verify a backup or restore. If **Open restore evidence** is available, follow it to the separate report and check what was restored and verified. An older report stays available when its observation becomes stale; it does not establish current status.
+Open the status page to inspect backup coverage and the last recovery test separately. The page does not run or verify a backup or restore. If **Open restore evidence** is available, follow it to the separate report and check what was restored and verified. An older report stays available when its observation becomes stale; it does not establish current status. [Backup execution and restore drills](backup-execution.md) publish synthetic coverage and drill evidence into this contract.
 
 Under **Recovery scenarios**, compare each drill's recorded recovery time and data loss with the service owner's approved objectives. Follow **Open drill evidence** to read the report for that scenario and recorded run. Missing objectives and untested scenarios are unknown, not passes. Expired evidence remains readable but is not current. A scenario can miss either objective; an unavailable source is not an untested scenario.
 

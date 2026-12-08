@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "name": "Workshop",
+  "readers": [],
+  "dataset": "backup-dataset.json",
+  "journal": "backup-events.json",
+  "store": "backup-store",
+  "scope": "workshop",
+  "scenario": "restore-records",
+  "publish": {"status": "recovery-status.json", "drills": "recovery-drills.json"},
+  "operators": {}
+}
