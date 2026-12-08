@@ -59,3 +59,5 @@ Gebruik `RISKS_LANG=nl python3 risks.py --help` voor alle opdrachten, waaronder 
 - `sources` koppelt bron-ID's aan relatieve JSON-paden binnen de oplossing. Elke bron bevat `mode`, de bijbehorende `scope` en een object `records` met bewijs-ID's. Elk record bevat `label` en een HTTPS-`url` zonder inloggegevens. Risico-, bron- en bewijs-ID's gebruiken kleine ASCII-letters, cijfers en koppeltekens, beginnen met een letter en zijn hoogstens 64 tekens lang. Geef bij het toevoegen of vervangen per koppeling `--link BRON:ID` op of verwijder ze met `--clear-links`. Een ontbrekend bewijskenmerk is iets anders dan een onbeschikbare bron. Het register toont koppelingen, maar opent of verifieert ze niet.
 
 Afsluitcode `0` betekent geslaagd, `1` betekent geweigerd, onbeschikbaar of niet vastgelegd, en `2` betekent ongeldige argumenten of configuratie. Voer de fictieve CLI- en terminalcontroles uit met `python3 -m unittest discover -s tests -p test_risks.py -v`.
+
+Voor het acceptatiepad van de hele groep en de bestemming van elke vastgelegde handeling, zie [het verslag beveiligingsbeleid, risico en audit](security-family.nl.md).

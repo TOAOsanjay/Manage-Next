@@ -56,6 +56,8 @@ Gebruik het [leveranciersregister](docs/supplier-register.nl.md) om contracteind
 
 Gebruik het [risicoregister](docs/risk-register.nl.md) om fictieve risico's en bewijs te bekijken, risico's te herbeoordelen en tijdelijke acceptatie vast te leggen.
 
+Voor de afstemming van de groep beveiligingsbeleid, risico en audit op de handelingeninventaris en het lokale acceptatiebewijs, zie [het groepsverslag](docs/security-family.nl.md).
+
 Gebruik het [alarmregister](docs/alert-register.nl.md) om een momentopname van de monitoring te bekijken en links naar incidenten te volgen zonder een van beide systemen te wijzigen.
 
 Gebruik het [register voor operationele signalen](docs/operational-signals.nl.md) om een actueel fictief signaal expliciet te erkennen zonder een notificatie, incident of monitoringbron te wijzigen.

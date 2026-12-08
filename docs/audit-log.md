@@ -56,3 +56,5 @@ python3 -m unittest discover -s tests -p test_auditlog.py -v
 ```
 
 The tests follow filter, language, pagination and action links against two independent solutions with fictional events. They verify stable ordering, counts across pages, estimate disclosure, cross-solution refusal, stale links, malformed snapshots and the existing API. They also check that invalid or incompatible configuration leaves a running instance unchanged and that launcher errors are available in both languages. No network account or Python package installation is needed.
+
+For the family-wide acceptance path and the disposition of every recorded operation, see [the security family record](security-family.md).

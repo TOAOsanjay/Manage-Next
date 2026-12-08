@@ -58,3 +58,5 @@ Use `python3 risks.py --help` (or `RISKS_LANG=nl python3 risks.py --help`) for a
 - `sources` maps source IDs to solution-local relative JSON paths. Each source contains `mode`, the matching `scope` and a `records` object keyed by evidence ID. A record specifies `label` and an HTTPS `url` without credentials. Risk, source and evidence IDs use lowercase ASCII letters, digits and hyphens, start with a letter, and are at most 64 characters. Use `--link SOURCE:ID` for each link when adding or replacing links, or `--clear-links` to remove them. Missing references are distinguished from unavailable sources. Links are displayed, never opened or verified by the register.
 
 Exit code `0` means success, `1` means denied, unavailable or not recorded, and `2` means invalid arguments or configuration. Run the synthetic CLI and terminal checks with `python3 -m unittest discover -s tests -p test_risks.py -v`.
+
+For the family-wide acceptance path and the disposition of every recorded operation, see [the security family record](security-family.md).
