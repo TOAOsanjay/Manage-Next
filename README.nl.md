@@ -100,6 +100,8 @@ Gebruik de [fictieve oefening voor campagnes en doorverwijzingen](docs/campaigns
 
 Gebruik de [lokale wachtrij voor mediabeoordeling](docs/media-review.nl.md) om fictieve media te beoordelen, toestemming per bestemming en onafhankelijke besluiten vast te leggen en naar een lokale testbestemming te versturen. Dezelfde toepassing kan een [gedeelde inhoudsbibliotheek](docs/media-review.nl.md#gebruik-een-gedeelde-inhoudsbibliotheek) beheren, met beschermde downloads, archivering, lokale oefeningen en intrekbare deelrechten.
 
+Gebruik de [partnerinhoudsinname-werkruimte](docs/partner-intake.nl.md) om fictieve partnerapparaten te koppelen, eenmalige of intrekbare indienlinks tegen een toegestane bronnenlijst uit te geven en inhoud in te nemen met grenzen voor duplicaten, capaciteit en eigenaarschap; beheerwijzigingen vereisen bevestiging en een verse wachtzin, en huur blijft omkeerbaar tot teruggave.
+
 Gebruik [lokale releasenotities](docs/release-notes.nl.md) om fictieve tweetalige notities met artefactbewijs te beoordelen, te publiceren en in te trekken, zonder iets uit te rollen.
 
 Gebruik het [lokale opdrachtenregister](docs/work-requests.nl.md) om projectopdrachten in te dienen, te bekijken en te annuleren, los van goedkeuring om een fictieve controle uit te voeren.

@@ -98,6 +98,8 @@ Use the [synthetic campaign and referral exercise](docs/campaigns.md) to review 
 
 Use the [local media review queue](docs/media-review.md) to review synthetic media, record destination-specific consent and independent decisions, and dispatch to a local test destination. The same tool can run a [shared-content library](docs/media-review.md#run-a-shared-content-library) with protected downloads, curation, local rehearsal and revocable sharing.
 
+Use the [partner content intake workspace](docs/partner-intake.md) to pair synthetic partner devices, issue single-use or revocable submission links against a source allowlist, and take in content with duplicate, capacity and ownership bounds; management changes need confirmation and a fresh passphrase, and rentals stay reversible until returned.
+
 Use [local release notes](docs/release-notes.md) to review, publish and withdraw bilingual synthetic notes linked to artifact evidence, without deploying anything.
 
 Use the [local work request register](docs/work-requests.md) to submit, inspect and cancel project requests separately from approval to run a synthetic check.

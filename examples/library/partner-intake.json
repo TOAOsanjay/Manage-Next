@@ -1,0 +1,1 @@
+{"version": 1, "name": "Library", "mode": "synthetic-test-only", "scope": "synthetic-library", "readers": ["catalog-reader"], "operators": {}, "organizations": {"lees-club": {"sources": ["boeken"], "capacity": 1}}, "events": "partner-intake-events.json", "storage": "partner-intake-storage"}

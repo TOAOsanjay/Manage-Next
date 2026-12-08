@@ -16,6 +16,7 @@ Fase 1 van het goedgekeurde Rust-herfundament legt het addon-contract vast en bo
 | `addon-analytics` | De groep begrensde analyse (Fase 2): pure kernen voor het broncontract van handelingenexports, het vrijgavebeleid van fictieve totalen en de request-/renderpijplijn van analyse, plus de parity-launcher (`mn-analytics`) en een hosted modus (`mn-analytics serve`). |
 | `addon-probe` | Contractconformiteitsprobe voor de isolatieacceptatie — acceptatieondersteuning, geen productfamilie. De risks-familie voegt zich bij de isolatiematrix bij poort G2. |
 | `addon-verification` | De familie verificatiebesluiten en uitzonderingen (#123): het eerste schrijfblok — logboek (flock/atomisch/fsync), scrypt-bevestiging en de terminalceremonie leven in de crate; pariteits-CLI plus een alleen-lezen hosted modus (`mn-verification serve`). |
+| `addon-partner-intake` | De partnerinhoudsinname-werkruimte (#136, Fase 2, Rust-native): apparaatkoppeling, indienlinks tegen een toegestane bronnenlijst met eenmalig getoonde capaciteitstokens, inname met grenzen voor duplicaten en capaciteit op een lokale inhoud-geadresseerde opslagadapter, en de omkeerbare huurtoestand; pariteits-CLI plus een alleen-lezen hosted modus (`mn-partner-intake serve`). |
 
 ## Manifest v2 (`addon.json`)
 

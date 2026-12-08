@@ -1,0 +1,23 @@
+[package]
+name = "addon-partner-intake"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+mn-core.workspace = true
+mn-addon.workspace = true
+axum.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+subtle.workspace = true
+chrono.workspace = true
+rustix.workspace = true
+scrypt = "0.11"
+libc = "0.2"
+
+[dev-dependencies]
+semver.workspace = true
+
+[[bin]]
+name = "mn-partner-intake"
+path = "src/main.rs"

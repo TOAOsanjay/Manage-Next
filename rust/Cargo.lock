@@ -105,6 +105,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "addon-partner-intake"
+version = "0.1.0"
+dependencies = [
+ "axum",
+ "chrono",
+ "libc",
+ "mn-addon",
+ "mn-core",
+ "rustix",
+ "scrypt",
+ "semver",
+ "serde_json",
+ "sha2",
+ "subtle",
+]
+
+[[package]]
 name = "addon-probe"
 version = "0.1.0"
 dependencies = [

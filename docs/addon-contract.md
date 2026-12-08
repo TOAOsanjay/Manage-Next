@@ -16,6 +16,7 @@ Phase 1 of the approved Rust re-foundation fixes the addon contract and builds t
 | `addon-analytics` | The scoped analytics family (Phase 2): pure cores for the operations-export producer contract, the synthetic aggregate release policy and the analytics request/render pipeline, plus the parity launcher (`mn-analytics`) and a hosted mode (`mn-analytics serve`). |
 | `addon-probe` | Contract-conformance probe for the isolation acceptance — acceptance support, not a product family. The risks family joins the isolation matrix at gate G2. |
 | `addon-verification` | The verification decisions and exceptions family (#123): the first write block — journal (flock/atomic/fsync), scrypt confirmation and the terminal ceremony live in-crate; parity CLI plus a read-only hosted mode (`mn-verification serve`). |
+| `addon-partner-intake` | The partner content intake workspace (#136, Phase 2, Rust-native): device pairing, source-allowlisted submission links with once-shown capability tokens, duplicate- and capacity-bounded intake on a local content-addressed storage adapter, and the reversible rental state; parity CLI plus a read-only hosted mode (`mn-partner-intake serve`). |
 
 ## Manifest v2 (`addon.json`)
 

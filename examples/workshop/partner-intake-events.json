@@ -1,0 +1,92 @@
+[
+  {
+    "actor": "workshop-lead",
+    "reason": "Synthetic onboarding check",
+    "action": "partner.device.paired",
+    "subject": "cam-ada",
+    "organization": "foto-vrienden",
+    "scope": "synthetic-workshop",
+    "outcome": "success",
+    "time": "2026-07-01T09:00:00Z"
+  },
+  {
+    "actor": "workshop-lead",
+    "reason": "Synthetic onboarding check",
+    "action": "partner.device.paired",
+    "subject": "cam-bob",
+    "organization": "beeld-gilde",
+    "scope": "synthetic-workshop",
+    "outcome": "success",
+    "time": "2026-07-01T09:05:00Z"
+  },
+  {
+    "actor": "workshop-lead",
+    "reason": "Synthetic intake window",
+    "action": "partner.link.issued",
+    "subject": "link-studio",
+    "organization": "foto-vrienden",
+    "source": "studio",
+    "expires": "2026-07-10T00:00:00Z",
+    "uses": "1",
+    "capability": "89064e420c8b8762c69b50ae3061be153c0a9fb64cc3aa44fff1f66c396cdb4a",
+    "scope": "synthetic-workshop",
+    "outcome": "success",
+    "time": "2026-07-02T09:00:00Z"
+  },
+  {
+    "actor": "workshop-lead",
+    "reason": "Synthetic intake window",
+    "action": "partner.link.issued",
+    "subject": "link-pers",
+    "organization": "beeld-gilde",
+    "source": "pers",
+    "expires": "2027-06-01T00:00:00Z",
+    "uses": "2",
+    "capability": "59e7c50f2f7516178d1d3dcc23df2694253ab2db046b0eabcc3831c8346375a5",
+    "scope": "synthetic-workshop",
+    "outcome": "success",
+    "time": "2026-07-02T09:05:00Z"
+  },
+  {
+    "actor": "beeld-gilde-liaison",
+    "reason": "Synthetic partner submission",
+    "action": "partner.intake.submitted",
+    "subject": "item-bbacf703c8fb",
+    "organization": "beeld-gilde",
+    "source": "pers",
+    "link": "link-pers",
+    "device": "cam-bob",
+    "digest": "bbacf703c8fb2123f56973f411f0632f7cd76952534e1037c4f3ff26314e706a",
+    "size": "12",
+    "scope": "synthetic-workshop",
+    "outcome": "success",
+    "time": "2026-07-02T10:00:00Z"
+  },
+  {
+    "actor": "workshop-lead",
+    "reason": "Synthetic preparation",
+    "action": "partner.item.prepared",
+    "subject": "item-bbacf703c8fb",
+    "scope": "synthetic-workshop",
+    "outcome": "success",
+    "time": "2026-07-04T09:00:00Z"
+  },
+  {
+    "actor": "workshop-lead",
+    "reason": "Synthetic worker pass",
+    "action": "partner.item.processed",
+    "subject": "item-bbacf703c8fb",
+    "scope": "synthetic-workshop",
+    "outcome": "success",
+    "time": "2026-07-05T09:00:00Z"
+  },
+  {
+    "actor": "workshop-lead",
+    "reason": "Synthetic device retired",
+    "action": "partner.device.revoked",
+    "subject": "cam-bob",
+    "scope": "synthetic-workshop",
+    "outcome": "success",
+    "time": "2026-07-06T09:00:00Z"
+  }
+]

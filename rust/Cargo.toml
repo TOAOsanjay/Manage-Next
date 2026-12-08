@@ -16,6 +16,7 @@ members = [
     "crates/addon-retention",
     "crates/addon-analytics",
     "crates/addon-verification",
+    "crates/addon-partner-intake",
 ]
 
 [workspace.package]
