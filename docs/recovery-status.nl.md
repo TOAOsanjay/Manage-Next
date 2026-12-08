@@ -2,7 +2,7 @@
 
 [English](recovery-status.md) | Nederlands
 
-Open de statuspagina om de back-updekking en de laatste herstelproef afzonderlijk te bekijken. De pagina voert geen back-up of herstel uit en verifieert deze ook niet. Volg **Open herstelbewijs** als die link beschikbaar is en controleer in het afzonderlijke verslag wat is hersteld en geverifieerd. Een ouder verslag blijft beschikbaar als de meting veroudert; het bewijst niet wat de huidige status is.
+Open de statuspagina om de back-updekking en de laatste herstelproef afzonderlijk te bekijken. De pagina voert geen back-up of herstel uit en verifieert deze ook niet. Volg **Open herstelbewijs** als die link beschikbaar is en controleer in het afzonderlijke verslag wat is hersteld en geverifieerd. Een ouder verslag blijft beschikbaar als de meting veroudert; het bewijst niet wat de huidige status is. [Back-upuitvoering en herstelproeven](backup-execution.nl.md) publiceren fictieve dekking en proefbewijs in dit contract.
 
 Vergelijk onder **Herstelscenario’s** de vastgelegde hersteltijd en het gegevensverlies met de door de diensteigenaar goedgekeurde doelen. Volg **Open herstelproefbewijs** voor het verslag van dat scenario en die proef. Ontbrekende doelen en onbeproefde scenario’s zijn onbekend, niet geslaagd. Verlopen bewijs blijft leesbaar maar is niet meer actueel. Een scenario kan een van beide doelen missen; een onbeschikbare bron betekent niet dat er geen proef is gedaan.
 
