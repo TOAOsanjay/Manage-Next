@@ -37,7 +37,7 @@ class LanguageTests(unittest.TestCase):
                 self.assertIn(os.path.relpath(ROOT / target, path.parent), text)
                 for link in re.findall(r"\]\(([^)]+)\)", text):
                     if "://" not in link:
-                        self.assertTrue((path.parent / link).exists(), link)
+                        self.assertTrue((path.parent / link.split("#", 1)[0]).exists(), link)
 
     def test_launcher(self):
         for language in ["en", "nl"]:
