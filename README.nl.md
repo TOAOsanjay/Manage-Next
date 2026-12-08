@@ -106,6 +106,8 @@ Gebruik de [noodstop voor automatisering](docs/automation-stop.nl.md) om per opl
 
 Gebruik [herstel van vastgelopen uploads](docs/upload-recovery.nl.md) om de fictieve vastgelopen uploads van een oplossing te bekijken, ze opnieuw in de wachtrij te zetten voor een lokaal hervatting, of ze onomkeerbaar af te voeren onder een goedgekeurd bewaarbeleid.
 
+Gebruik [goedgekeurde gegevensbewaring](docs/data-retention.nl.md) om het goedgekeurde bewaarschema van een oplossing toe te passen op de fictieve analyse-, communicatie- en financiële gegevens: bekijk begrensde verwijderingen, respecteer juridische bewaarplichten, behoud vereiste financiële gegevens en voer onomkeerbaar af achter een getypte bevestiging en verse authenticatie.
+
 Gebruik het [persoonlijke profiel en activiteitenoverzicht](docs/personal-profile.nl.md) om je weergavenaam te wijzigen en je eigen recente activiteiten te bekijken.
 
 Gebruik [accountvoorkeuren](docs/account-preferences.nl.md) om je interfacetaal en optionele meldingen te kiezen zonder de weergave van je apparaat te wijzigen.

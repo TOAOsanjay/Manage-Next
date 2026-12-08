@@ -57,7 +57,7 @@ CLI_BLOCKS = {"reports.py": "reports"}
 # Rust-native blocks: born on the Rust side (no Python module exists), each
 # with its own isolated binary on the fixed addon contract (report §14.1,
 # phase 2). They run on every backend selection.
-RUST_NATIVE = {"auth_factors": "mn-factors"}
+RUST_NATIVE = {"auth_factors": "mn-factors", "retention": "mn-retention"}
 
 
 def rust_binary(name="mn"):

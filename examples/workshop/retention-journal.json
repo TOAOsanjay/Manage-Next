@@ -1,0 +1,100 @@
+{
+  "scope": "workshop",
+  "records": {
+    "0a1b2c3d4e5f60718293a4b5c6d7e8f0": [
+      {
+        "action": "intake",
+        "actor": "platform-intake",
+        "category": "analytics",
+        "name": "analytics-september.csv",
+        "bytes": 20480,
+        "closed_at": "2025-09-01T09:00:00Z",
+        "required": false
+      }
+    ],
+    "1b2c3d4e5f60718293a4b5c6d7e8f0a1": [
+      {
+        "action": "intake",
+        "actor": "platform-intake",
+        "category": "communications",
+        "name": "support-threads-august.json",
+        "bytes": 4096,
+        "closed_at": "2025-08-15T12:30:00Z",
+        "required": false
+      }
+    ],
+    "2c3d4e5f60718293a4b5c6d7e8f0a1b2": [
+      {
+        "action": "intake",
+        "actor": "platform-intake",
+        "category": "financial",
+        "name": "invoice-batch-2025-q3.json",
+        "bytes": 20480,
+        "closed_at": "2025-07-01T07:45:00Z",
+        "required": true
+      }
+    ],
+    "3d4e5f60718293a4b5c6d7e8f0a1b2c3": [
+      {
+        "action": "intake",
+        "actor": "platform-intake",
+        "category": "analytics",
+        "name": "analytics-held-inquiry.csv",
+        "bytes": 512000,
+        "closed_at": "2025-06-01T16:20:00Z",
+        "required": false
+      }
+    ],
+    "4e5f60718293a4b5c6d7e8f0a1b2c3d4": [
+      {
+        "action": "intake",
+        "actor": "platform-intake",
+        "category": "communications",
+        "name": "campaign-thread-scheduled.json",
+        "bytes": 1024,
+        "closed_at": "2030-01-01T00:00:00Z",
+        "required": false
+      }
+    ],
+    "5f60718293a4b5c6d7e8f0a1b2c3d4e5": [
+      {
+        "action": "intake",
+        "actor": "platform-intake",
+        "category": "financial",
+        "name": "ledger-export-2025-q2.json",
+        "bytes": 20480,
+        "closed_at": "2025-05-01T08:00:00Z",
+        "required": false
+      },
+      {
+        "action": "dispose",
+        "actor": "operator-w",
+        "reason": "Payload store was unavailable during the earlier run.",
+        "outcome": "pending"
+      }
+    ],
+    "60718293a4b5c6d7e8f0a1b2c3d4e5f6": [
+      {
+        "action": "intake",
+        "actor": "platform-intake",
+        "category": "analytics",
+        "name": "analytics-spring.csv",
+        "bytes": 20480,
+        "closed_at": "2025-04-01T10:15:00Z",
+        "required": false
+      },
+      {
+        "action": "dispose",
+        "actor": "operator-w",
+        "reason": "Scheduled disposal under the approved policy.",
+        "outcome": "pending"
+      },
+      {
+        "action": "dispose",
+        "actor": "operator-w",
+        "reason": "Scheduled disposal under the approved policy.",
+        "outcome": "disposed"
+      }
+    ]
+  }
+}

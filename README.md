@@ -104,6 +104,8 @@ Use the [automation emergency stop](docs/automation-stop.md) to observe an activ
 
 Use [stalled upload recovery](docs/upload-recovery.md) to inspect a solution's synthetic stalled uploads, re-queue them for a local resume, or dispose of them irreversibly under an approved retention policy.
 
+Use [approved data retention](docs/data-retention.md) to apply a solution's approved retention schedule to its synthetic analytics, communications and financial records: preview bounded deletions, honor legal holds, preserve required financial records, and dispose irreversibly behind a typed confirmation and fresh authentication.
+
 Use the [personal profile and activity view](docs/personal-profile.md) to change your display name and review your own recent activity.
 
 Use [account preferences](docs/account-preferences.md) to choose your interface language and optional notifications without changing your device appearance.
