@@ -105,6 +105,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "addon-retention"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "libc",
+ "mn-core",
+ "rustix",
+ "scrypt",
+ "serde_json",
+ "subtle",
+]
+
+[[package]]
 name = "addon-verification"
 version = "0.1.0"
 dependencies = [

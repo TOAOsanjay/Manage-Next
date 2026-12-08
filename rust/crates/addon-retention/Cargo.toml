@@ -1,0 +1,17 @@
+[package]
+name = "addon-retention"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+mn-core.workspace = true
+serde_json.workspace = true
+subtle.workspace = true
+scrypt.workspace = true
+libc.workspace = true
+rustix.workspace = true
+chrono.workspace = true
+
+[[bin]]
+name = "mn-retention"
+path = "src/main.rs"

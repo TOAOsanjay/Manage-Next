@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "name": "Workshop",
+  "journal": "retention-journal.json",
+  "store": "retention-store.json",
+  "readers": [],
+  "mode": "synthetic-test-only",
+  "scope": "workshop",
+  "operators": {},
+  "retention": {
+    "scope": "workshop",
+    "approval": "synthetic-test-only",
+    "schedule": {
+      "analytics": 30,
+      "communications": 60,
+      "financial": 90
+    },
+    "holds": [
+      "3d4e5f60718293a4b5c6d7e8f0a1b2c3"
+    ]
+  }
+}
