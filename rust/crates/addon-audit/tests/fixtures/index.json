@@ -1,0 +1,1410 @@
+[
+  {
+    "name": "workshop-home",
+    "snapshot_file": "workshop-home.snapshot.json",
+    "name_display": "Workshop",
+    "readers": [
+      "workshop-reader"
+    ],
+    "route": "/",
+    "query": "",
+    "method": "GET",
+    "remote_user": "reader",
+    "status": 403,
+    "content_type": "text/plain; charset=utf-8",
+    "body_file": "workshop-home.body",
+    "snapshot_missing": false
+  },
+  {
+    "name": "workshop-home-nl",
+    "snapshot_file": "workshop-home-nl.snapshot.json",
+    "name_display": "Workshop",
+    "readers": [
+      "workshop-reader"
+    ],
+    "route": "/",
+    "query": "lang=nl",
+    "method": "GET",
+    "remote_user": "reader",
+    "status": 403,
+    "content_type": "text/plain; charset=utf-8",
+    "body_file": "workshop-home-nl.body",
+    "snapshot_missing": false
+  },
+  {
+    "name": "workshop-failed",
+    "snapshot_file": "workshop-failed.snapshot.json",
+    "name_display": "Workshop",
+    "readers": [
+      "workshop-reader"
+    ],
+    "route": "/",
+    "query": "outcome=failed",
+    "method": "GET",
+    "remote_user": "reader",
+    "status": 403,
+    "content_type": "text/plain; charset=utf-8",
+    "body_file": "workshop-failed.body",
+    "snapshot_missing": false
+  },
+  {
+    "name": "workshop-failed-nl",
+    "snapshot_file": "workshop-failed-nl.snapshot.json",
+    "name_display": "Workshop",
+    "readers": [
+      "workshop-reader"
+    ],
+    "route": "/",
+    "query": "outcome=failed&lang=nl",
+    "method": "GET",
+    "remote_user": "reader",
+    "status": 403,
+    "content_type": "text/plain; charset=utf-8",
+    "body_file": "workshop-failed-nl.body",
+    "snapshot_missing": false
+  },
+  {
+    "name": "workshop-success",
+    "snapshot_file": "workshop-success.snapshot.json",
+    "name_display": "Workshop",
+    "readers": [
+      "workshop-reader"
+    ],
+    "route": "/",
+    "query": "outcome=success",
+    "method": "GET",
+    "remote_user": "reader",
+    "status": 403,
+    "content_type": "text/plain; charset=utf-8",
+    "body_file": "workshop-success.body",
+    "snapshot_missing": false
+  },
+  {
+    "name": "workshop-api",
+    "snapshot_file": "workshop-api.snapshot.json",
+    "name_display": "Workshop",
+    "readers": [
+      "workshop-reader"
+    ],
+    "route": "/api/events",
+    "query": "",
+    "method": "GET",
+    "remote_user": "reader",
+    "status": 403,
+    "content_type": "text/plain; charset=utf-8",
+    "body_file": "workshop-api.body",
+    "snapshot_missing": false
+  },
+  {
+    "name": "workshop-api-failed",
+    "snapshot_file": "workshop-api-failed.snapshot.json",
+    "name_display": "Workshop",
+    "readers": [
+      "workshop-reader"
+    ],
+    "route": "/api/events",
+    "query": "outcome=failed",
+    "method": "GET",
+    "remote_user": "reader",
+    "status": 403,
+    "content_type": "text/plain; charset=utf-8",
+    "body_file": "workshop-api-failed.body",
+    "snapshot_missing": false
+  },
+  {
+    "name": "workshop-group",
+    "snapshot_file": "workshop-group.snapshot.json",
+    "name_display": "Workshop",
+    "readers": [
+      "workshop-reader"
+    ],
+    "route": "/",
+    "query": "group=79ef320f74fb45953ed11102662c33c9b356910d65b9426fe6d8fe2a7878a624&snapshot=c094e2e691216b403296c4aa1aee657eac442b87a9fca7d95656145329519190",
+    "method": "GET",
+    "remote_user": "reader",
+    "status": 403,
+    "content_type": "text/plain; charset=utf-8",
+    "body_file": "workshop-group.body",
+    "snapshot_missing": false
+  },
+  {
+    "name": "workshop-group-nl",
+    "snapshot_file": "workshop-group-nl.snapshot.json",
+    "name_display": "Workshop",
+    "readers": [
+      "workshop-reader"
+    ],
+    "route": "/",
+    "query": "group=79ef320f74fb45953ed11102662c33c9b356910d65b9426fe6d8fe2a7878a624&snapshot=c094e2e691216b403296c4aa1aee657eac442b87a9fca7d95656145329519190&lang=nl",
+    "method": "GET",
+    "remote_user": "reader",
+    "status": 403,
+    "content_type": "text/plain; charset=utf-8",
+    "body_file": "workshop-group-nl.body",
+    "snapshot_missing": false
+  },
+  {
+    "name": "library-home",
+    "snapshot_file": "library-home.snapshot.json",
+    "name_display": "Library",
+    "readers": [
+      "catalog-reader"
+    ],
+    "route": "/",
+    "query": "",
+    "method": "GET",
+    "remote_user": "reader",
+    "status": 403,
+    "content_type": "text/plain; charset=utf-8",
+    "body_file": "library-home.body",
+    "snapshot_missing": false
+  },
+  {
+    "name": "library-home-nl",
+    "snapshot_file": "library-home-nl.snapshot.json",
+    "name_display": "Library",
+    "readers": [
+      "catalog-reader"
+    ],
+    "route": "/",
+    "query": "lang=nl",
+    "method": "GET",
+    "remote_user": "reader",
+    "status": 403,
+    "content_type": "text/plain; charset=utf-8",
+    "body_file": "library-home-nl.body",
+    "snapshot_missing": false
+  },
+  {
+    "name": "library-failed",
+    "snapshot_file": "library-failed.snapshot.json",
+    "name_display": "Library",
+    "readers": [
+      "catalog-reader"
+    ],
+    "route": "/",
+    "query": "outcome=failed",
+    "method": "GET",
+    "remote_user": "reader",
+    "status": 403,
+    "content_type": "text/plain; charset=utf-8",
+    "body_file": "library-failed.body",
+    "snapshot_missing": false
+  },
+  {
+    "name": "library-failed-nl",
+    "snapshot_file": "library-failed-nl.snapshot.json",
+    "name_display": "Library",
+    "readers": [
+      "catalog-reader"
+    ],
+    "route": "/",
+    "query": "outcome=failed&lang=nl",
+    "method": "GET",
+    "remote_user": "reader",
+    "status": 403,
+    "content_type": "text/plain; charset=utf-8",
+    "body_file": "library-failed-nl.body",
+    "snapshot_missing": false
+  },
+  {
+    "name": "library-success",
+    "snapshot_file": "library-success.snapshot.json",
+    "name_display": "Library",
+    "readers": [
+      "catalog-reader"
+    ],
+    "route": "/",
+    "query": "outcome=success",
+    "method": "GET",
+    "remote_user": "reader",
+    "status": 403,
+    "content_type": "text/plain; charset=utf-8",
+    "body_file": "library-success.body",
+    "snapshot_missing": false
+  },
+  {
+    "name": "library-api",
+    "snapshot_file": "library-api.snapshot.json",
+    "name_display": "Library",
+    "readers": [
+      "catalog-reader"
+    ],
+    "route": "/api/events",
+    "query": "",
+    "method": "GET",
+    "remote_user": "reader",
+    "status": 403,
+    "content_type": "text/plain; charset=utf-8",
+    "body_file": "library-api.body",
+    "snapshot_missing": false
+  },
+  {
+    "name": "library-api-failed",
+    "snapshot_file": "library-api-failed.snapshot.json",
+    "name_display": "Library",
+    "readers": [
+      "catalog-reader"
+    ],
+    "route": "/api/events",
+    "query": "outcome=failed",
+    "method": "GET",
+    "remote_user": "reader",
+    "status": 403,
+    "content_type": "text/plain; charset=utf-8",
+    "body_file": "library-api-failed.body",
+    "snapshot_missing": false
+  },
+  {
+    "name": "library-group",
+    "snapshot_file": "library-group.snapshot.json",
+    "name_display": "Library",
+    "readers": [
+      "catalog-reader"
+    ],
+    "route": "/",
+    "query": "group=887c8d5e09403957bf4f104af0fbd7e26d45c2f5fccee3e9ef011c4e5fed1daa&snapshot=57fef5d0427ed0c2fe20d9f5b54af2dc03aa04cba31dfc1569b04035003df173",
+    "method": "GET",
+    "remote_user": "reader",
+    "status": 403,
+    "content_type": "text/plain; charset=utf-8",
+    "body_file": "library-group.body",
+    "snapshot_missing": false
+  },
+  {
+    "name": "library-group-nl",
+    "snapshot_file": "library-group-nl.snapshot.json",
+    "name_display": "Library",
+    "readers": [
+      "catalog-reader"
+    ],
+    "route": "/",
+    "query": "group=887c8d5e09403957bf4f104af0fbd7e26d45c2f5fccee3e9ef011c4e5fed1daa&snapshot=57fef5d0427ed0c2fe20d9f5b54af2dc03aa04cba31dfc1569b04035003df173&lang=nl",
+    "method": "GET",
+    "remote_user": "reader",
+    "status": 403,
+    "content_type": "text/plain; charset=utf-8",
+    "body_file": "library-group-nl.body",
+    "snapshot_missing": false
+  },
+  {
+    "name": "paged-home",
+    "snapshot_file": "paged-home.snapshot.json",
+    "name_display": "Workshop",
+    "readers": [
+      "reader"
+    ],
+    "route": "/",
+    "query": "",
+    "method": "GET",
+    "remote_user": "reader",
+    "status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "body_file": "paged-home.body",
+    "snapshot_missing": false
+  },
+  {
+    "name": "paged-failed",
+    "snapshot_file": "paged-failed.snapshot.json",
+    "name_display": "Workshop",
+    "readers": [
+      "reader"
+    ],
+    "route": "/",
+    "query": "outcome=failed",
+    "method": "GET",
+    "remote_user": "reader",
+    "status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "body_file": "paged-failed.body",
+    "snapshot_missing": false
+  },
+  {
+    "name": "paged-failed-page2",
+    "snapshot_file": "paged-failed-page2.snapshot.json",
+    "name_display": "Workshop",
+    "readers": [
+      "reader"
+    ],
+    "route": "/",
+    "query": "outcome=failed&page=2&snapshot=9e87d32ec1925551dd1954565cb7e3e6f00c6d6141217e4721c8ac11771954ac",
+    "method": "GET",
+    "remote_user": "reader",
+    "status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "body_file": "paged-failed-page2.body",
+    "snapshot_missing": false
+  },
+  {
+    "name": "paged-failed-page2-nl",
+    "snapshot_file": "paged-failed-page2-nl.snapshot.json",
+    "name_display": "Workshop",
+    "readers": [
+      "reader"
+    ],
+    "route": "/",
+    "query": "outcome=failed&page=2&snapshot=9e87d32ec1925551dd1954565cb7e3e6f00c6d6141217e4721c8ac11771954ac&lang=nl",
+    "method": "GET",
+    "remote_user": "reader",
+    "status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "body_file": "paged-failed-page2-nl.body",
+    "snapshot_missing": false
+  },
+  {
+    "name": "paged-group",
+    "snapshot_file": "paged-group.snapshot.json",
+    "name_display": "Workshop",
+    "readers": [
+      "reader"
+    ],
+    "route": "/",
+    "query": "outcome=failed&group=a4ad59b0cf71b8eba97e5c3bd6fce87a51c0daafaa0953a2901e4000b2836cb2&snapshot=9e87d32ec1925551dd1954565cb7e3e6f00c6d6141217e4721c8ac11771954ac",
+    "method": "GET",
+    "remote_user": "reader",
+    "status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "body_file": "paged-group.body",
+    "snapshot_missing": false
+  },
+  {
+    "name": "paged-group-page2",
+    "snapshot_file": "paged-group-page2.snapshot.json",
+    "name_display": "Workshop",
+    "readers": [
+      "reader"
+    ],
+    "route": "/",
+    "query": "outcome=failed&group=a4ad59b0cf71b8eba97e5c3bd6fce87a51c0daafaa0953a2901e4000b2836cb2&page=2&snapshot=9e87d32ec1925551dd1954565cb7e3e6f00c6d6141217e4721c8ac11771954ac",
+    "method": "GET",
+    "remote_user": "reader",
+    "status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "body_file": "paged-group-page2.body",
+    "snapshot_missing": false
+  },
+  {
+    "name": "paged-group-success",
+    "snapshot_file": "paged-group-success.snapshot.json",
+    "name_display": "Workshop",
+    "readers": [
+      "reader"
+    ],
+    "route": "/",
+    "query": "outcome=success&group=a4ad59b0cf71b8eba97e5c3bd6fce87a51c0daafaa0953a2901e4000b2836cb2&snapshot=9e87d32ec1925551dd1954565cb7e3e6f00c6d6141217e4721c8ac11771954ac",
+    "method": "GET",
+    "remote_user": "reader",
+    "status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "body_file": "paged-group-success.body",
+    "snapshot_missing": false
+  },
+  {
+    "name": "paged-group-empty",
+    "snapshot_file": "paged-group-empty.snapshot.json",
+    "name_display": "Workshop",
+    "readers": [
+      "reader"
+    ],
+    "route": "/",
+    "query": "outcome=failed&group=27b1ddce32c63b9140ec5578f4a7bf255ff6e3af658d329022481b68214b1df8&snapshot=9e87d32ec1925551dd1954565cb7e3e6f00c6d6141217e4721c8ac11771954ac",
+    "method": "GET",
+    "remote_user": "reader",
+    "status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "body_file": "paged-group-empty.body",
+    "snapshot_missing": false
+  },
+  {
+    "name": "paged-success",
+    "snapshot_file": "paged-success.snapshot.json",
+    "name_display": "Workshop",
+    "readers": [
+      "reader"
+    ],
+    "route": "/",
+    "query": "outcome=success",
+    "method": "GET",
+    "remote_user": "reader",
+    "status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "body_file": "paged-success.body",
+    "snapshot_missing": false
+  },
+  {
+    "name": "paged-api-failed",
+    "snapshot_file": "paged-api-failed.snapshot.json",
+    "name_display": "Workshop",
+    "readers": [
+      "reader"
+    ],
+    "route": "/api/events",
+    "query": "outcome=failed",
+    "method": "GET",
+    "remote_user": "reader",
+    "status": 200,
+    "content_type": "application/json; charset=utf-8",
+    "body_file": "paged-api-failed.body",
+    "snapshot_missing": false
+  },
+  {
+    "name": "paged-escaped-name",
+    "snapshot_file": "paged-escaped-name.snapshot.json",
+    "name_display": "Workshop <& \"quoted\">",
+    "readers": [
+      "reader"
+    ],
+    "route": "/",
+    "query": "",
+    "method": "GET",
+    "remote_user": "reader",
+    "status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "body_file": "paged-escaped-name.body",
+    "snapshot_missing": false
+  },
+  {
+    "name": "sampled-home",
+    "snapshot_file": "sampled-home.snapshot.json",
+    "name_display": "Workshop",
+    "readers": [
+      "reader"
+    ],
+    "route": "/",
+    "query": "",
+    "method": "GET",
+    "remote_user": "reader",
+    "status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "body_file": "sampled-home.body",
+    "snapshot_missing": false
+  },
+  {
+    "name": "sampled-failed",
+    "snapshot_file": "sampled-failed.snapshot.json",
+    "name_display": "Workshop",
+    "readers": [
+      "reader"
+    ],
+    "route": "/",
+    "query": "outcome=failed",
+    "method": "GET",
+    "remote_user": "reader",
+    "status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "body_file": "sampled-failed.body",
+    "snapshot_missing": false
+  },
+  {
+    "name": "sampled-failed-page2",
+    "snapshot_file": "sampled-failed-page2.snapshot.json",
+    "name_display": "Workshop",
+    "readers": [
+      "reader"
+    ],
+    "route": "/",
+    "query": "outcome=failed&page=2&snapshot=f5dcff6531ab5079b85491aa588aa19b5e24a633acf77ada55d5cda6de3a69c6",
+    "method": "GET",
+    "remote_user": "reader",
+    "status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "body_file": "sampled-failed-page2.body",
+    "snapshot_missing": false
+  },
+  {
+    "name": "sampled-failed-page2-nl",
+    "snapshot_file": "sampled-failed-page2-nl.snapshot.json",
+    "name_display": "Workshop",
+    "readers": [
+      "reader"
+    ],
+    "route": "/",
+    "query": "outcome=failed&page=2&snapshot=f5dcff6531ab5079b85491aa588aa19b5e24a633acf77ada55d5cda6de3a69c6&lang=nl",
+    "method": "GET",
+    "remote_user": "reader",
+    "status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "body_file": "sampled-failed-page2-nl.body",
+    "snapshot_missing": false
+  },
+  {
+    "name": "sampled-group",
+    "snapshot_file": "sampled-group.snapshot.json",
+    "name_display": "Workshop",
+    "readers": [
+      "reader"
+    ],
+    "route": "/",
+    "query": "outcome=failed&group=8b2a81882b8ab90c7170aadb736ffa4166aaa857fcab560e5d7fdb773ec15382&snapshot=f5dcff6531ab5079b85491aa588aa19b5e24a633acf77ada55d5cda6de3a69c6",
+    "method": "GET",
+    "remote_user": "reader",
+    "status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "body_file": "sampled-group.body",
+    "snapshot_missing": false
+  },
+  {
+    "name": "sampled-group-page2",
+    "snapshot_file": "sampled-group-page2.snapshot.json",
+    "name_display": "Workshop",
+    "readers": [
+      "reader"
+    ],
+    "route": "/",
+    "query": "outcome=failed&group=8b2a81882b8ab90c7170aadb736ffa4166aaa857fcab560e5d7fdb773ec15382&page=2&snapshot=f5dcff6531ab5079b85491aa588aa19b5e24a633acf77ada55d5cda6de3a69c6",
+    "method": "GET",
+    "remote_user": "reader",
+    "status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "body_file": "sampled-group-page2.body",
+    "snapshot_missing": false
+  },
+  {
+    "name": "sampled-group-success",
+    "snapshot_file": "sampled-group-success.snapshot.json",
+    "name_display": "Workshop",
+    "readers": [
+      "reader"
+    ],
+    "route": "/",
+    "query": "outcome=success&group=8b2a81882b8ab90c7170aadb736ffa4166aaa857fcab560e5d7fdb773ec15382&snapshot=f5dcff6531ab5079b85491aa588aa19b5e24a633acf77ada55d5cda6de3a69c6",
+    "method": "GET",
+    "remote_user": "reader",
+    "status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "body_file": "sampled-group-success.body",
+    "snapshot_missing": false
+  },
+  {
+    "name": "sampled-group-empty",
+    "snapshot_file": "sampled-group-empty.snapshot.json",
+    "name_display": "Workshop",
+    "readers": [
+      "reader"
+    ],
+    "route": "/",
+    "query": "outcome=failed&group=f4f611ef41e116742ca4112adce919ff7e716e081795084f6304a65abae6bc72&snapshot=f5dcff6531ab5079b85491aa588aa19b5e24a633acf77ada55d5cda6de3a69c6",
+    "method": "GET",
+    "remote_user": "reader",
+    "status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "body_file": "sampled-group-empty.body",
+    "snapshot_missing": false
+  },
+  {
+    "name": "sampled-success",
+    "snapshot_file": "sampled-success.snapshot.json",
+    "name_display": "Workshop",
+    "readers": [
+      "reader"
+    ],
+    "route": "/",
+    "query": "outcome=success",
+    "method": "GET",
+    "remote_user": "reader",
+    "status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "body_file": "sampled-success.body",
+    "snapshot_missing": false
+  },
+  {
+    "name": "sampled-api-failed",
+    "snapshot_file": "sampled-api-failed.snapshot.json",
+    "name_display": "Workshop",
+    "readers": [
+      "reader"
+    ],
+    "route": "/api/events",
+    "query": "outcome=failed",
+    "method": "GET",
+    "remote_user": "reader",
+    "status": 200,
+    "content_type": "application/json; charset=utf-8",
+    "body_file": "sampled-api-failed.body",
+    "snapshot_missing": false
+  },
+  {
+    "name": "sampled-escaped-name",
+    "snapshot_file": "sampled-escaped-name.snapshot.json",
+    "name_display": "Workshop <& \"quoted\">",
+    "readers": [
+      "reader"
+    ],
+    "route": "/",
+    "query": "",
+    "method": "GET",
+    "remote_user": "reader",
+    "status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "body_file": "sampled-escaped-name.body",
+    "snapshot_missing": false
+  },
+  {
+    "name": "err-notfound-en",
+    "snapshot_file": "err-notfound-en.snapshot.json",
+    "name_display": "Sample",
+    "readers": [
+      "reader"
+    ],
+    "route": "/missing",
+    "query": "lang=en",
+    "method": "GET",
+    "remote_user": "reader",
+    "status": 404,
+    "content_type": "text/plain; charset=utf-8",
+    "body_file": "err-notfound-en.body",
+    "snapshot_missing": false
+  },
+  {
+    "name": "err-method-en",
+    "snapshot_file": "err-method-en.snapshot.json",
+    "name_display": "Sample",
+    "readers": [
+      "reader"
+    ],
+    "route": "/",
+    "query": "lang=en",
+    "method": "POST",
+    "remote_user": "reader",
+    "status": 405,
+    "content_type": "text/plain; charset=utf-8",
+    "body_file": "err-method-en.body",
+    "snapshot_missing": false
+  },
+  {
+    "name": "err-outcome-en",
+    "snapshot_file": "err-outcome-en.snapshot.json",
+    "name_display": "Sample",
+    "readers": [
+      "reader"
+    ],
+    "route": "/",
+    "query": "outcome=typo&lang=en",
+    "method": "GET",
+    "remote_user": "reader",
+    "status": 400,
+    "content_type": "text/plain; charset=utf-8",
+    "body_file": "err-outcome-en.body",
+    "snapshot_missing": false
+  },
+  {
+    "name": "err-page0-en",
+    "snapshot_file": "err-page0-en.snapshot.json",
+    "name_display": "Sample",
+    "readers": [
+      "reader"
+    ],
+    "route": "/",
+    "query": "page=0&lang=en",
+    "method": "GET",
+    "remote_user": "reader",
+    "status": 400,
+    "content_type": "text/plain; charset=utf-8",
+    "body_file": "err-page0-en.body",
+    "snapshot_missing": false
+  },
+  {
+    "name": "err-dup-page-en",
+    "snapshot_file": "err-dup-page-en.snapshot.json",
+    "name_display": "Sample",
+    "readers": [
+      "reader"
+    ],
+    "route": "/",
+    "query": "page=1&page=2&lang=en",
+    "method": "GET",
+    "remote_user": "reader",
+    "status": 400,
+    "content_type": "text/plain; charset=utf-8",
+    "body_file": "err-dup-page-en.body",
+    "snapshot_missing": false
+  },
+  {
+    "name": "err-bigpage-en",
+    "snapshot_file": "err-bigpage-en.snapshot.json",
+    "name_display": "Sample",
+    "readers": [
+      "reader"
+    ],
+    "route": "/",
+    "query": "page=1000000000&lang=en",
+    "method": "GET",
+    "remote_user": "reader",
+    "status": 400,
+    "content_type": "text/plain; charset=utf-8",
+    "body_file": "err-bigpage-en.body",
+    "snapshot_missing": false
+  },
+  {
+    "name": "err-group-bad-en",
+    "snapshot_file": "err-group-bad-en.snapshot.json",
+    "name_display": "Sample",
+    "readers": [
+      "reader"
+    ],
+    "route": "/",
+    "query": "group=bad&lang=en",
+    "method": "GET",
+    "remote_user": "reader",
+    "status": 400,
+    "content_type": "text/plain; charset=utf-8",
+    "body_file": "err-group-bad-en.body",
+    "snapshot_missing": false
+  },
+  {
+    "name": "err-snapshot-blank-en",
+    "snapshot_file": "err-snapshot-blank-en.snapshot.json",
+    "name_display": "Sample",
+    "readers": [
+      "reader"
+    ],
+    "route": "/",
+    "query": "snapshot=&lang=en",
+    "method": "GET",
+    "remote_user": "reader",
+    "status": 400,
+    "content_type": "text/plain; charset=utf-8",
+    "body_file": "err-snapshot-blank-en.body",
+    "snapshot_missing": false
+  },
+  {
+    "name": "err-page404-en",
+    "snapshot_file": "err-page404-en.snapshot.json",
+    "name_display": "Sample",
+    "readers": [
+      "reader"
+    ],
+    "route": "/",
+    "query": "page=99&lang=en",
+    "method": "GET",
+    "remote_user": "reader",
+    "status": 404,
+    "content_type": "text/plain; charset=utf-8",
+    "body_file": "err-page404-en.body",
+    "snapshot_missing": false
+  },
+  {
+    "name": "err-group404-en",
+    "snapshot_file": "err-group404-en.snapshot.json",
+    "name_display": "Sample",
+    "readers": [
+      "reader"
+    ],
+    "route": "/",
+    "query": "group=0000000000000000000000000000000000000000000000000000000000000000&lang=en",
+    "method": "GET",
+    "remote_user": "reader",
+    "status": 404,
+    "content_type": "text/plain; charset=utf-8",
+    "body_file": "err-group404-en.body",
+    "snapshot_missing": false
+  },
+  {
+    "name": "err-stale-en",
+    "snapshot_file": "err-stale-en.snapshot.json",
+    "name_display": "Sample",
+    "readers": [
+      "reader"
+    ],
+    "route": "/",
+    "query": "snapshot=0000000000000000000000000000000000000000000000000000000000000000&lang=en",
+    "method": "GET",
+    "remote_user": "reader",
+    "status": 409,
+    "content_type": "text/plain; charset=utf-8",
+    "body_file": "err-stale-en.body",
+    "snapshot_missing": false
+  },
+  {
+    "name": "err-forbidden-en",
+    "snapshot_file": "err-forbidden-en.snapshot.json",
+    "name_display": "Sample",
+    "readers": [
+      "reader"
+    ],
+    "route": "/api/events",
+    "query": "lang=en",
+    "method": "GET",
+    "remote_user": "outsider",
+    "status": 403,
+    "content_type": "text/plain; charset=utf-8",
+    "body_file": "err-forbidden-en.body",
+    "snapshot_missing": false
+  },
+  {
+    "name": "err-noauth-en",
+    "snapshot_file": "err-noauth-en.snapshot.json",
+    "name_display": "Sample",
+    "readers": [
+      "reader"
+    ],
+    "route": "/",
+    "query": "lang=en",
+    "method": "GET",
+    "remote_user": null,
+    "status": 403,
+    "content_type": "text/plain; charset=utf-8",
+    "body_file": "err-noauth-en.body",
+    "snapshot_missing": false
+  },
+  {
+    "name": "err-api-success-en",
+    "snapshot_file": "err-api-success-en.snapshot.json",
+    "name_display": "Sample",
+    "readers": [
+      "reader"
+    ],
+    "route": "/api/events",
+    "query": "outcome=success&lang=en",
+    "method": "GET",
+    "remote_user": "reader",
+    "status": 400,
+    "content_type": "text/plain; charset=utf-8",
+    "body_file": "err-api-success-en.body",
+    "snapshot_missing": false
+  },
+  {
+    "name": "err-api-page-en",
+    "snapshot_file": "err-api-page-en.snapshot.json",
+    "name_display": "Sample",
+    "readers": [
+      "reader"
+    ],
+    "route": "/api/events",
+    "query": "page=1&lang=en",
+    "method": "GET",
+    "remote_user": "reader",
+    "status": 400,
+    "content_type": "text/plain; charset=utf-8",
+    "body_file": "err-api-page-en.body",
+    "snapshot_missing": false
+  },
+  {
+    "name": "err-lang-bad-en",
+    "snapshot_file": "err-lang-bad-en.snapshot.json",
+    "name_display": "Sample",
+    "readers": [
+      "reader"
+    ],
+    "route": "/",
+    "query": "lang=xx&lang=en",
+    "method": "GET",
+    "remote_user": "reader",
+    "status": 400,
+    "content_type": "text/plain; charset=utf-8",
+    "body_file": "err-lang-bad-en.body",
+    "snapshot_missing": false
+  },
+  {
+    "name": "err-lang-dup-en",
+    "snapshot_file": "err-lang-dup-en.snapshot.json",
+    "name_display": "Sample",
+    "readers": [
+      "reader"
+    ],
+    "route": "/",
+    "query": "lang=en&lang=nl&lang=en",
+    "method": "GET",
+    "remote_user": "reader",
+    "status": 400,
+    "content_type": "text/plain; charset=utf-8",
+    "body_file": "err-lang-dup-en.body",
+    "snapshot_missing": false
+  },
+  {
+    "name": "err-unknown-param-en",
+    "snapshot_file": "err-unknown-param-en.snapshot.json",
+    "name_display": "Sample",
+    "readers": [
+      "reader"
+    ],
+    "route": "/",
+    "query": "surprise=1&lang=en",
+    "method": "GET",
+    "remote_user": "reader",
+    "status": 400,
+    "content_type": "text/plain; charset=utf-8",
+    "body_file": "err-unknown-param-en.body",
+    "snapshot_missing": false
+  },
+  {
+    "name": "err-notfound-nl",
+    "snapshot_file": "err-notfound-nl.snapshot.json",
+    "name_display": "Sample",
+    "readers": [
+      "reader"
+    ],
+    "route": "/missing",
+    "query": "lang=nl",
+    "method": "GET",
+    "remote_user": "reader",
+    "status": 404,
+    "content_type": "text/plain; charset=utf-8",
+    "body_file": "err-notfound-nl.body",
+    "snapshot_missing": false
+  },
+  {
+    "name": "err-method-nl",
+    "snapshot_file": "err-method-nl.snapshot.json",
+    "name_display": "Sample",
+    "readers": [
+      "reader"
+    ],
+    "route": "/",
+    "query": "lang=nl",
+    "method": "POST",
+    "remote_user": "reader",
+    "status": 405,
+    "content_type": "text/plain; charset=utf-8",
+    "body_file": "err-method-nl.body",
+    "snapshot_missing": false
+  },
+  {
+    "name": "err-outcome-nl",
+    "snapshot_file": "err-outcome-nl.snapshot.json",
+    "name_display": "Sample",
+    "readers": [
+      "reader"
+    ],
+    "route": "/",
+    "query": "outcome=typo&lang=nl",
+    "method": "GET",
+    "remote_user": "reader",
+    "status": 400,
+    "content_type": "text/plain; charset=utf-8",
+    "body_file": "err-outcome-nl.body",
+    "snapshot_missing": false
+  },
+  {
+    "name": "err-page0-nl",
+    "snapshot_file": "err-page0-nl.snapshot.json",
+    "name_display": "Sample",
+    "readers": [
+      "reader"
+    ],
+    "route": "/",
+    "query": "page=0&lang=nl",
+    "method": "GET",
+    "remote_user": "reader",
+    "status": 400,
+    "content_type": "text/plain; charset=utf-8",
+    "body_file": "err-page0-nl.body",
+    "snapshot_missing": false
+  },
+  {
+    "name": "err-dup-page-nl",
+    "snapshot_file": "err-dup-page-nl.snapshot.json",
+    "name_display": "Sample",
+    "readers": [
+      "reader"
+    ],
+    "route": "/",
+    "query": "page=1&page=2&lang=nl",
+    "method": "GET",
+    "remote_user": "reader",
+    "status": 400,
+    "content_type": "text/plain; charset=utf-8",
+    "body_file": "err-dup-page-nl.body",
+    "snapshot_missing": false
+  },
+  {
+    "name": "err-bigpage-nl",
+    "snapshot_file": "err-bigpage-nl.snapshot.json",
+    "name_display": "Sample",
+    "readers": [
+      "reader"
+    ],
+    "route": "/",
+    "query": "page=1000000000&lang=nl",
+    "method": "GET",
+    "remote_user": "reader",
+    "status": 400,
+    "content_type": "text/plain; charset=utf-8",
+    "body_file": "err-bigpage-nl.body",
+    "snapshot_missing": false
+  },
+  {
+    "name": "err-group-bad-nl",
+    "snapshot_file": "err-group-bad-nl.snapshot.json",
+    "name_display": "Sample",
+    "readers": [
+      "reader"
+    ],
+    "route": "/",
+    "query": "group=bad&lang=nl",
+    "method": "GET",
+    "remote_user": "reader",
+    "status": 400,
+    "content_type": "text/plain; charset=utf-8",
+    "body_file": "err-group-bad-nl.body",
+    "snapshot_missing": false
+  },
+  {
+    "name": "err-snapshot-blank-nl",
+    "snapshot_file": "err-snapshot-blank-nl.snapshot.json",
+    "name_display": "Sample",
+    "readers": [
+      "reader"
+    ],
+    "route": "/",
+    "query": "snapshot=&lang=nl",
+    "method": "GET",
+    "remote_user": "reader",
+    "status": 400,
+    "content_type": "text/plain; charset=utf-8",
+    "body_file": "err-snapshot-blank-nl.body",
+    "snapshot_missing": false
+  },
+  {
+    "name": "err-page404-nl",
+    "snapshot_file": "err-page404-nl.snapshot.json",
+    "name_display": "Sample",
+    "readers": [
+      "reader"
+    ],
+    "route": "/",
+    "query": "page=99&lang=nl",
+    "method": "GET",
+    "remote_user": "reader",
+    "status": 404,
+    "content_type": "text/plain; charset=utf-8",
+    "body_file": "err-page404-nl.body",
+    "snapshot_missing": false
+  },
+  {
+    "name": "err-group404-nl",
+    "snapshot_file": "err-group404-nl.snapshot.json",
+    "name_display": "Sample",
+    "readers": [
+      "reader"
+    ],
+    "route": "/",
+    "query": "group=0000000000000000000000000000000000000000000000000000000000000000&lang=nl",
+    "method": "GET",
+    "remote_user": "reader",
+    "status": 404,
+    "content_type": "text/plain; charset=utf-8",
+    "body_file": "err-group404-nl.body",
+    "snapshot_missing": false
+  },
+  {
+    "name": "err-stale-nl",
+    "snapshot_file": "err-stale-nl.snapshot.json",
+    "name_display": "Sample",
+    "readers": [
+      "reader"
+    ],
+    "route": "/",
+    "query": "snapshot=0000000000000000000000000000000000000000000000000000000000000000&lang=nl",
+    "method": "GET",
+    "remote_user": "reader",
+    "status": 409,
+    "content_type": "text/plain; charset=utf-8",
+    "body_file": "err-stale-nl.body",
+    "snapshot_missing": false
+  },
+  {
+    "name": "err-forbidden-nl",
+    "snapshot_file": "err-forbidden-nl.snapshot.json",
+    "name_display": "Sample",
+    "readers": [
+      "reader"
+    ],
+    "route": "/api/events",
+    "query": "lang=nl",
+    "method": "GET",
+    "remote_user": "outsider",
+    "status": 403,
+    "content_type": "text/plain; charset=utf-8",
+    "body_file": "err-forbidden-nl.body",
+    "snapshot_missing": false
+  },
+  {
+    "name": "err-noauth-nl",
+    "snapshot_file": "err-noauth-nl.snapshot.json",
+    "name_display": "Sample",
+    "readers": [
+      "reader"
+    ],
+    "route": "/",
+    "query": "lang=nl",
+    "method": "GET",
+    "remote_user": null,
+    "status": 403,
+    "content_type": "text/plain; charset=utf-8",
+    "body_file": "err-noauth-nl.body",
+    "snapshot_missing": false
+  },
+  {
+    "name": "err-api-success-nl",
+    "snapshot_file": "err-api-success-nl.snapshot.json",
+    "name_display": "Sample",
+    "readers": [
+      "reader"
+    ],
+    "route": "/api/events",
+    "query": "outcome=success&lang=nl",
+    "method": "GET",
+    "remote_user": "reader",
+    "status": 400,
+    "content_type": "text/plain; charset=utf-8",
+    "body_file": "err-api-success-nl.body",
+    "snapshot_missing": false
+  },
+  {
+    "name": "err-api-page-nl",
+    "snapshot_file": "err-api-page-nl.snapshot.json",
+    "name_display": "Sample",
+    "readers": [
+      "reader"
+    ],
+    "route": "/api/events",
+    "query": "page=1&lang=nl",
+    "method": "GET",
+    "remote_user": "reader",
+    "status": 400,
+    "content_type": "text/plain; charset=utf-8",
+    "body_file": "err-api-page-nl.body",
+    "snapshot_missing": false
+  },
+  {
+    "name": "err-lang-bad-nl",
+    "snapshot_file": "err-lang-bad-nl.snapshot.json",
+    "name_display": "Sample",
+    "readers": [
+      "reader"
+    ],
+    "route": "/",
+    "query": "lang=xx&lang=nl",
+    "method": "GET",
+    "remote_user": "reader",
+    "status": 400,
+    "content_type": "text/plain; charset=utf-8",
+    "body_file": "err-lang-bad-nl.body",
+    "snapshot_missing": false
+  },
+  {
+    "name": "err-lang-dup-nl",
+    "snapshot_file": "err-lang-dup-nl.snapshot.json",
+    "name_display": "Sample",
+    "readers": [
+      "reader"
+    ],
+    "route": "/",
+    "query": "lang=en&lang=nl&lang=nl",
+    "method": "GET",
+    "remote_user": "reader",
+    "status": 400,
+    "content_type": "text/plain; charset=utf-8",
+    "body_file": "err-lang-dup-nl.body",
+    "snapshot_missing": false
+  },
+  {
+    "name": "err-unknown-param-nl",
+    "snapshot_file": "err-unknown-param-nl.snapshot.json",
+    "name_display": "Sample",
+    "readers": [
+      "reader"
+    ],
+    "route": "/",
+    "query": "surprise=1&lang=nl",
+    "method": "GET",
+    "remote_user": "reader",
+    "status": 400,
+    "content_type": "text/plain; charset=utf-8",
+    "body_file": "err-unknown-param-nl.body",
+    "snapshot_missing": false
+  },
+  {
+    "name": "err-unavailable-en",
+    "snapshot_file": "err-unavailable-en.snapshot.json",
+    "name_display": "Sample",
+    "readers": [
+      "reader"
+    ],
+    "route": "/",
+    "query": "lang=en",
+    "method": "GET",
+    "remote_user": "reader",
+    "status": 503,
+    "content_type": "text/plain; charset=utf-8",
+    "body_file": "err-unavailable-en.body",
+    "snapshot_missing": false
+  },
+  {
+    "name": "err-unavailable-api-en",
+    "snapshot_file": "err-unavailable-api-en.snapshot.json",
+    "name_display": "Sample",
+    "readers": [
+      "reader"
+    ],
+    "route": "/api/events",
+    "query": "lang=en",
+    "method": "GET",
+    "remote_user": "reader",
+    "status": 503,
+    "content_type": "text/plain; charset=utf-8",
+    "body_file": "err-unavailable-api-en.body",
+    "snapshot_missing": false
+  },
+  {
+    "name": "err-unavailable-nl",
+    "snapshot_file": "err-unavailable-nl.snapshot.json",
+    "name_display": "Sample",
+    "readers": [
+      "reader"
+    ],
+    "route": "/",
+    "query": "lang=nl",
+    "method": "GET",
+    "remote_user": "reader",
+    "status": 503,
+    "content_type": "text/plain; charset=utf-8",
+    "body_file": "err-unavailable-nl.body",
+    "snapshot_missing": false
+  },
+  {
+    "name": "err-unavailable-api-nl",
+    "snapshot_file": "err-unavailable-api-nl.snapshot.json",
+    "name_display": "Sample",
+    "readers": [
+      "reader"
+    ],
+    "route": "/api/events",
+    "query": "lang=nl",
+    "method": "GET",
+    "remote_user": "reader",
+    "status": 503,
+    "content_type": "text/plain; charset=utf-8",
+    "body_file": "err-unavailable-api-nl.body",
+    "snapshot_missing": false
+  },
+  {
+    "name": "empty-home-en",
+    "snapshot_file": "empty-home-en.snapshot.json",
+    "name_display": "Sample",
+    "readers": [
+      "reader"
+    ],
+    "route": "/",
+    "query": "lang=en",
+    "method": "GET",
+    "remote_user": "reader",
+    "status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "body_file": "empty-home-en.body",
+    "snapshot_missing": false
+  },
+  {
+    "name": "empty-failed-en",
+    "snapshot_file": "empty-failed-en.snapshot.json",
+    "name_display": "Sample",
+    "readers": [
+      "reader"
+    ],
+    "route": "/",
+    "query": "outcome=failed&lang=en",
+    "method": "GET",
+    "remote_user": "reader",
+    "status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "body_file": "empty-failed-en.body",
+    "snapshot_missing": false
+  },
+  {
+    "name": "empty-api-en",
+    "snapshot_file": "empty-api-en.snapshot.json",
+    "name_display": "Sample",
+    "readers": [
+      "reader"
+    ],
+    "route": "/api/events",
+    "query": "lang=en",
+    "method": "GET",
+    "remote_user": "reader",
+    "status": 200,
+    "content_type": "application/json; charset=utf-8",
+    "body_file": "empty-api-en.body",
+    "snapshot_missing": false
+  },
+  {
+    "name": "empty-home-nl",
+    "snapshot_file": "empty-home-nl.snapshot.json",
+    "name_display": "Sample",
+    "readers": [
+      "reader"
+    ],
+    "route": "/",
+    "query": "lang=nl",
+    "method": "GET",
+    "remote_user": "reader",
+    "status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "body_file": "empty-home-nl.body",
+    "snapshot_missing": false
+  },
+  {
+    "name": "empty-failed-nl",
+    "snapshot_file": "empty-failed-nl.snapshot.json",
+    "name_display": "Sample",
+    "readers": [
+      "reader"
+    ],
+    "route": "/",
+    "query": "outcome=failed&lang=nl",
+    "method": "GET",
+    "remote_user": "reader",
+    "status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "body_file": "empty-failed-nl.body",
+    "snapshot_missing": false
+  },
+  {
+    "name": "empty-api-nl",
+    "snapshot_file": "empty-api-nl.snapshot.json",
+    "name_display": "Sample",
+    "readers": [
+      "reader"
+    ],
+    "route": "/api/events",
+    "query": "lang=nl",
+    "method": "GET",
+    "remote_user": "reader",
+    "status": 200,
+    "content_type": "application/json; charset=utf-8",
+    "body_file": "empty-api-nl.body",
+    "snapshot_missing": false
+  },
+  {
+    "name": "err-missing-en",
+    "snapshot_file": "err-missing-en.snapshot.json",
+    "name_display": "Sample",
+    "readers": [
+      "reader"
+    ],
+    "route": "/",
+    "query": "lang=en",
+    "method": "GET",
+    "remote_user": "reader",
+    "status": 503,
+    "content_type": "text/plain; charset=utf-8",
+    "body_file": "err-missing-en.body",
+    "snapshot_missing": true
+  },
+  {
+    "name": "err-missing-nl",
+    "snapshot_file": "err-missing-nl.snapshot.json",
+    "name_display": "Sample",
+    "readers": [
+      "reader"
+    ],
+    "route": "/",
+    "query": "lang=nl",
+    "method": "GET",
+    "remote_user": "reader",
+    "status": 503,
+    "content_type": "text/plain; charset=utf-8",
+    "body_file": "err-missing-nl.body",
+    "snapshot_missing": true
+  }
+]

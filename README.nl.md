@@ -128,6 +128,10 @@ Gebruik de [provider-onboarding-CLI](onboarding/README.nl.md) om resources te be
 
 Lees vóór je een VPS bestelt het [K3s-plan voor één server, de installatie-instructies en de lokale poduitvaltest](profiles/k3s-single-server/README.nl.md).
 
+## Rust-herfundament
+
+Het goedgekeurde TOAO-ontwerp herbouwt het platform in Rust als geïsoleerde addons op een stabiele kern, met Kubernetes als productkern. De eerste begrensde spike (poorten G0+G1) bewijst het patroon op het auditlog-blok: de Cargo-workspace in `rust/`, de `mn`-addon-binary en de additieve testharness-adapter. De Python-acceptatiesuite blijft de rechter. Zie [het Rust-spikerecord](docs/rust-spike.nl.md) voor bouwopdrachten, de addon-contractvoorbereiding en de grenzen.
+
 ## Ontwerpcriteria
 
 - Begin met een kleine installatie op één VPS. Extra diensten moeten een aantoonbare reden hebben.

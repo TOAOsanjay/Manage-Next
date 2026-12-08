@@ -1,0 +1,4 @@
+[
+  {"time": "2026-02-02T11:20:00Z", "actor": "Editor", "action": "Update title", "outcome": "failed"},
+  {"time": "2026-02-02T11:25:00Z", "actor": "Editor", "action": "Add edition", "outcome": "success"}
+]

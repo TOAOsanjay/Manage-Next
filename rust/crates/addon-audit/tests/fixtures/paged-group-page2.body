@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review &lt;Workshop&gt; · Failed attempts · Audit log · Workshop</title>
+<style>
+  :root { color-scheme: light dark; font: 100%/1.5 system-ui, sans-serif; }
+  body { max-width: 62rem; margin: auto; padding: clamp(1rem, 5vw, 4rem); }
+  h1 { margin: 0; font-size: clamp(1.7rem, 5vw, 2.5rem); }
+  h2 { margin: 2.25rem 0 .25rem; font-size: 1.25rem; }
+  a { text-underline-offset: .2em; }
+  nav { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem 1rem; margin-block: .75rem; }
+  nav a { display: inline-block; padding-block: .35rem; }
+  h1, h2 { overflow-wrap: anywhere; }
+  .summary h3 { margin-block: 0 .25rem; font-size: 1rem; }
+  .summary p { margin-block: .25rem; max-width: 65ch; }
+  .scroll { margin-top: 1.5rem; overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; text-align: left; }
+  th, td { padding: .65rem .85rem .65rem 0; border-bottom: 1px solid GrayText; }
+  td:first-child { font-variant-numeric: tabular-nums; }
+  td { overflow-wrap: anywhere; }
+  :focus-visible { outline: 2px solid Highlight; outline-offset: 3px; }
+</style>
+<main>
+  <h1>Audit log · Workshop</h1>
+  <h2 id="selection">Review &lt;Workshop&gt; · Failed attempts</h2>
+  <nav aria-label="Event filters"><a href="/?outcome=failed&amp;snapshot=9e87d32ec1925551dd1954565cb7e3e6f00c6d6141217e4721c8ac11771954ac">Back to event list</a> <a href="/?group=a4ad59b0cf71b8eba97e5c3bd6fce87a51c0daafaa0953a2901e4000b2836cb2&amp;snapshot=9e87d32ec1925551dd1954565cb7e3e6f00c6d6141217e4721c8ac11771954ac">Show all events</a> <a href="/?outcome=success&amp;group=a4ad59b0cf71b8eba97e5c3bd6fce87a51c0daafaa0953a2901e4000b2836cb2&amp;snapshot=9e87d32ec1925551dd1954565cb7e3e6f00c6d6141217e4721c8ac11771954ac">Show successful attempts</a></nav>
+  <section class="summary" aria-labelledby="summary">
+    <h3 id="summary">Filtered summary</h3>
+    <p>Exact snapshot count: 23 (failed: 23; succeeded: 0).</p>
+  </section>
+  <div class="scroll" tabindex="0" role="region" aria-labelledby="selection"><table><thead><tr><th scope="col">Time (UTC)</th><th scope="col">Actor</th><th scope="col">Action</th><th scope="col">Outcome</th></tr></thead><tbody><tr><td>2026-03-01 12:00:00</td><td>Workshop-19</td><td>Review &lt;Workshop&gt;</td><td>Failed</td></tr><tr><td>2026-03-01 12:00:00</td><td>Workshop-20</td><td>Review &lt;Workshop&gt;</td><td>Failed</td></tr><tr><td>2026-03-01 12:00:00</td><td>Workshop-21</td><td>Review &lt;Workshop&gt;</td><td>Failed</td></tr></tbody></table></div>
+  <nav aria-label="Event pages"><a href="/?outcome=failed&amp;group=a4ad59b0cf71b8eba97e5c3bd6fce87a51c0daafaa0953a2901e4000b2836cb2&amp;page=1&amp;snapshot=9e87d32ec1925551dd1954565cb7e3e6f00c6d6141217e4721c8ac11771954ac">Previous page</a> Page 2 of 2</nav>
+  <p><a href="/?lang=nl&amp;outcome=failed&amp;group=a4ad59b0cf71b8eba97e5c3bd6fce87a51c0daafaa0953a2901e4000b2836cb2&amp;page=2&amp;snapshot=9e87d32ec1925551dd1954565cb7e3e6f00c6d6141217e4721c8ac11771954ac" lang="nl" hreflang="nl">Nederlands</a></p>
+</main>
+</html>

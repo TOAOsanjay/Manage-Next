@@ -1,0 +1,4 @@
+[
+  {"time": "2026-01-08T09:10:00Z", "actor": "Planner", "action": "Open work order", "outcome": "success"},
+  {"time": "2026-01-08T09:15:00Z", "actor": "Planner", "action": "Close work order", "outcome": "failed"}
+]

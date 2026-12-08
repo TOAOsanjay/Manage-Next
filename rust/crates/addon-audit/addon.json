@@ -1,0 +1,13 @@
+{
+  "id": "audit",
+  "version": "0.1.0",
+  "core_api": "^0.1",
+  "name": { "en": "Audit log", "nl": "Auditlog" },
+  "routes": ["/a/audit"],
+  "grants": { "read": [] },
+  "storage": [],
+  "health": {},
+  "resources": { "cpu_millis": 100, "mem_mib": 32, "port": 0 },
+  "provides": [],
+  "requires": { "core": ["solution-registry"] }
+}
