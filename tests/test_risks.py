@@ -21,6 +21,51 @@ ROOT = Path(__file__).resolve().parents[1]
 ACCOUNT = pwd.getpwuid(os.getuid()).pw_name
 
 
+def pty_exchange(command, env, exchanges, *, timeout=5):
+    """Answer prompts in a real PTY and return (exit code, full transcript)."""
+    pid, master = pty.fork()
+    if pid == 0:
+        os.execve(command[0], command, env)
+    deadline = time.monotonic() + timeout
+    output = bytearray()
+    waited = False
+
+    def read():
+        if not select.select([master], [], [], max(0, deadline - time.monotonic()))[0]:
+            raise AssertionError(output.decode(errors="replace"))
+        try:
+            chunk = os.read(master, 8192)
+        except OSError as error:
+            if error.errno != errno.EIO:
+                raise
+            return False
+        output.extend(chunk)
+        return bool(chunk)
+
+    try:
+        for prompt, answer in exchanges:
+            marker = prompt.encode()
+            while marker not in output:
+                if not read():
+                    raise AssertionError(output.decode(errors="replace"))
+            if callable(answer):
+                answer = answer()
+            os.write(master, (answer + "\n").encode())
+        while read():
+            pass
+        _, status = os.waitpid(pid, 0)
+        waited = True
+        return os.waitstatus_to_exitcode(status), output.decode()
+    finally:
+        os.close(master)
+        if not waited:
+            try:
+                os.kill(pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            os.waitpid(pid, 0)
+
+
 class RiskRegisterTest(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
@@ -61,49 +106,10 @@ class RiskRegisterTest(unittest.TestCase):
 
     def terminal(self, options, exchanges, *, code, lang="en", solution="workshop"):
         command, env = self.command(solution, lang, options)
-        pid, master = pty.fork()
-        if pid == 0:
-            os.execve(command[0], command, env)
-        deadline = time.monotonic() + 5
-        output = bytearray()
-        waited = False
-
-        def read():
-            self.assertTrue(select.select([master], [], [], max(0, deadline - time.monotonic()))[0],
-                            output.decode(errors="replace"))
-            try:
-                chunk = os.read(master, 8192)
-            except OSError as error:
-                if error.errno != errno.EIO:
-                    raise
-                return False
-            output.extend(chunk)
-            return bool(chunk)
-
-        try:
-            for prompt, answer in exchanges:
-                marker = prompt.encode()
-                while marker not in output:
-                    self.assertTrue(read(), output.decode(errors="replace"))
-                if callable(answer):
-                    answer = answer()
-                os.write(master, (answer + "\n").encode())
-            while read():
-                pass
-            _, status = os.waitpid(pid, 0)
-            waited = True
-            text = output.decode()
-            self.assertEqual(os.waitstatus_to_exitcode(status), code, text)
-            self.assertNotIn(self.secret, text)
-            return text
-        finally:
-            os.close(master)
-            if not waited:
-                try:
-                    os.kill(pid, signal.SIGKILL)
-                except ProcessLookupError:
-                    pass
-                os.waitpid(pid, 0)
+        status, text = pty_exchange(command, env, exchanges)
+        self.assertEqual(status, code, text)
+        self.assertNotIn(self.secret, text)
+        return text
 
     def journal(self, solution="workshop"):
         return self.root / solution / "risk-events.json"

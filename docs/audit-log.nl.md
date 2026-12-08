@@ -56,3 +56,5 @@ python3 -m unittest discover -s tests -p test_auditlog.py -v
 ```
 
 De tests volgen links voor filters, taalkeuze, paginering en handelingen in twee onafhankelijke oplossingen met fictieve gebeurtenissen. Ze toetsen stabiele volgorde, tellingen over meerdere pagina’s, de aanduiding van schattingen, weigering tussen oplossingen, verouderde links, ongeldige momentopnamen en de bestaande API. Ze controleren ook dat een ongeldige of incompatibele configuratie een draaiende instantie ongemoeid laat en dat de starter in beide talen foutmeldingen geeft. Een netwerkaccount of installatie van Python-pakketten is niet nodig.
+
+Voor het acceptatiepad van de hele groep en de bestemming van elke vastgelegde handeling, zie [het verslag beveiligingsbeleid, risico en audit](security-family.nl.md).
