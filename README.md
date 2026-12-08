@@ -38,6 +38,8 @@ Migrate one user action at a time, not one directory at a time. Map the interfac
 **First building block: [find failed attempts in an audit log](docs/audit-log.md).**
 Run either sample solution locally with Python 3; no external service is required.
 
+Use the [approved audit producers connection](docs/audit-producers.md) to read events from several approved synthetic producers in one scoped, redacted view with source and estimate provenance and retention boundaries.
+
 Use the [backup and recovery status block](docs/recovery-status.md) to inspect coverage and recorded recovery tests without running a restore.
 
 Use [backup execution and restore drills](docs/backup-execution.md) to run a synthetic backup and rehearse an isolated restore that preserves records and access grants.

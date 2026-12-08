@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "name": "Workshop",
+  "audit_owner": "Sanjay",
+  "producers": [
+    {
+      "id": "work-orders",
+      "source": "events.json",
+      "contract": "producer-contract-work-orders-v1",
+      "decision": "synthetic-decision-workshop-1"
+    },
+    {
+      "id": "risks",
+      "source": "risk-events.json",
+      "contract": "producer-contract-risks-v1",
+      "decision": "synthetic-decision-workshop-2",
+      "retained_from": "2026-01-01T00:00:00Z"
+    }
+  ],
+  "readers": ["workshop-reader"]
+}
