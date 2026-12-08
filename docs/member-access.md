@@ -4,7 +4,7 @@
 
 One solution-scoped block for the collaborator access lifecycle: invite a synthetic identity, let that identity redeem the invitation, restrict the resulting access, and inspect or revoke sessions. Every decision is audited in a solution-owned journal. The block stores no credentials: authentication stays with the local gateway, and the page trusts only the gateway's `REMOTE_USER` and its reauthentication hook.
 
-This is synthetic capability for local rehearsal. It is not a production identity boundary, and no service owner has accepted a destination or policy for it. The [family reconciliation record](identity-reconciliation.md) lists what this block covers and which linked issue owns the rest.
+This is synthetic capability for local rehearsal. It is not a production identity boundary, and no service owner has accepted a destination or policy for it. The [family record](identity-family.md) lists what this block covers and which linked issue owns the rest.
 
 ## Try Workshop and Library locally
 
@@ -46,7 +46,7 @@ Inspect `access-journal.json` in the copy for actor, UTC time, action, outcome a
 
 - Expiry is enforced when a page is read and when a decision is made. There is no background purge job; expired invitations and sessions stay in the snapshots until an approved retention job removes them.
 - Invitations are handed over out of band. There is no resend, no messaging adapter and no delivery claim.
-- Ending a selection of several sessions at once, administrative account creation and lookup, device inspection and revocation, administrative role grants, and session activity tracking are not part of this block. The [reconciliation record](identity-reconciliation.md) links each to its delivery issue.
+- Ending a selection of several sessions at once, administrative account creation and lookup, device inspection and revocation, administrative role grants, and session activity tracking are not part of this block. The [family record](identity-family.md) links each to its delivery issue.
 - All state lives in one solution directory, so a change is atomic. Partial failure across separate upstream session stores is not modeled here.
 - Session identifiers are random and bound to the authenticated identity. They are not bearer credentials: the gateway must authenticate every request, and a revoked, expired, unknown or foreign session is refused even with valid gateway credentials.
 - Host `member_access.create_app(config_path)` at the origin root behind a trusted TLS and authentication gateway that sets WSGI `REMOTE_USER` and `manage_next.reauthenticate`. Keep the snapshots off public file routes; only the application needs write access.

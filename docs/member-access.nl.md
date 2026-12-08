@@ -4,7 +4,7 @@
 
 Een oplossingsgebonden bouwsteen voor de levenscyclus van medewerkertoegang: nodig een fictieve identiteit uit, laat die identiteit de uitnodiging verzilveren, beperk de toegang die daaruit ontstaat en bekijk of trek sessies in. Elk besluit wordt vastgelegd in een logboek van de oplossing. De bouwsteen bewaart geen inloggegevens: authenticatie blijft bij de lokale gateway en de pagina vertrouwt alleen de `REMOTE_USER` van de gateway en diens herauthenticatiehaak.
 
-Dit is een synthetische mogelijkheid voor lokale oefening. Het is geen productie-identiteitsgrens en geen service-eigenaar heeft een bestemming of beleid aanvaard. Het [afstemmingsverslag van de functiegroep](identity-reconciliation.nl.md) beschrijft wat deze bouwsteen dekt en welke gekoppelde issue de rest bezit.
+Dit is een synthetische mogelijkheid voor lokale oefening. Het is geen productie-identiteitsgrens en geen service-eigenaar heeft een bestemming of beleid aanvaard. Het [groepsverslag](identity-family.nl.md) beschrijft wat deze bouwsteen dekt en welke gekoppelde issue de rest bezit.
 
 ## Probeer Workshop en Library lokaal
 
@@ -46,7 +46,7 @@ Bekijk `access-journal.json` in de kopie voor actor, UTC-tijd, actie, uitkomst e
 
 - Verval wordt afgedwongen wanneer een pagina wordt gelezen en wanneer een besluit wordt genomen. Er is geen achtergrondtaak voor opschoning; verlopen uitnodigingen en sessies blijven in de momentopnames staan tot een goedgekeurde bewaartaak ze verwijdert.
 - Uitnodigingen worden buiten de band overhandigd. Er is geen opnieuw verzenden, geen berichtenadapter en geen bezorgclaim.
-- Het in een keer beëindigen van een selectie van meerdere sessies, administratief aanmaken en opzoeken van accounts, apparaatinzage en -intrekking, administratieve roltoekenning en het bijhouden van sessieactiviteit maken geen deel uit van deze bouwsteen. Het [afstemmingsverslag](identity-reconciliation.nl.md) koppelt elk daarvan aan de opleverissue.
+- Het in een keer beëindigen van een selectie van meerdere sessies, administratief aanmaken en opzoeken van accounts, apparaatinzage en -intrekking, administratieve roltoekenning en het bijhouden van sessieactiviteit maken geen deel uit van deze bouwsteen. Het [groepsverslag](identity-family.nl.md) koppelt elk daarvan aan de opleverissue.
 - Alle toestand leeft in een oplossingsmap, dus een wijziging is atomair. Gedeeltelijke mislukking over afzonderlijke bovenstroomse sessieopslagen wordt hier niet gemodelleerd.
 - Sessie-identificaties zijn willekeurig en gebonden aan de geauthenticeerde identiteit. Het zijn geen dragersreferenties: de gateway moet elk verzoek authenticeren en een ingetrokken, verlopen, onbekende of vreemde sessie wordt geweigerd, ook met geldige gatewayreferenties.
 - Host `member_access.create_app(config_path)` op de origin-root achter een vertrouwde TLS- en authenticatiegateway die WSGI `REMOTE_USER` en `manage_next.reauthenticate` zet. Houd de momentopnames buiten openbare bestandsroutes; alleen de toepassing heeft schrijftoegang nodig.
