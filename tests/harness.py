@@ -43,20 +43,31 @@ CATALOGS = {lang: json.loads((ROOT / "locales" / f"{lang}.json").read_text(encod
             for lang in ("en", "nl")}
 
 
-def rust_binary():
-    """The multi-call Rust addon binary (MN_RUST_BIN override)."""
+def rust_binary(name="mn"):
+    """The Rust addon binary `name` (MN_RUST_BIN overrides the default `mn`)."""
     override = os.environ.get("MN_RUST_BIN")
-    path = Path(override) if override else ROOT / "rust" / "target" / "debug" / "mn"
+    if override:
+        path = Path(override) if name == "mn" else Path(override).with_name(name)
+    else:
+        path = ROOT / "rust" / "target" / "debug" / name
     if not path.is_file():
         raise RuntimeError(f"Rust binary not found at {path}; build it with "
                            f"'cargo build' in rust/ or set MN_RUST_BIN")
     return str(path)
 
 
+# Later families get their own isolated binaries on the same contract; the
+# audit block keeps the original multi-call `mn` binary.
+RUST_BLOCK_BINARIES = {"audit": "mn"}
+
+
 def block_command(block, config, *args):
     """Command map: Python module by default, Rust addon when selected."""
     if BACKEND == "rust":
-        return [rust_binary(), block, str(config), *args]
+        binary = rust_binary(RUST_BLOCK_BINARIES.get(block, f"mn-{block}"))
+        if RUST_BLOCK_BINARIES.get(block) == "mn":
+            return [binary, block, str(config), *args]
+        return [binary, str(config), *args]
     return [sys.executable, str(ROOT / f"{block}.py"), str(config), *args]
 
 

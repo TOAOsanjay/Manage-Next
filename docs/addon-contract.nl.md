@@ -13,6 +13,7 @@ Fase 1 van het goedgekeurde Rust-herfundament legt het addon-contract vast en bo
 | `mn-addon` | De addon-SDK: manifest v2 parse/validatie, het capability-model, en de hosted adapter (host-token + geïnjecteerde-identiteitsauthenticatie, health-routes, loopback-serve-levenscyclus). |
 | `addon-audit` | De auditlogfamilie: ongewijzigde pariteits-CLI plus een hosted modus (`mn audit serve`). |
 | `addon-probe` | Contractconformiteitsprobe voor de isolatieacceptatie — acceptatieondersteuning, geen productfamilie. De risks-familie voegt zich bij de isolatiematrix bij poort G2. |
+| `addon-verification` | De familie verificatiebesluiten en uitzonderingen (#123): het eerste schrijfblok — logboek (flock/atomisch/fsync), scrypt-bevestiging en de terminalceremonie leven in de crate; pariteits-CLI plus een alleen-lezen hosted modus (`mn-verification serve`). |
 
 ## Manifest v2 (`addon.json`)
 

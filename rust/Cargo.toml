@@ -8,6 +8,7 @@ members = [
     "crates/addon-audit",
     "crates/addon-audit-producers",
     "crates/addon-probe",
+    "crates/addon-verification",
 ]
 
 [workspace.package]
