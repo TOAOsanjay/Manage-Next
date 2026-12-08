@@ -28,6 +28,14 @@ Kies in de terminal een tijdelijk wachtwoord en open het getoonde loopbackadres.
 
    Open de zaak opnieuw en probeer hetzelfde bericht nog eens. **Ontvangen door de lokale ontvanger** betekent dat de ontvanger het bericht heeft opgeslagen in een besloten SQLite-postvak. Er wordt niets doorgestuurd. Bij een nieuwe poging blijft de bezorgsleutel gelijk, ook na een verloren bevestiging. Bewaar het logboek en het postvak samen: een ontbrekende bevestiging bewijst niet dat het bericht niet is ontvangen.
 
+## Bekijk termijnen en handel op verzoeken
+
+Kies bij het aanmaken van een lokale zaak **Pauzeerbare operationele klok** of **Niet-pauzeerbare operationele klok** onder **Fictief termijnscenario**. Open de zaak en kijk bij **Termijnen van het verzoek**. Beide scenario’s starten met een operationeel uiterste tijdstip 24 uur na aanmaak en een afzonderlijke, vaste fictieve wettelijke termijn na 72 uur. Dit zijn oefenwaarden, geen beleid of uitleg van de wet. Zaken zonder scenario, ook zaken via inname door de verzoeker, tonen **Geen termijn vastgelegd**.
+
+Met het projectrecht `deadline` kun je één keer vastleggen dat je de termijnen hebt gezien, een pauzeerbare operationele klok vóór het verstrijken pauzeren of een gepauzeerde klok hervatten. Bij elke handeling zijn een fictieve reden en het huidige lokale wachtwoord nodig. **Wacht op de klant** beschrijft de zaak, niet de klok: die status instellen of verlaten pauzeert of hervat niets. Tijdens de pauze blijft de beschikbare operationele tijd gelijk. Bij hervatting schuift alleen het operationele uiterste tijdstip op met de duur van de pauze. Hervat de klok voordat je de zaak als opgelost markeert. Geen handeling verandert de fictieve wettelijke termijn, ook niet als die tijdens de pauze verstrijkt.
+
+De zaakgeschiedenis legt elke uitgevoerde handeling vast met uitvoerder, UTC-tijd en reden. Een herhaald of verouderd formulier voegt geen gebeurtenis toe; open de zaak opnieuw en beoordeel de actuele status. Het termijnrecht staat los van zaakbeheer en berichten. Lezers mogen binnen hun eigen project termijnen inzien, maar niet wijzigen. Verzoekers krijgen geen termijnen of redenen te zien. Deze oefening kan geen echte wettelijke verplichting opschorten of beleid goedkeuren.
+
 ## Toegang en grenzen
 
 - `readers` mogen de wachtrij en zaakdetails in deze oplossing bekijken. `manage` mag zaken aanmaken, toewijzen, van status veranderen, koppelen en van notities voorzien. `message` mag concepten maken en na herauthenticatie expliciet verzenden of opnieuw proberen. Een zaak kan alleen worden toegewezen aan een behandelaar met `manage` in deze oplossing. Koppelingen verwijzen naar andere zaken in hetzelfde logboek.

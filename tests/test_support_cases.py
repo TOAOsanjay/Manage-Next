@@ -13,13 +13,15 @@ from html.parser import HTMLParser
 from io import BytesIO
 from pathlib import Path
 from socketserver import UnixStreamServer
+from unittest.mock import patch
 from urllib.parse import urlencode, urlsplit
 from wsgiref.util import setup_testing_defaults
 
+from account_forms import account_csrf
 from auditlog import create_app as audit_app, local_login
 from messaging import deliver_local
 from support_case_receiver import Receiver
-from support_case_register import create_app
+from support_case_register import _context, create_app
 from support_cases import SupportCases
 from support_intake import create_app as intake_app
 from support_retention import create_app as retention_app
@@ -118,6 +120,155 @@ class SupportCaseTests(unittest.TestCase):
 
     def create(self, subject='Private exercise subject', description='Private description', **options):
         return self.submit('/', 'create', dict(subject=subject, description=description), **options)
+
+    def deadline_case(self, profile, **options):
+        return self.submit('/', 'create', {'subject': 'Deadline exercise', 'description': 'Synthetic case',
+                                           'deadline_profile': profile}, **options)
+
+    def test_deadline_lifecycle_keeps_the_legal_date_fixed(self):
+        for solution, lang, waiting, running, paused, passed, resumed in (
+                ('workshop', 'en', 'Waiting for customer', 'Running', 'Paused',
+                 'Date and time passed', 'Operational clock resumed'),
+                ('library', 'nl', 'Wacht op de klant', 'Loopt', 'Gepauzeerd',
+                 'Datum en tijd verstreken', 'Operationele klok hervat')):
+            with self.subTest(lang=lang):
+                now = 1767225600  # 2026-01-01 00:00:00 UTC
+                app = create_app(self.config[solution], clock=lambda: now)
+                options = dict(solution=solution, lang=lang, app=app)
+                detail = self.deadline_case('pausable-v1', **options)
+                reason = dict(reason=' <waiting for sample> ', password=PASSWORD)
+                workflow = SupportCases(self.config[solution])
+                self.submit(detail, 'status', {'state': 'in-progress'}, **options)
+                stale_pause = self.forms(detail, **options)['pause-clock']
+                self.submit(detail, 'status', {'state': 'waiting-for-customer'}, **options)
+                before = workflow.journal.read_bytes()
+                page = self.request(detail, role='reader', **options)[2]
+                self.assertIn(f'<dd>{waiting}</dd>', page)
+                self.assertIn(f'<dd>{running}</dd>', page)
+                self.assertIn('2026-01-02 00:00:00 UTC', page)
+                self.assertIn('2026-01-04 00:00:00 UTC', page)
+                self.assertEqual(workflow.journal.read_bytes(), before)
+                failure = self.submit(detail, 'pause-clock', reason, form=stale_pause, status=409, **options)
+                self.assertIn('source changed' if lang == 'en' else 'bron is gewijzigd', failure)
+                self.assertEqual(workflow.journal.read_bytes(), before)
+
+                ack = self.forms(detail, **options)['acknowledge-deadline']
+                self.submit(detail, 'acknowledge-deadline', reason, form=ack, **options)
+                self.assertNotIn('acknowledge-deadline', self.forms(detail, **options))
+                now += 3600
+                pause = self.forms(detail, **options)['pause-clock']
+                with ThreadPoolExecutor(max_workers=2) as pool:
+                    codes = list(pool.map(lambda _: self.request(detail, form={**pause, **reason}, **options)[0], range(2)))
+                self.assertEqual(sorted(codes), [303, 409])
+                page = self.request(detail, **options)[2]
+                self.assertIn(f'<dd>{paused}</dd>', page)
+                self.assertIn('23:00:00', page)
+                self.assertIn('2026-01-04 00:00:00 UTC', page)
+
+                now += 72 * 3600
+                self.submit(detail, 'status', {'state': 'in-progress'}, **options)
+                page = self.request(detail, **options)[2]
+                self.assertIn(f'<dd>{paused}</dd>', page)
+                self.assertIn('23:00:00', page)
+                self.assertIn(passed, page)
+                self.submit(detail, 'status', {'state': 'resolved'}, status=409, **options)
+                resume = self.forms(detail, **options)['resume-clock']
+                self.submit(detail, 'resume-clock', reason, form=resume, **options)
+                before = workflow.journal.read_bytes()
+                self.submit(detail, 'resume-clock', reason, form=resume, status=409, **options)
+                self.assertEqual(workflow.journal.read_bytes(), before)
+                page = self.request(detail, **options)[2]
+                self.assertIn(f'<dd>{running}</dd>', page)
+                self.assertIn('2026-01-05 00:00:00 UTC', page)
+                self.assertIn('2026-01-04 00:00:00 UTC', page)
+                self.assertIn(resumed, page)
+                self.assertIn('&lt;waiting for sample&gt;', page)
+                self.assertNotIn('<waiting for sample>', page)
+                self.submit(detail, 'status', {'state': 'resolved'}, **options)
+                self.assertNotIn('pause-clock', self.forms(detail, **options))
+
+                events = json.loads(workflow.journal.read_text())
+                history = [event for event in events if 'reason' in event['data']]
+                case_id = urlsplit(detail).path.rsplit('/', 1)[-1]
+                self.assertEqual(history, [
+                    dict(scope=solution, time=stamp, actor=f'{solution}-operator', action=f'support.{action}:{case_id}',
+                         outcome='success', data={'reason': '<waiting for sample>'})
+                    for action, stamp in (('acknowledge-deadline', '2026-01-01T00:00:00Z'),
+                                          ('pause-clock', '2026-01-01T01:00:00Z'),
+                                          ('resume-clock', '2026-01-04T01:00:00Z'))])
+                audit_config = workflow.config.parent / 'deadline-audit.json'
+                audit_config.write_text(json.dumps(dict(version=1, name='Audit', events=workflow.journal.name,
+                                                        readers=[f'{solution}-reader'])))
+                code, _, body = self.request('/api/events', solution=solution, lang=lang,
+                                              role='reader', app=audit_app(audit_config))
+                self.assertEqual(code, 200)
+                self.assertIn(f'support.resume-clock:{case_id}', body)
+                self.assertNotIn('waiting for sample', body)
+                self.assertNotIn(PASSWORD, workflow.journal.read_text())
+
+    def test_deadline_refusals_do_not_change_either_project(self):
+        for solution, other, lang, denied, fixed, invalid_reason, auth, duplicate, overdue in (
+                ('workshop', 'library', 'en', 'You are not allowed', 'cannot be paused',
+                 'Enter a reason', 'current local password', 'already been applied', 'due time has passed'),
+                ('library', 'workshop', 'nl', 'Je mag deze handeling', 'kan niet worden gepauzeerd',
+                 'Voer voor deze termijnhandeling', 'huidige lokale wachtwoord', 'al uitgevoerd', 'tijdstip is verstreken')):
+            with self.subTest(lang=lang):
+                now = 1767225600
+                signer, verify = account_csrf()
+                with patch('support_case_register.account_csrf', return_value=(signer, verify)):
+                    app = create_app(self.config[solution], clock=lambda: now)
+                options = dict(solution=solution, lang=lang, app=app)
+                reason = dict(reason='Synthetic reason', password=PASSWORD)
+                case = self.submit('/', 'create', {'subject': 'Fixed', 'description': 'Synthetic',
+                                                   'deadline_profile': 'fixed-v1'}, **options)
+                pausable = self.submit('/', 'create', {'subject': 'Pausable', 'description': 'Synthetic',
+                                                       'deadline_profile': 'pausable-v1'}, **options)
+                missing = self.create(**options)
+                journal = SupportCases(self.config[solution]).journal
+                foreign = SupportCases(self.config[other]).journal
+                foreign_before = foreign.read_bytes()
+
+                def authenticated_form(route, action):
+                    ident = urlsplit(route).path.rsplit('/', 1)[-1]
+                    revision = self.forms(route, **options)['note']['revision']
+                    return dict(action=action, revision=revision,
+                                token=signer(f'{solution}-operator', _context(ident, action, revision)))
+
+                before = journal.read_bytes()
+                self.assertNotIn('pause-clock', self.forms(case, **options))
+                self.assertIn(fixed, self.submit(case, 'pause-clock', reason,
+                                                 form=authenticated_form(case, 'pause-clock'), status=409, **options))
+                self.assertIn('No deadline recorded' if lang == 'en' else 'Geen termijn vastgelegd',
+                              self.submit(missing, 'pause-clock', reason,
+                                          form=authenticated_form(missing, 'pause-clock'), status=409, **options))
+                pause = self.forms(pausable, **options)['pause-clock']
+                self.assertEqual(self.request(pausable, user=f'{other}-operator', **options)[0], 403)
+                self.assertEqual(self.request(pausable, solution=other, lang=lang)[0], 404)
+                for role in ('reader', 'handler', 'sender'):
+                    self.assertNotIn('pause-clock', self.forms(pausable, role=role, **options))
+                    self.assertIn(denied, self.submit(pausable, 'pause-clock', reason, form=pause,
+                                                      role=role, status=403, **options))
+                self.assertIn(denied, self.submit(pausable, 'pause-clock', reason | {'token': '0' * 64},
+                                                  form=pause, status=403, **options))
+                self.assertIn(auth, self.submit(pausable, 'pause-clock', reason | {'password': 'wrong'},
+                                                form=pause, status=403, **options))
+                for invalid in (' ', 'x' * 241, 'x\x00'):
+                    self.assertIn(invalid_reason, self.submit(pausable, 'pause-clock', reason | {'reason': invalid},
+                                                              form=pause, status=400, **options))
+                now += 86400
+                self.assertIn(overdue, self.submit(pausable, 'pause-clock', reason, form=pause, status=409, **options))
+                self.assertEqual(journal.read_bytes(), before)
+                self.assertEqual(foreign.read_bytes(), foreign_before)
+                self.submit(case, 'acknowledge-deadline', reason, **options)
+                before = journal.read_bytes()
+                self.assertIn(duplicate, self.submit(case, 'acknowledge-deadline', reason, status=409,
+                                                     form=authenticated_form(case, 'acknowledge-deadline'), **options))
+                config = self.config[solution]
+                setup = json.loads(config.read_text())
+                setup['operators'][f'{solution}-operator'].remove('deadline')
+                config.write_text(json.dumps(setup))
+                self.assertIn(denied, self.submit(pausable, 'pause-clock', reason, form=pause, status=403, **options))
+                self.assertEqual(journal.read_bytes(), before)
 
     @contextmanager
     def receiver(self, workflow, handler=Receiver):

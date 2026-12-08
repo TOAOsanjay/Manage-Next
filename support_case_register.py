@@ -3,6 +3,7 @@
 import json
 import sys
 import time
+from datetime import datetime, timezone
 from hashlib import sha256
 from html import escape
 from pathlib import Path
@@ -11,12 +12,13 @@ from string import Template
 
 from account_forms import account_csrf, read_form
 from auditlog import MESSAGES as COMMON, reply, serve_local
-from support_cases import CASE_ID, FIELDS, LIMITS, MESSAGE_ID, NEXT, SOURCE_ERRORS, SupportCases, matches, valid_text
+from support_cases import (CASE_ID, DEADLINE_ACTIONS, DEADLINE_PROFILES, FIELDS, LIMITS, MESSAGE_ID,
+                           SOURCE_ERRORS, SupportCases, matches, valid_text)
 
 MESSAGES = {lang: {**common, **json.loads((Path(__file__).with_name('locales') /
             f'support-cases.{lang}.json').read_text(encoding='utf-8'))} for lang, common in COMMON.items()}
 REQUIRED = {'action', 'revision', 'token'}
-OPTIONAL = {field for fields in FIELDS.values() for field in fields}
+OPTIONAL = {'deadline_profile'} | {field for fields in FIELDS.values() for field in fields}
 
 
 def _url(lang, key=''):
@@ -33,7 +35,8 @@ def _form(url, m, action, revision, token, *, options=(), message=''):
     if message:
         hidden['message'] = message
     controls = [f'<input type="hidden" name="{key}" value="{value}">' for key, value in hidden.items()]
-    for key in FIELDS[action]:
+    fields = (*FIELDS[action], 'deadline_profile') if action == 'create' else FIELDS[action]
+    for key in fields:
         if key == 'message':
             continue
         label = f'<label for="{ident}-{key}">{m[key]}</label>'
@@ -41,6 +44,10 @@ def _form(url, m, action, revision, token, *, options=(), message=''):
         if key in ('assignee', 'state', 'related'):
             choices = ''.join(f'<option value="{escape(value)}">{escape(text)}</option>' for value, text in options)
             item = f'<select {attr}><option value="">{m["choose"]}</option>{choices}</select>'
+        elif key == 'deadline_profile':
+            choices = ''.join(f'<option value="{profile}">{m[profile]}</option>' for profile in DEADLINE_PROFILES)
+            item = (f'<select id="{ident}-{key}" name="{key}">'
+                    f'<option value="">{m["deadline_missing"]}</option>{choices}</select>')
         elif key == 'password':
             item = f'<input {attr} type="password" maxlength="256" autocomplete="current-password">'
         elif key == 'subject':
@@ -63,7 +70,48 @@ def _queue(cases, lang, m):
             f'<th scope="col">{m["state"]}</th></tr></thead><tbody>{rows}</tbody></table>')
 
 
-def _details(workflow, cases, key, lang, m, user, form):
+def _deadlines(case, workflow, m, user, form, clock):
+    head = f'<section><h2>{m["deadlines"]}</h2>'
+    deadline = case.deadline
+    if deadline is None:
+        return head + f'<p>{m["deadline_missing"]}</p></section>'
+    now = datetime.fromtimestamp(int(clock()), timezone.utc)
+
+    def timestamp(value):
+        return f'<time datetime="{value.isoformat()}">{value:%Y-%m-%d %H:%M:%S} UTC</time>'
+
+    if case.state == 'resolved':
+        state = 'clock_closed'
+    elif deadline.paused_at is not None:
+        state = 'clock_paused'
+    else:
+        state = 'clock_overdue' if now >= deadline.operational_due else 'clock_running'
+    parts = [head, f'<p>{m["deadline_boundary"]}</p><dl>',
+             f'<dt>{m["operational_clock"]}</dt><dd>{m[state]}</dd>']
+    if deadline.paused_at is not None:
+        seconds = int((deadline.operational_due - deadline.paused_at).total_seconds())
+        hours, remainder = divmod(seconds, 3600)
+        minutes, seconds = divmod(remainder, 60)
+        parts.append(f'<dt>{m["time_left"]}</dt><dd>{hours:02d}:{minutes:02d}:{seconds:02d}</dd>')
+    else:
+        parts.append(f'<dt>{m["operational_due"]}</dt><dd>{timestamp(deadline.operational_due)}</dd>')
+    legal_status = f' · {m["legal_due_passed"]}' if now >= deadline.legal_due else ''
+    parts.extend((f'<dt>{m["legal_due"]}</dt><dd>{timestamp(deadline.legal_due)}{legal_status}</dd>',
+                  f'<dt>{m["acknowledgment"]}</dt><dd>{m["acknowledged" if deadline.acknowledged else "unacknowledged"]}</dd>',
+                  '</dl>'))
+    if not deadline.pausable:
+        parts.append(f'<p>{m["deadline_fixed"]}</p>')
+    if case.state == 'waiting-for-customer':
+        parts.append(f'<p>{m["wait_boundary"]}</p>')
+    if workflow.allowed(user, DEADLINE_ACTIONS[0]):
+        for action in DEADLINE_ACTIONS:
+            if not deadline.refusal(action, now, case.state):
+                parts.append(form(action))
+    parts.append('</section>')
+    return ''.join(parts)
+
+
+def _details(workflow, cases, key, lang, m, user, form, clock):
     case = cases[key]
     assignment = escape(case.assignee) if case.assignee else m['unassigned']
     parts = [f'<dl><dt>{m["case_id"]}</dt><dd>{key}</dd><dt>{m["state"]}</dt><dd>{m[case.state]}</dd>'
@@ -73,9 +121,12 @@ def _details(workflow, cases, key, lang, m, user, form):
         assignees = [(ident, ident) for ident in workflow.assignees if ident != case.assignee]
         if assignees:
             parts.append(form('assign', options=assignees))
-        parts.append(form('status', options=[(state, m[state]) for state in NEXT[case.state]]))
+        parts.append(form('status', options=[(state, m[state]) for state in case.status_options()]))
+        if case.state == 'in-progress' and 'resolved' not in case.status_options():
+            parts.append(f'<p>{m["deadline_resume_first"]}</p>')
         if case.capability_hash:
             parts.append(form('revoke'))
+    parts.append(_deadlines(case, workflow, m, user, form, clock))
 
     parts.append(f'<section><h2>{m["related_heading"]}</h2>')
     if case.related:
@@ -122,6 +173,8 @@ def _details(workflow, cases, key, lang, m, user, form):
         extra = ''
         if action in ('assign', 'link', 'note'):
             extra = escape(next(iter(data.values())))
+        elif action in DEADLINE_ACTIONS:
+            extra = escape(data['reason'])
         elif action == 'post':
             extra = escape(data['text'])
         elif action == 'status':
@@ -138,7 +191,7 @@ def _details(workflow, cases, key, lang, m, user, form):
     return ''.join(parts)
 
 
-def create_app(config_path):
+def create_app(config_path, *, clock=time.time):
     workflow = SupportCases(config_path)
     token_for, valid_token = account_csrf()
     template = Template(Path(__file__).with_suffix('.html').read_text(encoding='utf-8'))
@@ -182,25 +235,37 @@ def create_app(config_path):
             except ValueError:
                 return error('400 Bad Request', 'invalid_form')
             action, revision, token = (data.pop(field) for field in ('action', 'revision', 'token'))
+            profile = data.pop('deadline_profile', '') if action == 'create' else ''
             if action not in FIELDS or (action == 'create') != (not key) or data.keys() != set(FIELDS[action]):
                 return error('400 Bad Request', 'invalid_form')
             if (not workflow.allowed(user, action) or not fullmatch('[0-9]{1,20}', revision)
                     or not valid_token(user, _context(key, action, revision), token)):
                 return error('403 Forbidden', 'forbidden')
-            if (any(not valid_text(value, LIMITS[field]) for field, value in data.items() if field in LIMITS)
+            if profile and profile not in DEADLINE_PROFILES:
+                return error('400 Bad Request', 'invalid_form')
+            if action in DEADLINE_ACTIONS and not valid_text(data['reason'], LIMITS['reason']):
+                return error('400 Bad Request', 'deadline_reason')
+            if (any(not valid_text(value, LIMITS[field]) for field, value in data.items()
+                    if field in LIMITS and field != 'reason')
                     or (action == 'create' and not data['subject'].isprintable())
                     or (action == 'link' and not matches(CASE_ID, data['related']))
                     or (action == 'send' and not matches(MESSAGE_ID, data['message']))):
                 return error('400 Bad Request', 'invalid_form')
-            if action == 'send':
+            if action == 'send' or action in DEADLINE_ACTIONS:
                 password = data.pop('password')
                 verify = env.get('manage_next.reauthenticate')
                 if not 0 < len(password) <= 256 or not callable(verify) or not verify(password):
-                    return error('403 Forbidden', 'auth_required')
+                    return error('403 Forbidden', 'auth_required' if action == 'send' else 'deadline_auth')
+            if action in DEADLINE_ACTIONS:
+                data['reason'] = data['reason'].strip()
+            if profile:
+                data['deadline_profile'] = profile
             try:
-                failure, result = workflow.mutate(user, key, action, revision, data)
+                failure, result = workflow.mutate(user, key, action, revision, data, clock=clock)
             except SOURCE_ERRORS:
                 return error('503 Service Unavailable', 'unavailable')
+            if failure == 'forbidden':
+                return error('403 Forbidden', failure)
             if failure:
                 return error('409 Conflict', failure)
             return reply(start, '303 See Other', '', headers=[('Location', _url(lang, result))])
@@ -218,7 +283,7 @@ def create_app(config_path):
             return _form(url, m, action, revision, token, **options)
 
         if key:
-            body = _details(workflow, cases, key, lang, m, user, form)
+            body = _details(workflow, cases, key, lang, m, user, form, clock)
             return render('200 OK', body, title=cases[key].subject)
         body = _queue(cases, lang, m)
         observation = m['not_measured']
