@@ -105,6 +105,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "addon-participation"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "libc",
+ "mn-core",
+ "rustix",
+ "scrypt",
+ "serde_json",
+ "sha2",
+ "subtle",
+]
+
+[[package]]
 name = "addon-partners"
 version = "0.1.0"
 dependencies = [
