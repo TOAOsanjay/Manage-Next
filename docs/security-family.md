@@ -26,7 +26,7 @@ Inspecting the register and risk details, creating a risk, editing details, link
 
 ### Security governance
 
-Inspecting disclosure policy and custody evidence, updating the desired policy, initiating recipient verification, decrypting an authorized protected report, renewing a verified public artifact, and reading a signed public artifact are not delivered; they stay split into [#112](https://github.com/TOAOsanjay/Manage-Next/issues/112), which requires custody and publication approval before activation. Inspecting security posture and findings belongs to the security governance family ([#42](https://github.com/TOAOsanjay/Manage-Next/issues/42)), not to this family's delivery.
+Inspecting disclosure policy and custody evidence, updating the desired policy, initiating recipient verification, decrypting an authorized protected report, renewing a verified public artifact, and reading a signed public artifact are delivered in `disclosure.py` ([#112](https://github.com/TOAOsanjay/Manage-Next/issues/112)), witnessed by `tests/test_disclosure.py`; the same acceptance file also judges the Rust addon `rust/crates/addon-disclosure` through the harness adapter (`MN_BACKEND=rust`). Saving a desired policy neither publishes it nor verifies custody; custody activation requires the control owner's typed confirmation and fresh passphrase, and the custody and publication approval itself remains a domain-only step. Inspecting security posture and findings belongs to the security governance family ([#42](https://github.com/TOAOsanjay/Manage-Next/issues/42)), not to this family's delivery.
 
 ## Dispositions
 
@@ -54,9 +54,16 @@ python3 -m unittest discover -s tests -p test_auditlog.py -v
 python3 -m unittest discover -s tests -p test_risks.py -v
 ( cd rust && cargo build -p addon-audit-producers && cargo test -p addon-audit-producers )
 python3 -m unittest discover -s tests -p test_audit_producers.py -v
+python3 -m unittest discover -s tests -p test_disclosure.py -v
 ```
 
-The block contracts themselves are documented in [audit-log.md](audit-log.md) and [risk-register.md](risk-register.md).
+The disclosure suite also runs against the Rust backend after `(cd rust && cargo build --workspace)`:
+
+```sh
+MN_BACKEND=rust python3 tests/harness.py discover -s tests -p test_disclosure.py -v
+```
+
+The block contracts themselves are documented in [audit-log.md](audit-log.md), [risk-register.md](risk-register.md) and [vulnerability-disclosure.md](vulnerability-disclosure.md).
 
 ## Remaining delivery
 
@@ -66,7 +73,6 @@ The independently deliverable operations stay split into linked issues; this rec
 - [#50](https://github.com/TOAOsanjay/Manage-Next/issues/50): configurable audit retention with holds, preview and verified archive.
 - [#55](https://github.com/TOAOsanjay/Manage-Next/issues/55): secret metadata and lifecycle without exposing values.
 - [#56](https://github.com/TOAOsanjay/Manage-Next/issues/56): controlled emergency access and sealed-service recovery.
-- [#112](https://github.com/TOAOsanjay/Manage-Next/issues/112): vulnerability disclosure custody and publication evidence.
 - [#206](https://github.com/TOAOsanjay/Manage-Next/issues/206): risk closure and reopening, found missing by this reconciliation.
 
 ## Limits

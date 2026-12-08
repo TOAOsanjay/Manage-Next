@@ -60,6 +60,8 @@ For the finance, costs and suppliers family's reconciliation against the operati
 
 Use the [risk register](docs/risk-register.md) to review synthetic risks and evidence, reassess risks, and record time-limited acceptance.
 
+Use [vulnerability-disclosure custody](docs/vulnerability-disclosure.md) to keep the desired disclosure policy, recipient verification, the signed publication and protected-report handling as separate evidence, with custody opening only on control-owner activation.
+
 For the security-policy, risk and audit family's reconciliation against the operation inventory and its local acceptance proof, see [the family record](docs/security-family.md). For the support and knowledge family's reconciliation, see [its family record](docs/support-family.md).
 
 For the communication and moderation family's reconciliation against the operation inventory and its local acceptance proof, see [the family record](docs/communication-family.md).

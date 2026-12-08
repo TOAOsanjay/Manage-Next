@@ -1,0 +1,51 @@
+{
+  "hmac": {
+    "key": "key",
+    "message": "message",
+    "digest": "6e9ef29b75fffc5b7abae527d58fdadb2fe42e7219011976917343065f58ed4a"
+  },
+  "seal": {
+    "secret": "1111111111111111111111111111111111111111111111111111111111111111",
+    "nonce": "22222222222222222222222222222222",
+    "plaintext": "Synthetic report: a fictional vulnerable endpoint, no real data.",
+    "ciphertext": "8c6f5343bc891f0c694a8234b5a728516f6c73f4cd7c5e6907696ad666c510093c1e95cf0420501cf16f235f739525e15d0ab08c42be86dadfa5f131ed3c81c8",
+    "tag": "4f4d0331936a0ebba66d69c1c7855daf34dd8019fe9d05103bdb6d1a455850c2"
+  },
+  "verification_response": {
+    "secret": "1111111111111111111111111111111111111111111111111111111111111111",
+    "scope": "synthetic-workshop",
+    "recipient": "reporter-one",
+    "challenge": "abababababababababababababababab",
+    "response": "fc9ad0c4b188d38975c464d11a883dcc7fa3724e97f9f88565eebe51e9937b25"
+  },
+  "artifact": {
+    "secret": "1111111111111111111111111111111111111111111111111111111111111111",
+    "scope": "synthetic-workshop",
+    "key_id": "artifact-test-key",
+    "policy": "Synthetic disclosure policy v1 — café · 日本語",
+    "published": "2026-12-08T10:00:00Z",
+    "until": "2026-12-10",
+    "payload": "{\"key_id\":\"artifact-test-key\",\"policy\":\"Synthetic disclosure policy v1 — café · 日本語\",\"published\":\"2026-12-08T10:00:00Z\",\"scope\":\"synthetic-workshop\",\"until\":\"2026-12-10\"}",
+    "signature": "bbd53f7b03c1b092914e175f385a57e8330226044369fc7fd1acd0b7b808eaa2"
+  },
+  "scrypt": {
+    "password": "***",
+    "salt": "33333333333333333333333333333333",
+    "verifier": "a2202695dd2b0d4e158d51e661f318d05f1ff57257f6053c7bd8d29662c803685cb074f4b362b3568be1ec4fff1bc385b248ec61e5d36bcb7def120f1f7f5a78"
+  },
+  "journal_pretty": {
+    "events": [
+      {
+        "action": "disclosure.policy.updated",
+        "actor": "sanjay",
+        "data": {
+          "text": "Synthetic disclosure policy v1 — café · 日本語"
+        },
+        "scope": "synthetic-workshop",
+        "outcome": "success",
+        "time": "2026-12-08T10:00:00Z"
+      }
+    ],
+    "text": "[\n  {\n    \"action\": \"disclosure.policy.updated\",\n    \"actor\": \"sanjay\",\n    \"data\": {\n      \"text\": \"Synthetic disclosure policy v1 — café · 日本語\"\n    },\n    \"scope\": \"synthetic-workshop\",\n    \"outcome\": \"success\",\n    \"time\": \"2026-12-08T10:00:00Z\"\n  }\n]\n"
+  }
+}

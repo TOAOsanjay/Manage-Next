@@ -26,7 +26,7 @@ Het inspecteren van het register en risicodetails, het aanmaken van een risico, 
 
 ### Beveiligingsgovernance
 
-Het inspecteren van disclosurebeleid en bewaarbewijs, het bijwerken van het gewenste beleid, het starten van ontvangerverificatie, het ontsleutelen van een geautoriseerd beschermd rapport, het vernieuwen van een geverifieerd publiek artifact en het lezen van een ondertekend publiek artifact zijn niet opgeleverd; zij blijven gesplitst in [#112](https://github.com/TOAOsanjay/Manage-Next/issues/112), dat vóór activering goedkeuring van bewaring en publicatie vereist. Het inspecteren van de beveiligingspositie en bevindingen hoort bij de groep beveiligingsgovernance ([#42](https://github.com/TOAOsanjay/Manage-Next/issues/42)), niet bij de oplevering van deze groep.
+Het inspecteren van disclosurebeleid en bewaarbewijs, het bijwerken van het gewenste beleid, het starten van ontvangerverificatie, het ontsleutelen van een geautoriseerd beschermd rapport, het vernieuwen van een geverifieerd publiek artifact en het lezen van een ondertekend publiek artifact zijn opgeleverd in `disclosure.py` ([#112](https://github.com/TOAOsanjay/Manage-Next/issues/112)), aangetoond door `tests/test_disclosure.py`; hetzelfde acceptatiebestand beoordeelt ook de Rust-addon `rust/crates/addon-disclosure` via de harness-adapter (`MN_BACKEND=rust`). Opslag van een gewenst beleid publiceert niets en verifieert geen bewaring; activering van de bewaring vereist de getypte bevestiging en verse wachtzin van de maatregeleigenaar, en de goedkeuring van bewaring en publicatie zelf blijft een domeinspecifieke stap. Het inspecteren van de beveiligingspositie en bevindingen hoort bij de groep beveiligingsgovernance ([#42](https://github.com/TOAOsanjay/Manage-Next/issues/42)), niet bij de oplevering van deze groep.
 
 ## Bestemmingen
 
@@ -54,9 +54,16 @@ python3 -m unittest discover -s tests -p test_auditlog.py -v
 python3 -m unittest discover -s tests -p test_risks.py -v
 ( cd rust && cargo build -p addon-audit-producers && cargo test -p addon-audit-producers )
 python3 -m unittest discover -s tests -p test_audit_producers.py -v
+python3 -m unittest discover -s tests -p test_disclosure.py -v
 ```
 
-De blokcontracten zelf staan in [audit-log.nl.md](audit-log.nl.md) en [risk-register.nl.md](risk-register.nl.md).
+De disclosure-suite draait ook tegen de Rust-backend na `(cd rust && cargo build --workspace)`:
+
+```sh
+MN_BACKEND=rust python3 tests/harness.py discover -s tests -p test_disclosure.py -v
+```
+
+De blokcontracten zelf staan in [audit-log.nl.md](audit-log.nl.md), [risk-register.nl.md](risk-register.nl.md) en [vulnerability-disclosure.nl.md](vulnerability-disclosure.nl.md).
 
 ## Resterende oplevering
 
@@ -66,7 +73,6 @@ De zelfstandig opleverbare handelingen blijven gesplitst in gekoppelde issues; d
 - [#50](https://github.com/TOAOsanjay/Manage-Next/issues/50): configureerbare auditbewaring met bewaarplichten, voorbeeld en geverifieerd archief.
 - [#55](https://github.com/TOAOsanjay/Manage-Next/issues/55): geheimmetadata en levenscyclus zonder waarden bloot te stellen.
 - [#56](https://github.com/TOAOsanjay/Manage-Next/issues/56): beheerste noodtoegang en herstel van een verzegelde dienst.
-- [#112](https://github.com/TOAOsanjay/Manage-Next/issues/112): bewaring van kwetsbaarheidsmeldingen en publicatiebewijs.
 - [#206](https://github.com/TOAOsanjay/Manage-Next/issues/206): sluiting en heropening van risico's, door deze afstemming als ontbrekend gevonden.
 
 ## Grenzen
