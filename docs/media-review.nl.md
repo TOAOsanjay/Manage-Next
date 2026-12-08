@@ -60,3 +60,5 @@ Bevestig iedere beschermde handeling in de terminal en voer opnieuw de wachtzin 
 * **Plannen en oefenen:** `plan ID` voegt een item toe aan je persoonlijke werkplanning. Voor `rehearse ID` moet het item in je planning staan en actueel zijn goedgekeurd voor publicatie. De oefening legt vast wat de lokale bestemming zou doen, zonder ontvangstbewijs of verzending en zonder het publicatiebesluit te wijzigen. Met `reset ID` wis je alleen je zichtbare oefenuitkomst; de audithistorie en eerder vastgelegde bezorging blijven staan. Met `unplan ID` verwijder je het item uit je planning.
 
 Gebruik voor toestemming, beoordeling, verzending of intrekking de huidige revisie uit `list`. Archiveren, delen, plannen en oefenen verhogen die revisie ook. Het journaal moet bestaan en bij het bereik van de oplossing passen. Als opslag niet beschikbaar is, stopt elke handeling, ook downloaden. Het programma maakt nooit een vervangend journaal.
+
+Voor het acceptatiepad van de hele groep en de bestemming van elke vastgelegde communicatie- en moderatiehandeling, zie [het groepsverslag communicatie en moderatie](communication-family.nl.md).

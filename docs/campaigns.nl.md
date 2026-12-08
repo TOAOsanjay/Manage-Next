@@ -68,3 +68,5 @@ Na herauthenticatie controleert aflevering opnieuw op toestemming en blokkades. 
 `results` toont aflever- en doorverwijsaantallen uit de logboeken over alle revisies. Conversies komen uitsluitend uit de optionele fictieve meetexport. Deze bevat `mode`, `scope` en een tabel `campaigns`; elke vermelding heeft `revision`, `observed_at` (tijdstip in UTC, zoals `2030-01-01T10:00:00Z`, niet in de toekomst) en `conversions` (niet-negatief geheel getal). Ontbrekende, afwijkende en ongeldige metingen zijn iets anders dan een gemeten nul. `audit` exporteert de standaard auditregels zonder codes, campagnetekst, ontvanger-ID's of meetgegevens.
 
 Afsluitcode `0` betekent geslaagd; `1` betekent geweigerd, lokale aflevering mislukt of een verplichte bron niet beschikbaar; `2` betekent ongeldige argumenten of instellingen. Voer de fictieve controles uit met `python3 -m unittest discover -s tests -p test_campaigns.py -v`.
+
+Voor het acceptatiepad van de hele groep en de bestemming van elke vastgelegde communicatie- en moderatiehandeling, zie [het groepsverslag communicatie en moderatie](communication-family.nl.md).

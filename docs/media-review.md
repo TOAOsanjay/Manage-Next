@@ -60,3 +60,5 @@ Use the same terminal confirmation and fresh passphrase for each protected actio
 * **Plan and rehearse:** `plan ID` adds private work to your list. `rehearse ID` requires your plan and a current approved publication; it records what the local destination would do, without a receipt, dispatch or change to the publication decision. `reset ID` clears only your displayed rehearsal, preserving audit history and any recorded delivery. `unplan ID` removes the work item from your plan.
 
 Use the current revision from `list` for consent, review, dispatch or withdrawal; changes to curation, sharing, planning or rehearsal also advance it. The journal must exist and match the solution scope. Unavailable storage blocks actions, including download; it never creates a replacement journal.
+
+For the family-wide acceptance path and the disposition of every recorded communication and moderation operation, see [the communication family record](communication-family.md).

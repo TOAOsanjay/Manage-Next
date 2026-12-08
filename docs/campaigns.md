@@ -68,3 +68,5 @@ Dispatch rechecks consent and suppression after authentication. It does not add 
 `results` labels delivery and referral counts as journal totals across all revisions. Conversions come only from the optional synthetic measurement export. It has `mode`, `scope`, and a `campaigns` map; each entry has `revision`, `observed_at` (UTC timestamp such as `2030-01-01T10:00:00Z`, not in the future), and `conversions` (nonnegative integer). Missing, mismatched and invalid measurements are separate from a reported zero. `audit` exports the standard audit rows without codes, copy, recipient IDs or measurement contents.
 
 Exit `0` means success, `1` means refused, a local delivery failed, or a required source is unavailable, and `2` means invalid arguments or configuration. Run the synthetic checks with `python3 -m unittest discover -s tests -p test_campaigns.py -v`.
+
+For the family-wide acceptance path and the disposition of every recorded communication and moderation operation, see [the communication family record](communication-family.md).

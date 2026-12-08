@@ -60,6 +60,8 @@ Use the [risk register](docs/risk-register.md) to review synthetic risks and evi
 
 For the security-policy, risk and audit family's reconciliation against the operation inventory and its local acceptance proof, see [the family record](docs/security-family.md). For the support and knowledge family's reconciliation, see [its family record](docs/support-family.md).
 
+For the communication and moderation family's reconciliation against the operation inventory and its local acceptance proof, see [the family record](docs/communication-family.md).
+
 Use the [alert register](docs/alert-register.md) to inspect a monitoring snapshot and follow related incident links without changing either system.
 
 Use the [operational signal register](docs/operational-signals.md) to explicitly acknowledge a current synthetic signal without changing a notification, incident or monitoring source.
