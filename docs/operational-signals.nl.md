@@ -47,3 +47,5 @@ Geef elke oplossing een eigen map, `scope`, lezers, expliciete `acknowledge`-rec
 Begin met een apart `signal-events.json` met `[]` als inhoud. Een geslaagde erkenning schrijft één regel met actor, UTC-tijd, scope, het betreffende signaal (in `signals.acknowledge:<id>`) en resultaat. De bestaande [auditweergave](audit-log.nl.md) kan hetzelfde bestand met de lezers uit die scope weergeven; deel het logboek niet met notificatie- of incidentwerkstromen. De lokale startopdracht is alleen voor oefeningen; een WSGI-installatie moet `REMOTE_USER` via een vertrouwde toegangspoort authenticeren. Er is geen ondersteuning voor live bronnen.
 
 Lokale controles: `python3 -m unittest discover -s tests -p test_signal_register.py -v`.
+
+Voor het groepbrede acceptatiepad en de bestemming van elke vastgelegde handeling, zie [het groepsverslag monitoring](monitoring-family.nl.md).

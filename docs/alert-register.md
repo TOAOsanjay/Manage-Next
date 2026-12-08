@@ -52,3 +52,5 @@ python3 -m unittest discover -s tests -p test_alerts.py -v
 ```
 
 The tests cover two independent feeds, cross-solution denial and feed rejection, redaction, incident-link isolation, failure and recovery, all five states, and English and Dutch rendering. This verifies the local adapter and link handling, not live monitoring or production incident correlation. No monitoring service or virtual machine is required.
+
+For the family-wide acceptance path and the disposition of every recorded operation, see [the monitoring family record](monitoring-family.md).

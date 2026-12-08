@@ -43,3 +43,5 @@ Run the focused checks from the repository root:
 ```sh
 python3 -m unittest discover -s tests -p test_notifications.py
 ```
+
+For the family-wide acceptance path and the disposition of every recorded operation, see [the monitoring family record](monitoring-family.md).

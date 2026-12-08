@@ -43,3 +43,5 @@ Voer de gerichte controles uit in de hoofdmap van de repository:
 ```sh
 python3 -m unittest discover -s tests -p test_notifications.py
 ```
+
+Voor het groepbrede acceptatiepad en de bestemming van elke vastgelegde handeling, zie [het groepsverslag monitoring](monitoring-family.nl.md).

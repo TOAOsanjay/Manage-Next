@@ -47,3 +47,5 @@ Give each solution its own directory, `scope`, readers, explicit `acknowledge` g
 Start with a separate `signal-events.json` containing `[]`. A successful acknowledgment writes one entry with the actor, UTC time, scope, signal occurrence (in `signals.acknowledge:<id>`) and outcome. The same file can be read by the existing [audit viewer](audit-log.md) using the same scope's readers; do not share the journal with notification or incident workflows. The local launcher is for exercises only; a WSGI deployment must supply authenticated `REMOTE_USER` through its trusted gateway. No live source is supported.
 
 Local checks: `python3 -m unittest discover -s tests -p test_signal_register.py -v`.
+
+For the family-wide acceptance path and the disposition of every recorded operation, see [the monitoring family record](monitoring-family.md).
