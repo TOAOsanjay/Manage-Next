@@ -47,3 +47,5 @@ Each manifest uses the [version 1 access contract](audit-log.md#audit-block-cont
 The local provider has no side effects outside the journal. Under one lock, the workflow confirms the revision and schedule, checks for a previous dispatch or the same bilingual copy already published on that channel, and records the outcome. The local receipt identifies the reviewed copy in that same journal. The journal must exist, match the solution scope, and remain private. A missing or invalid journal blocks changes instead of starting over. Use synthetic copy only; the journal keeps both translations and the action history, not operator credentials.
 
 Exit `0` means success, `1` means refused, failed, unavailable, or not recorded, and `2` means invalid arguments, copy or configuration. Run the synthetic operator checks with `python3 -m unittest discover -s tests -p test_publications.py -v`.
+
+For the family-wide acceptance path and the disposition of every recorded communication and moderation operation, see [the communication family record](communication-family.md).
